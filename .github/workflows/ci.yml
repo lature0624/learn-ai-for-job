@@ -18,7 +18,7 @@ jobs:
       JWT_SECRET: ci-only-ci-only-ci-only-ci-only-32
     defaults: { run: { working-directory: app/server } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip, cache-dependency-path: app/server/requirements.txt }
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk libglu1-mesa libxcursor1 libxft2 libxinerama1 bubblewrap
@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: app/web } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: app/web/package-lock.json }
       - uses: actions/setup-python@v5
