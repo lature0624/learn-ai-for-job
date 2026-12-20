@@ -1,21 +1,124 @@
-MIT License
+Transkill 社区许可证 1.0 / Transkill Community License 1.0
 
-Copyright (c) 2026 lature0624
+版权所有 (c) 2026 无悠大数据深圳有限公司
+Copyright (c) 2026 Wuyou Big Data Shenzhen Co., Ltd. (无悠大数据深圳有限公司)
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+以中文文本为准；英文译本仅供参考。
+The Chinese text prevails; the English translation is for reference only.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+────────────────────────────────────────
+中文
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+1. 定义
+   “本软件”指本仓库中由许可人拥有权利的源代码、文档、技能树和题目。
+   “限制地区”指中国内地、香港特别行政区和澳门特别行政区。
+   “商业化使用”指以取得商业利益或金钱报酬为目的的使用，包括但不限于：
+   （a）销售、出租本软件或其衍生作品，或就其收费；
+   （b）把本软件作为收费或带广告、引流、获客目的的产品或服务的一部分；
+   （c）企业或其他营利组织把本软件用于招聘、培训、测评等经营活动；
+   （d）为他人提供收费的部署、托管、定制或运营服务。
+   个人学习、学术研究、学校课堂教学、公益活动，以及为决定是否申请商业授权
+   而进行的不超过 30 天的内部试用，不属于商业化使用。
+
+2. 授权
+   在遵守本许可证的前提下，许可人免费授予你全球范围、非独占、不可转让的
+   权利，可以使用、复制、修改和分发本软件。
+
+3. 地区商业限制
+   未经许可人书面授权，禁止在限制地区对本软件或其衍生作品进行商业化使用。
+   有下列任一情形的，视为在限制地区使用：
+   （a）使用者是在限制地区设立或主要在限制地区经营的组织，或身处限制地区的个人；
+   （b）产品或服务面向限制地区的用户提供，不论服务器位于何处。
+   在限制地区以外进行、且不属于上述情形的商业化使用，是允许的。
+
+4. 分发与网络服务
+   （a）分发本软件或其衍生作品时，必须附上本许可证全文，保留版权声明和
+        NOTICE 文件，标明你所作的修改，并以本许可证授权给接收者；
+        不得删除或减弱第 3 条的限制。
+   （b）修改本软件后通过网络向他人提供服务的，必须向服务的使用者免费提供
+        修改后版本的完整源代码，并以本许可证授权。
+
+5. 名称和标识
+   本许可证不授予 “Transkill” 名称、标识的任何权利，见 TRADEMARKS.md。
+   自行部署的版本不得自称官方版本，也不得把测试结果表述为官方认证。
+
+6. 第三方内容
+   仓库中的第三方组件和引用内容适用其各自的许可证，见 NOTICE。本许可证
+   （包括第 3 条）不限制你依照这些许可证所享有的权利。
+
+7. 终止
+   违反本许可证的，授权自动终止；在收到通知后 30 天内改正的，授权恢复。
+   已经依照本许可证从你处取得副本的人，只要遵守本许可证，其授权不受影响。
+
+8. 免责
+   本软件按“现状”提供，不作任何明示或默示的保证。在法律允许的范围内，
+   许可人不对因使用本软件产生的任何损失承担责任。
+
+9. 适用法律
+   本许可证适用中华人民共和国法律（不含港澳台地区法律）。争议由许可人住所地
+   有管辖权的人民法院管辖。
+
+商业授权申请：wuyouxinxi@gmail.com
+
+────────────────────────────────────────
+English translation (for reference only)
+
+1. Definitions
+   "Software" means the source code, documentation, skill tree and questions in
+   this repository in which the Licensor holds rights.
+   "Restricted Regions" means mainland China, the Hong Kong SAR and the Macao SAR.
+   "Commercial Use" means use intended for commercial advantage or monetary
+   compensation, including: (a) selling, renting or charging for the Software or
+   a derivative; (b) using it as part of a product or service that is paid,
+   carries advertising, or serves lead generation or customer acquisition;
+   (c) use by a company or other for-profit organisation in its operations, such
+   as recruitment, training or assessment; (d) paid deployment, hosting,
+   customisation or operation for others.
+   Personal study, academic research, classroom teaching at schools, charitable
+   activity, and internal evaluation of up to 30 days to decide whether to seek a
+   commercial licence are not Commercial Use.
+
+2. Grant
+   Subject to this licence, the Licensor grants you a worldwide, non-exclusive,
+   non-transferable, royalty-free right to use, copy, modify and distribute the
+   Software.
+
+3. Regional commercial restriction
+   Commercial Use of the Software or any derivative in the Restricted Regions is
+   prohibited without the Licensor's written authorisation. Use is in the
+   Restricted Regions if (a) the user is an organisation established in or
+   operating mainly in them, or an individual located in them; or (b) the product
+   or service is offered to users there, wherever the servers are.
+   Commercial Use outside the Restricted Regions that falls under neither (a) nor
+   (b) is permitted.
+
+4. Distribution and network services
+   (a) When distributing the Software or a derivative you must include this
+   licence, keep copyright notices and the NOTICE file, state your changes, and
+   license recipients under this licence. You may not remove or weaken section 3.
+   (b) If you modify the Software and offer it to others over a network, you must
+   make the complete modified source available to its users free of charge under
+   this licence.
+
+5. Name and logo
+   No rights to the "Transkill" name or logo are granted; see TRADEMARKS.md.
+   Self-hosted copies may not claim to be official, and their results may not be
+   described as official certification.
+
+6. Third-party content
+   Third-party components and quoted content are under their own licences; see
+   NOTICE. Nothing here (including section 3) limits rights under those licences.
+
+7. Termination
+   Rights end automatically on breach and are restored if the breach is cured
+   within 30 days of notice. Recipients who comply keep their rights.
+
+8. Disclaimer
+   The Software is provided "as is", without warranty of any kind. To the extent
+   permitted by law, the Licensor is not liable for any loss arising from its use.
+
+9. Governing law
+   The laws of the People's Republic of China (excluding the laws of Hong Kong,
+   Macao and Taiwan). Disputes go to the competent court at the Licensor's domicile.
+
+Commercial licensing: wuyouxinxi@gmail.com

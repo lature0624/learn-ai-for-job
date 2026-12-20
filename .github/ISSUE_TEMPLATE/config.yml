@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题
+    url: https://github.com/lature0624/learn-ai-for-job/security/advisories/new
+    about: 请私下报告，不要公开
+  - name: 使用问题和讨论
+    url: https://github.com/lature0624/learn-ai-for-job/discussions
+    about: 不确定是不是 bug，先在这里问

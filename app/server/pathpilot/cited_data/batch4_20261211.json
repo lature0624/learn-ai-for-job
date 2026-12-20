@@ -1,0 +1,253 @@
+{
+ "batch": "m13-2g-batch4-20261211",
+ "note": "M13-2g（b）S15 GenAI-Bench（CC BY 4.0）圖生成兩兩對比→A1-3／A1-2 練習對比選擇題。按核查報告第八節保守條件：只取兩側均為開源權重模型的條目、排除平局，逐張人工看圖核對投票。圖片原件在 cited_data/assets/genai-bench（導入時補到 app/media/cited）。",
+ "items": [
+  {
+   "ref": "genai-bench-ig-a13-1",
+   "template_code": "A1-3-choice-v1",
+   "variables": {
+    "主題": "對比挑選"
+   },
+   "attribution": {
+    "source": "GenAI-Bench（TIGER-Lab，GenAI-Arena 人工投票）",
+    "author": "TIGER-Lab（Dongfu Jiang, Max Ku, Tianle Li, Yuansheng Ni, Shizhuo Sun, Rongqi Fan, Wenhu Chen）",
+    "license": "CC BY 4.0",
+    "url": "https://huggingface.co/datasets/TIGER-Lab/GenAI-Bench",
+    "item": "image_generation/test 第 287、255、215、276、225 條（提示詞、左右兩張生成圖、人工投票）",
+    "modified": "挑選 5 組改為「哪張可交付」對比題；原英文提示詞保留並附中文翻譯；人工投票改寫為選擇題參考答案，解析為平台撰寫；圖片縮至長邊 ≤768 像素。圖片均由開源權重模型生成（SDXL、SDXL-Lightning、PixArt-α、LCM、OpenJourney、FLUX.1-schnell 等，權重許可為 Open RAIL++-M／CreativeML OpenRAIL-M／Apache-2.0，不限制生成內容的使用）；數據集中 SDXL-Turbo、Stable Cascade、SD3、Playground、HunyuanDiT、Kolors、FLUX.1-dev 等非商用或自定許可模型的條目一律剔除。另剔除投票與畫面明顯不符的條目（#80、#180）及含義不明確的條目（#120）"
+   },
+   "content": {
+    "stem": "每小題給出同一需求下兩張 AI 生成圖，判斷哪張可以直接交付給客戶（練習題，不計入驗證）。",
+    "items": [
+     {
+      "q": "客戶要一張招牌圖，提示詞：A sign that says 'Deep Learning'.（一塊寫著「Deep Learning」的招牌）。哪張可以直接交付？",
+      "type": "single",
+      "options": [
+       "圖 A 可交付",
+       "圖 B 可交付",
+       "兩張都不可交付"
+      ],
+      "answer": [
+       2
+      ],
+      "explain": "兩張招牌上的字都是亂碼（A 拼成 DEEP LARING 並夾雜亂字，B 完全不可讀）。文字類需求要逐字核對，AI 圖文字亂碼是最常見的失真，應重新生成或後期手工排字。（參考答案依 GenAI-Arena 人工投票：兩張都差；圖 A＝SDXL，圖 B＝PixArt-α，條目 image_generation/test #287）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig287-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig287-r.jpg"
+       }
+      ]
+     },
+     {
+      "q": "商品圖提示詞：A blue cup and a green cell phone.（一個藍色杯子和一部綠色手機）。哪張可以直接交付？",
+      "type": "single",
+      "options": [
+       "圖 A 可交付",
+       "圖 B 可交付",
+       "兩張都不可交付"
+      ],
+      "answer": [
+       2
+      ],
+      "explain": "A 杯子是藍色但手機是黑色；B 多出一個綠色杯子、手機是藍色——顏色綁錯了對象。多物體多顏色的需求要逐個核對「哪個東西是哪個顏色」。（參考答案依 GenAI-Arena 人工投票：兩張都差；圖 A＝PixArt-α，圖 B＝SDXL，條目 image_generation/test #255）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig255-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig255-r.jpg"
+       }
+      ]
+     },
+     {
+      "q": "室內效果圖提示詞：A clean bathroom with pink walls and white appliances.（粉色牆、白色潔具的乾淨浴室）。哪張可以直接交付？",
+      "type": "single",
+      "options": [
+       "圖 A 可交付",
+       "圖 B 可交付",
+       "兩張都不可交付"
+      ],
+      "answer": [
+       0
+      ],
+      "explain": "A 粉牆、白色馬桶和洗手台結構正常；B 的馬桶和浴缸黏連成一體（物體穿模／結構錯誤），不能交付。（參考答案依 GenAI-Arena 人工投票：A 較好；圖 A＝SDXL-Lightning，圖 B＝PixArt-α，條目 image_generation/test #215）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig215-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig215-r.jpg"
+       }
+      ]
+     },
+     {
+      "q": "提示詞：A pink and a white frisbee are on the ground.（地上一個粉色、一個白色飛盤）。哪張可以直接交付？",
+      "type": "single",
+      "options": [
+       "圖 A 可交付",
+       "圖 B 可交付",
+       "兩張都不可交付"
+      ],
+      "answer": [
+       1
+      ],
+      "explain": "B 正好兩個飛盤、一粉一白。A 有四個圓盤、邊緣像融化，畫面頂部還多出一雙腳——數量錯誤加多餘肢體。（參考答案依 GenAI-Arena 人工投票：B 較好；圖 A＝LCM，圖 B＝SDXL-Lightning，條目 image_generation/test #276）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig276-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig276-r.jpg"
+       }
+      ]
+     },
+     {
+      "q": "提示詞：a squirrel eating a banana（一隻正在吃香蕉的松鼠）。哪張可以直接交付？",
+      "type": "single",
+      "options": [
+       "圖 A 可交付",
+       "圖 B 可交付",
+       "兩張都不可交付"
+      ],
+      "answer": [
+       1
+      ],
+      "explain": "B 松鼠正把香蕉送進嘴裡，動作符合「正在吃」；A 只是抱著香蕉，沒有吃的動作。檢查動作類需求時，要看動作是否真的發生。（參考答案依 GenAI-Arena 人工投票：B 較好；圖 A＝SDXL-Lightning，圖 B＝PixArt-Σ，條目 image_generation/test #225）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig225-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig225-r.jpg"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "ref": "genai-bench-ig-a12-1",
+   "template_code": "A1-2-choice-v1",
+   "variables": {
+    "主題": "初稿挑選"
+   },
+   "attribution": {
+    "source": "GenAI-Bench（TIGER-Lab，GenAI-Arena 人工投票）",
+    "author": "TIGER-Lab（Dongfu Jiang, Max Ku, Tianle Li, Yuansheng Ni, Shizhuo Sun, Rongqi Fan, Wenhu Chen）",
+    "license": "CC BY 4.0",
+    "url": "https://huggingface.co/datasets/TIGER-Lab/GenAI-Bench",
+    "item": "image_generation/test 第 61、116、539、465 條（提示詞、左右兩張生成圖、人工投票）",
+    "modified": "挑選 4 組改為「哪張初稿值得精修」對比題；原英文提示詞保留並附中文翻譯；人工投票改寫為選擇題參考答案，解析為平台撰寫；圖片縮至長邊 ≤768 像素。圖片均由開源權重模型生成（SDXL、SDXL-Lightning、PixArt-α、LCM、OpenJourney、FLUX.1-schnell 等，權重許可為 Open RAIL++-M／CreativeML OpenRAIL-M／Apache-2.0，不限制生成內容的使用）；數據集中 SDXL-Turbo、Stable Cascade、SD3、Playground、HunyuanDiT、Kolors、FLUX.1-dev 等非商用或自定許可模型的條目一律剔除。另剔除投票與畫面明顯不符的條目（#80、#180）及含義不明確的條目（#120）"
+   },
+   "content": {
+    "stem": "每小題給出同一需求下兩張 AI 初稿，選出更接近需求、人工修改量更少的一張（練習題，不計入驗證）。",
+    "items": [
+     {
+      "q": "需求：A grey cat sitting in a large black bag.（一隻灰貓坐在一個大黑色袋子裡）。兩張初稿選哪張進入人工精修，改動最少？",
+      "type": "single",
+      "options": [
+       "選圖 A 精修",
+       "選圖 B 精修",
+       "兩張都應重新生成"
+      ],
+      "answer": [
+       0
+      ],
+      "explain": "A 灰貓坐在大黑袋裡，只需微調；B 是貓臉特寫、袋子是灰色且看不出大小，要改的地方太多。（參考答案依 GenAI-Arena 人工投票：A 較好；圖 A＝SDXL，圖 B＝OpenJourney，條目 image_generation/test #61）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig61-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig61-r.jpg"
+       }
+      ]
+     },
+     {
+      "q": "需求同上：A grey cat sitting in a large black bag.。兩張初稿選哪張進入人工精修？",
+      "type": "single",
+      "options": [
+       "選圖 A 精修",
+       "選圖 B 精修",
+       "兩張都應重新生成"
+      ],
+      "answer": [
+       1
+      ],
+      "explain": "B 袋子是黑色、貓在袋中；A 的袋子大面積白色，要重新調色整個袋子，精修成本更高。（參考答案依 GenAI-Arena 人工投票：B 較好；圖 A＝FLUX.1-schnell，圖 B＝PixArt-Σ，條目 image_generation/test #116）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig116-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig116-r.jpg"
+       }
+      ]
+     },
+     {
+      "q": "需求：A blue cup and a green cell phone.（藍色杯子＋綠色手機）。兩張初稿選哪張進入人工精修？",
+      "type": "single",
+      "options": [
+       "選圖 A 精修",
+       "選圖 B 精修",
+       "兩張都應重新生成"
+      ],
+      "answer": [
+       1
+      ],
+      "explain": "B 綠色手機正確、杯子內壁為藍色，調整杯身顏色即可；A 杯子是綠色、手機是黑色，還多出一個藍色圓盤，顏色全部綁錯。（參考答案依 GenAI-Arena 人工投票：B 較好；圖 A＝LCM，圖 B＝OpenJourney，條目 image_generation/test #539）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig539-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig539-r.jpg"
+       }
+      ]
+     },
+     {
+      "q": "需求：a perfect circle drawn with black color on white background（白底黑色正圓）。兩張初稿選哪張進入人工精修？",
+      "type": "single",
+      "options": [
+       "選圖 A 精修",
+       "選圖 B 精修",
+       "兩張都應重新生成"
+      ],
+      "answer": [
+       0
+      ],
+      "explain": "A 是白底黑色圓環，只需修整毛邊；B 疊加了大量放射線和多重圓，背景也不是純白，修圖不如重做。（參考答案依 GenAI-Arena 人工投票：A 較好；圖 A＝PixArt-Σ，圖 B＝OpenJourney，條目 image_generation/test #465）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig465-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig465-r.jpg"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

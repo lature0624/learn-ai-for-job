@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Transkill</string>
+    <string name="title_activity_main">Transkill</string>
+    <string name="package_name">work.gohk.transkill</string>
+    <string name="custom_url_scheme">work.gohk.transkill</string>
+</resources>

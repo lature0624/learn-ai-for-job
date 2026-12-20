@@ -1,0 +1,28 @@
+{"code": "A0", "route": "A", "level_no": 0, "name": "基本功", "is_open": true, "sort": 0}
+{"code": "A1", "route": "A", "level_no": 1, "name": "第一級 · 會用", "is_open": true, "sort": 1}
+{"code": "A2", "route": "A", "level_no": 2, "name": "第二級 · 能控制", "is_open": false, "sort": 2}
+{"code": "A3", "route": "A", "level_no": 3, "name": "第三級 · 能自動化", "is_open": false, "sort": 3}
+{"code": "B0", "route": "B", "level_no": 0, "name": "基本功", "is_open": true, "sort": 0}
+{"code": "B1", "route": "B", "level_no": 1, "name": "第一級 · 會用", "is_open": true, "sort": 1}
+{"code": "B2", "route": "B", "level_no": 2, "name": "第二級 · 能控制", "is_open": false, "sort": 2}
+{"code": "B3", "route": "B", "level_no": 3, "name": "第三級 · 能自動化", "is_open": false, "sort": 3}
+{"code": "C0", "route": "C", "level_no": 0, "name": "基本功", "is_open": true, "sort": 0}
+{"code": "C1", "route": "C", "level_no": 1, "name": "第一級 · 會用", "is_open": true, "sort": 1}
+{"code": "C2", "route": "C", "level_no": 2, "name": "第二級 · 能控制", "is_open": false, "sort": 2}
+{"code": "C3", "route": "C", "level_no": 3, "name": "第三級 · 能自動化", "is_open": false, "sort": 3}
+{"code": "D0", "route": "D", "level_no": 0, "name": "基本功", "is_open": true, "sort": 0}
+{"code": "D1", "route": "D", "level_no": 1, "name": "第一級 · 會用", "is_open": true, "sort": 1}
+{"code": "D2", "route": "D", "level_no": 2, "name": "第二級 · 能控制", "is_open": false, "sort": 2}
+{"code": "D3", "route": "D", "level_no": 3, "name": "第三級 · 能自動化", "is_open": false, "sort": 3}
+{"code": "E0", "route": "E", "level_no": 0, "name": "基本功", "is_open": true, "sort": 0}
+{"code": "E1", "route": "E", "level_no": 1, "name": "第一級 · 會用", "is_open": true, "sort": 1}
+{"code": "E2", "route": "E", "level_no": 2, "name": "第二級 · 能控制", "is_open": false, "sort": 2}
+{"code": "E3", "route": "E", "level_no": 3, "name": "第三級 · 能自動化", "is_open": false, "sort": 3}
+{"code": "F0", "route": "F", "level_no": 0, "name": "基本功", "is_open": true, "sort": 0}
+{"code": "F1", "route": "F", "level_no": 1, "name": "第一級 · 會用", "is_open": true, "sort": 1}
+{"code": "F2", "route": "F", "level_no": 2, "name": "第二級 · 能控制", "is_open": false, "sort": 2}
+{"code": "F3", "route": "F", "level_no": 3, "name": "第三級 · 能自動化", "is_open": false, "sort": 3}
+{"code": "G0", "route": "G", "level_no": 0, "name": "基本功", "is_open": true, "sort": 0}
+{"code": "G1", "route": "G", "level_no": 1, "name": "第一級 · 會用", "is_open": true, "sort": 1}
+{"code": "G2", "route": "G", "level_no": 2, "name": "第二級 · 能控制", "is_open": false, "sort": 2}
+{"code": "G3", "route": "G", "level_no": 3, "name": "第三級 · 能自動化", "is_open": false, "sort": 3}

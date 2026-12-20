@@ -1,0 +1,456 @@
+{
+ "generated": "2026-12-19",
+ "note": "M17-9② 路線 F 平台初始學習鏈接；B站／YouTube 公開免費視頻，按切題、播放量、時長挑選；B站條目核對過標題、簡介與分集（部分簡介為空，只核對標題），YouTube 只核對標題與頻道，沒有逐條看完；搬運、充電專屬、以領資料或加群引流的不收",
+ "items": [
+  {
+   "skill": "F0-1",
+   "url": "https://www.bilibili.com/video/BV1uc41177Mn",
+   "title": "Excel 数据清洗：剔除重复和有缺失值的记录",
+   "lang": "zh",
+   "duration_sec": 507,
+   "reason": "清洗最常见的两件事：重复记录和缺失值，8 分钟，适合第一次清洗表格前看。",
+   "channel": "Lizongzhang"
+  },
+  {
+   "skill": "F0-1",
+   "url": "https://www.bilibili.com/video/BV1Bb4y1Q7WX",
+   "title": "VLOOKUP 匹配出错的两个常见原因",
+   "lang": "zh",
+   "duration_sec": 192,
+   "reason": "两张表对不上时，先按这两个原因查。只有 3 分钟，遇到匹配失败可以回来看。",
+   "channel": "Excel自学成才"
+  },
+  {
+   "skill": "F0-1",
+   "url": "https://www.bilibili.com/video/BV1nz4y1M79i",
+   "title": "数据透视表 5 分钟入门",
+   "lang": "zh",
+   "duration_sec": 326,
+   "reason": "没用过透视表的先看这条。清洗完用透视表汇总，是核对合计最快的办法。",
+   "channel": "小小王的Excel"
+  },
+  {
+   "skill": "F0-1",
+   "url": "https://www.bilibili.com/video/BV1MhuvzHEgX",
+   "title": "两个 Excel 表格怎样核对差异",
+   "lang": "zh",
+   "duration_sec": 515,
+   "reason": "分排序一致和不一致两种情况讲核对，用到条件格式和 VLOOKUP，清洗前后对数用得上。",
+   "channel": "策栩课堂"
+  },
+  {
+   "skill": "F0-1",
+   "url": "https://www.youtube.com/watch?v=_jmiEGZ6PIY",
+   "title": "Cleaning Data in Excel",
+   "lang": "en",
+   "duration_sec": 1264,
+   "reason": "English, 21 minutes: a beginner tutorial on cleaning a messy table in Excel.",
+   "channel": "Alex The Analyst"
+  },
+  {
+   "skill": "F0-2",
+   "url": "https://www.bilibili.com/video/BV1qP411V7qS",
+   "title": "SQL 查询入门：select、from、where、order by",
+   "lang": "zh",
+   "duration_sec": 500,
+   "reason": "从最基本的查询语句讲起，8 分钟。用的是 SQL Server，这几个关键词在其他数据库写法相同。",
+   "channel": "科而学姐"
+  },
+  {
+   "skill": "F0-2",
+   "url": "https://www.bilibili.com/video/BV1Tre8ziEek",
+   "title": "GROUP BY 分组函数的用法",
+   "lang": "zh",
+   "duration_sec": 360,
+   "reason": "专讲分组汇总，6 分钟。做日报、月报取数几乎都要用到。",
+   "channel": "卡卡老师讲数据科学"
+  },
+  {
+   "skill": "F0-2",
+   "url": "https://www.bilibili.com/video/BV1jK411J7zh",
+   "title": "SQL 左连接、交叉连接、内连接详解",
+   "lang": "zh",
+   "duration_sec": 1234,
+   "reason": "分三集讲三种连接。看的时候留意连接后行数有没有变多，那就是重复计算的来源。",
+   "channel": "Datafrog数据分析"
+  },
+  {
+   "skill": "F0-2",
+   "url": "https://www.bilibili.com/video/BV1PsNwzkEo5",
+   "title": "半小时详解 SQL 窗口函数",
+   "lang": "zh",
+   "duration_sec": 1511,
+   "reason": "窗口函数集中讲一遍，25 分钟。先会分组和连接再看，会轻松很多。",
+   "channel": "王小二数据分析"
+  },
+  {
+   "skill": "F0-2",
+   "url": "https://www.youtube.com/watch?v=Y9hrlLIXKoU",
+   "title": "Why Your SQL JOIN Returns Duplicates",
+   "lang": "en",
+   "duration_sec": 445,
+   "reason": "English, 7 minutes: why a join can return more rows than you expect. Watch it before summing joined data.",
+   "channel": "Database Star"
+  },
+  {
+   "skill": "F0-3",
+   "url": "https://www.bilibili.com/video/BV1vp411Z7zH",
+   "title": "科普：同比和环比是什么意思",
+   "lang": "zh",
+   "duration_sec": 74,
+   "reason": "1 分钟分清同比和环比，用新闻里的说法举例，零基础也能看懂。",
+   "channel": "柴知道"
+  },
+  {
+   "skill": "F0-3",
+   "url": "https://www.bilibili.com/video/BV1DcVjeWESP",
+   "title": "百分点和百分数的区别",
+   "lang": "zh",
+   "duration_sec": 409,
+   "reason": "公考老师讲这两个词为什么容易用错。写报告时最常混淆的就是它们。",
+   "channel": "公考提速哥"
+  },
+  {
+   "skill": "F0-3",
+   "url": "https://www.bilibili.com/video/BV1KP4y197s2",
+   "title": "怎样搭建指标体系",
+   "lang": "zh",
+   "duration_sec": 420,
+   "reason": "7 分钟讲怎样把零散的指标组织起来，适合已经会算单个指标的人。",
+   "channel": "Summer聊经营分析"
+  },
+  {
+   "skill": "F0-3",
+   "url": "https://www.bilibili.com/video/BV1Ca411f7bX",
+   "title": "用户留存率怎样计算",
+   "lang": "zh",
+   "duration_sec": 678,
+   "reason": "次日留存、3 日留存到底怎么算，分三步用 SQL 讲。可以体会口径不写清楚会差多少。",
+   "channel": "数据泥石流up"
+  },
+  {
+   "skill": "F0-3",
+   "url": "https://www.youtube.com/watch?v=9BwpcO-0LuI",
+   "title": "Understand Business Metrics for Data Analysts",
+   "lang": "en",
+   "duration_sec": 691,
+   "reason": "English, 12 minutes: how data analysts should think about business metrics.",
+   "channel": "Christine Jiang"
+  },
+  {
+   "skill": "F0-4",
+   "url": "https://www.bilibili.com/video/BV1PG4y117Sa",
+   "title": "柱状图、折线图、饼图等 7 种图表怎么用",
+   "lang": "zh",
+   "duration_sec": 146,
+   "reason": "飞书官方短片，2 分钟讲 7 种图表各自的用法，选图表前先看。",
+   "channel": "飞书帮助中心"
+  },
+  {
+   "skill": "F0-4",
+   "url": "https://www.bilibili.com/video/BV1MB4y1V7vJ",
+   "title": "创建图表的常见错误",
+   "lang": "zh",
+   "duration_sec": 304,
+   "reason": "5 分钟讲做图时常犯的错。做完自己的图，可以对照检查一遍。",
+   "channel": "柠檬丨气泡水"
+  },
+  {
+   "skill": "F0-4",
+   "url": "https://www.bilibili.com/video/BV1Ct421c79w",
+   "title": "只用 Excel 做数据分析仪表盘",
+   "lang": "zh",
+   "duration_sec": 1140,
+   "reason": "把大量明细一步步做成仪表盘，还讲了通用做法，不用另装软件。",
+   "channel": "ExcelToPowerBi"
+  },
+  {
+   "skill": "F0-4",
+   "url": "https://www.bilibili.com/video/BV1F8411R7UW",
+   "title": "FineBI 6.0 官方基础教程",
+   "lang": "zh",
+   "duration_sec": 29273,
+   "reason": "帆软官方课程，共 20 集。从 5 分钟上手那集开始，用到哪个功能再看哪集。",
+   "channel": "帆软官方"
+  },
+  {
+   "skill": "F0-4",
+   "url": "https://www.youtube.com/watch?v=E91bGT9BjYk",
+   "title": "How to Spot a Misleading Graph",
+   "lang": "en",
+   "duration_sec": 250,
+   "reason": "English, 4 minutes: how graphs can mislead. Use it to check your own charts.",
+   "channel": "TED-Ed"
+  },
+  {
+   "skill": "F0-5",
+   "url": "https://www.bilibili.com/video/BV1Sm4y1v7cf",
+   "title": "10 分钟搞懂百分位数、中位数、方差和平均数",
+   "lang": "zh",
+   "duration_sec": 610,
+   "reason": "高中数学老师讲，几个统计量放在一起对比，忘了基础的可以先补这条。",
+   "channel": "高中物理数学杨光"
+  },
+  {
+   "skill": "F0-5",
+   "url": "https://www.bilibili.com/video/BV1c1DQB3EwD",
+   "title": "幸存者偏差是什么",
+   "lang": "zh",
+   "duration_sec": 272,
+   "reason": "4 分钟讲抽样偏差里最有名的一种。拿到数据先问一句：哪些人没有被统计进来。",
+   "channel": "科学探索飞船"
+  },
+  {
+   "skill": "F0-5",
+   "url": "https://www.bilibili.com/video/BV1gZz8BYE3r",
+   "title": "为什么不能轻易下因果结论",
+   "lang": "zh",
+   "duration_sec": 974,
+   "reason": "讲相关和因果为什么容易混淆，部分例子来自《The Book of Why》，16 分钟。",
+   "channel": "漫士沉思录"
+  },
+  {
+   "skill": "F0-5",
+   "url": "https://www.bilibili.com/video/BV1vN411K7C4",
+   "title": "AB 测试完整流程",
+   "lang": "zh",
+   "duration_sec": 458,
+   "reason": "按确认目的、控制变量、定指标、分析数据、复盘五步讲，适合第一次设计实验前看。",
+   "channel": "斯前想后来"
+  },
+  {
+   "skill": "F0-5",
+   "url": "https://www.youtube.com/watch?v=VuKIN9S8Ivs",
+   "title": "A/B Testing Made Easy: Real-Life Example",
+   "lang": "en",
+   "duration_sec": 819,
+   "reason": "English, 14 minutes: walks through an A/B test step by step with a real-life example.",
+   "channel": "Emma Ding"
+  },
+  {
+   "skill": "F1-1",
+   "url": "https://www.bilibili.com/video/BV19MR4BPEgY",
+   "title": "让 AI 写 SQL 的提问四件套",
+   "lang": "zh",
+   "duration_sec": 442,
+   "reason": "AI 写的 SQL 对不上数，很多时候是没把要求说清楚。这条讲提问时该交代什么。",
+   "channel": "数据分析星球"
+  },
+  {
+   "skill": "F1-1",
+   "url": "https://www.bilibili.com/video/BV1hj41127LV",
+   "title": "用 Excel 函数给数据脱敏",
+   "lang": "zh",
+   "duration_sec": 255,
+   "reason": "用 REPLACE、LEFT、RIGHT 等函数遮住个人信息，4 分钟。把表交给外部 AI 之前先做这一步。",
+   "channel": "工长电子考古"
+  },
+  {
+   "skill": "F1-1",
+   "url": "https://www.bilibili.com/video/BV1hg1vBaETP",
+   "title": "三张图理解数据脱敏",
+   "lang": "zh",
+   "duration_sec": 188,
+   "reason": "讲替换、遮蔽、加密、仿真四种脱敏手段，3 分钟，帮你判断该用哪一种。",
+   "channel": "Data老毕"
+  },
+  {
+   "skill": "F1-1",
+   "url": "https://www.bilibili.com/video/BV1Ua4y1D7gn",
+   "title": "AI 编造事实、计算不准怎么办",
+   "lang": "zh",
+   "duration_sec": 526,
+   "reason": "讲 AI 为什么会编造和算错，以及几种改进办法。看完就明白为什么每个数字都要核对。",
+   "channel": "林粒粒呀"
+  },
+  {
+   "skill": "F1-1",
+   "url": "https://www.youtube.com/watch?v=p4SXRS6lijI",
+   "title": "3 Mistakes People Make When Using ChatGPT for Data Analysis",
+   "lang": "en",
+   "duration_sec": 463,
+   "reason": "English, 8 minutes: three common mistakes when handing data analysis to ChatGPT.",
+   "channel": "numiqo"
+  },
+  {
+   "skill": "F1-2",
+   "url": "https://www.bilibili.com/video/BV12zzLBJEj3",
+   "title": "指标异动分析的完整流程",
+   "lang": "zh",
+   "duration_sec": 405,
+   "reason": "先查数据是不是真的变了，再定位原因，顺序和本技能的要求一致，7 分钟。",
+   "channel": "数据分析星球"
+  },
+  {
+   "skill": "F1-2",
+   "url": "https://www.bilibili.com/video/BV1Yc411E7jn",
+   "title": "三种业务拆解方法",
+   "lang": "zh",
+   "duration_sec": 1764,
+   "reason": "数据分析师讲怎样把一个业务问题拆开看，29 分钟，适合不知道从哪个维度下手的人。",
+   "channel": "戴戴戴师兄"
+  },
+  {
+   "skill": "F1-2",
+   "url": "https://www.bilibili.com/video/BV1aCWszYE31",
+   "title": "搞懂辛普森悖论",
+   "lang": "zh",
+   "duration_sec": 348,
+   "reason": "每一组都在涨，合起来却在跌，就是结构变化造成的。6 分钟，还给了几个反问用来自查。",
+   "channel": "DataCafe"
+  },
+  {
+   "skill": "F1-2",
+   "url": "https://www.bilibili.com/video/BV1qru46aEMp",
+   "title": "漏斗分析法怎么用",
+   "lang": "zh",
+   "duration_sec": 680,
+   "reason": "从运营的角度讲漏斗分析，11 分钟。想找出用户在哪一步流失，先看这条。",
+   "channel": "文夕夕的运营思考"
+  },
+  {
+   "skill": "F1-2",
+   "url": "https://www.youtube.com/watch?v=VczmHwGGBHA",
+   "title": "How to Answer Root Cause Analysis Questions",
+   "lang": "en",
+   "duration_sec": 610,
+   "reason": "English, 10 minutes: a root cause framework with an example. Made for product manager interviews, but useful for metric changes too.",
+   "channel": "Racheal Ou"
+  },
+  {
+   "skill": "F1-3",
+   "url": "https://www.bilibili.com/video/BV1vm4y1m7rg",
+   "title": "怎样写好数据分析报告",
+   "lang": "zh",
+   "duration_sec": 221,
+   "reason": "4 分钟讲不同类别的分析报告各自侧重什么，动笔前先确定自己要写哪一种。",
+   "channel": "不贰师姐"
+  },
+  {
+   "skill": "F1-3",
+   "url": "https://www.bilibili.com/video/BV1RJzPBYEow",
+   "title": "一页结论法：先给答案再给证据",
+   "lang": "zh",
+   "duration_sec": 429,
+   "reason": "讲结论怎样写成「现象＋影响＋建议」，避免只贴图、不下结论。",
+   "channel": "数据分析星球"
+  },
+  {
+   "skill": "F1-3",
+   "url": "https://www.bilibili.com/video/BV1Qn4y1X71K",
+   "title": "怎样向上级汇报数据",
+   "lang": "zh",
+   "duration_sec": 142,
+   "reason": "2 分钟短片，讲汇报数据的思路，汇报前快速过一遍。",
+   "channel": "不贰师姐"
+  },
+  {
+   "skill": "F1-3",
+   "url": "https://www.bilibili.com/video/BV1kwawzrE2f",
+   "title": "怎样正确计算 ROI",
+   "lang": "zh",
+   "duration_sec": 460,
+   "reason": "建议里要写收益和成本时用得上，8 分钟讲清 ROI 的算法。",
+   "channel": "周恩俊"
+  },
+  {
+   "skill": "F1-3",
+   "url": "https://www.youtube.com/watch?v=H79S8YDuYUU",
+   "title": "Data Storytelling 101",
+   "lang": "en",
+   "duration_sec": 775,
+   "reason": "English, 13 minutes: how to turn an analysis into a story people can follow.",
+   "channel": "Christine Jiang"
+  },
+  {
+   "skill": "F1-4",
+   "url": "https://www.bilibili.com/video/BV1KC4y1t7uG",
+   "title": "Python 读取、写入和追加 Excel 数据",
+   "lang": "zh",
+   "duration_sec": 1733,
+   "reason": "分三集讲读、写、追加，正好是自动报表的三个基本动作，共 29 分钟。",
+   "channel": "优就业"
+  },
+  {
+   "skill": "F1-4",
+   "url": "https://www.bilibili.com/video/BV1QM4y127Gv",
+   "title": "让电脑定时自动运行 Python 文件",
+   "lang": "zh",
+   "duration_sec": 606,
+   "reason": "脚本写好后怎样让它每天自己跑，10 分钟。先确认脚本重复运行不会重复入库再设定时。",
+   "channel": "余汉波"
+  },
+  {
+   "skill": "F1-4",
+   "url": "https://www.bilibili.com/video/BV1Ev411g737",
+   "title": "Python 错误与异常处理",
+   "lang": "zh",
+   "duration_sec": 822,
+   "reason": "讲程序出错时怎样接住错误，14 分钟。取数失败要停下来并提醒，靠的就是这个。",
+   "channel": "编程杨老师"
+  },
+  {
+   "skill": "F1-4",
+   "url": "https://www.bilibili.com/video/BV1rJv8eNE1x",
+   "title": "Python logging 模块怎么用",
+   "lang": "zh",
+   "duration_sec": 582,
+   "reason": "讲怎样把运行过程写进日志，10 分钟。定时任务出了问题，全靠日志找原因。",
+   "channel": "隔壁的程序员老王"
+  },
+  {
+   "skill": "F1-4",
+   "url": "https://www.youtube.com/watch?v=CnCBbiLw-HU",
+   "title": "Automate Excel Work with Python and Pandas",
+   "lang": "en",
+   "duration_sec": 1289,
+   "reason": "English, 21 minutes: automating Excel work with Python and pandas.",
+   "channel": "John Watson Rooney"
+  },
+  {
+   "skill": "F1-5",
+   "url": "https://www.bilibili.com/video/BV18y4y1H7pa",
+   "title": "Excel 电商数据分析完整实战",
+   "lang": "zh",
+   "duration_sec": 1926,
+   "reason": "分 13 集，从明确目的、理解数据到清洗和出图，完整走一遍，可以照着做第一份作品。",
+   "channel": "Datafrog数据分析"
+  },
+  {
+   "skill": "F1-5",
+   "url": "https://www.bilibili.com/video/BV1DkPcz7Esa",
+   "title": "做一个有业务价值的数据分析项目",
+   "lang": "zh",
+   "duration_sec": 1192,
+   "reason": "用 Kaggle 公开数据集，从业务角度讲作品该怎样做才有说服力，20 分钟。",
+   "channel": "小马学数分"
+  },
+  {
+   "skill": "F1-5",
+   "url": "https://www.bilibili.com/video/BV13k4y1D7jX",
+   "title": "天猫电商订单数据分析实战",
+   "lang": "zh",
+   "duration_sec": 1124,
+   "reason": "19 分钟看完一个订单数据的分析案例，适合参考作品的篇幅和结构。",
+   "channel": "数分实战偷学"
+  },
+  {
+   "skill": "F1-5",
+   "url": "https://www.bilibili.com/video/BV1Qd2yYKEmw",
+   "title": "Excel 项目：婴儿用品消费者偏好分析",
+   "lang": "zh",
+   "duration_sec": 5743,
+   "reason": "分 9 集，从背景、数据源、清洗到各项分析，只用 Excel 就能完成。",
+   "channel": "学掌门"
+  },
+  {
+   "skill": "F1-5",
+   "url": "https://www.youtube.com/watch?v=j9Q84_Gn_T0",
+   "title": "Building Your First Data Analytics Portfolio",
+   "lang": "en",
+   "duration_sec": 629,
+   "reason": "English, 10 minutes: a step-by-step guide to a first data analytics portfolio.",
+   "channel": "CareerFoundry"
+  }
+ ]
+}

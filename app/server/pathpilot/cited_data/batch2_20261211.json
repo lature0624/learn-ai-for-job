@@ -1,0 +1,186 @@
+{
+ "batch": "m13-2-batch2-20261211",
+ "note": "M13-2（c）B0-4 基本功選擇題（練習題 practice_only，不進正式抽題）；只改編題目文字與答案，不使用頁內另標版權的圖片。B0-5 原定改編 OpenStax Introductory Statistics，12-11 複核頁面寫明習題等評估組件為 CC BY-NC-SA 且禁止輸入生成式 AI，按保守做法不導入，改回自出題（待提醒已記）。",
+ "items": [
+  {
+   "ref": "niu-3.02",
+   "template_code": "B0-4-choice-v1",
+   "variables": {
+    "主題": "燈光"
+   },
+   "attribution": {
+    "source": "Fundamentals of Photography and Creative Practice（Northern Illinois University，LibreTexts）",
+    "author": "Northern Illinois University",
+    "license": "CC BY",
+    "url": "https://human.libretexts.org/Courses/Northern_Illinois_University/Fundamentals_of_Photography_and_Creative_Practice/03%3A_Constructed_Images/3.02%3A_Learning_Checkpoint",
+    "item": "3.2 Learning Checkpoint 第 1–5 題（燈具與布光、人造光、持續光、低調光、三燈布光可選燈）",
+    "modified": "翻譯為中文並改寫為短視頻拍攝場景；第 1 題配對改為單選；第 5 題原選項「Back light」與答案「Background light」不一致，統一為「背景光」並改寫題幹；解析為平台撰寫；未使用頁內圖片"
+   },
+   "content": {
+    "stem": "拍攝與燈光基礎練習，共 5 小題（練習題，不計入驗證）。",
+    "items": [
+     {
+      "q": "下列哪一項描述的是「布光」，而不是「燈具」？",
+      "type": "single",
+      "options": [
+       "發出光線的實物設備",
+       "光在場景中的強弱、質感，以及它對畫面產生的效果",
+       "補光燈的品牌和型號",
+       "燈架和柔光箱"
+      ],
+      "answer": [
+       1
+      ],
+      "explain": "燈具是發光的設備；布光是這些光在場景裡產生的強弱、質感和效果。"
+     },
+     {
+      "q": "下列哪一種不是人造光？",
+      "type": "single",
+      "options": [
+       "檯燈",
+       "蠟燭",
+       "LED 補光燈",
+       "月光"
+      ],
+      "answer": [
+       3
+      ],
+      "explain": "月光是自然光（反射的太陽光），其餘都是人造光源。"
+     },
+     {
+      "q": "判斷：持續光（常亮燈）最容易上手，因為可以實時看到光線和陰影的效果。",
+      "type": "tf",
+      "options": [
+       "正確",
+       "錯誤"
+      ],
+      "answer": [
+       0
+      ],
+      "explain": "持續光所見即所得；閃光燈要拍完才看到效果。"
+     },
+     {
+      "q": "拍一條講述創業者低谷期的短視頻，想要沉重、嚴肅的氛圍，應優先選哪種布光？",
+      "type": "single",
+      "options": [
+       "高調光",
+       "低調光",
+       "環境光",
+       "頻閃燈"
+      ],
+      "answer": [
+       1
+      ],
+      "explain": "低調光以暗部為主、反差大，適合沉重、嚴肅的情緒。"
+     },
+     {
+      "q": "在以主光和補光為基礎的三燈布光中，哪些燈可以按需要選加？（多選）",
+      "type": "multi",
+      "options": [
+       "主光",
+       "補光",
+       "髮絲光",
+       "背景光"
+      ],
+      "answer": [
+       2,
+       3
+      ],
+      "explain": "主光和補光是基礎，髮絲光、背景光按畫面需要選加。"
+     }
+    ]
+   }
+  },
+  {
+   "ref": "niu-1.08",
+   "template_code": "B0-4-choice-v1",
+   "variables": {
+    "主題": "相機設置"
+   },
+   "attribution": {
+    "source": "Fundamentals of Photography and Creative Practice（Northern Illinois University，LibreTexts）",
+    "author": "Northern Illinois University",
+    "license": "CC BY 4.0",
+    "url": "https://human.libretexts.org/Courses/Northern_Illinois_University/Fundamentals_of_Photography_and_Creative_Practice/01%3A_Creative_Camera_Functions/1.08%3A_Learning_Checkpoint",
+    "item": "1.8 Learning Checkpoint 第 1–4、6 題（成像必需條件、焦距、曝光因素、光圈與景深、樣張）",
+    "modified": "翻譯為中文並改寫為數碼拍攝與產品拍攝場景；第 1 題按數碼相機語境；第 2 題刪去原答案中不符合焦距定義的選項 a；第 5 題（Adobe Bridge 文件格式）未採用；解析為平台撰寫；未使用頁內圖片（該圖為 CC BY-ND）"
+   },
+   "content": {
+    "stem": "相機設置基礎練習，共 5 小題（練習題，不計入驗證）。",
+    "items": [
+     {
+      "q": "用數碼相機拍一張照片，下列哪一項不是必需的？",
+      "type": "single",
+      "options": [
+       "光",
+       "鏡頭",
+       "光圈",
+       "膠片"
+      ],
+      "answer": [
+       3
+      ],
+      "explain": "數碼相機用感光元件成像，不需要膠片。"
+     },
+     {
+      "q": "焦距決定了什麼？（多選）",
+      "type": "multi",
+      "options": [
+       "主體在畫面中被放大的程度",
+       "鏡頭能拍到多大範圍的畫面",
+       "有多少光照到感光元件",
+       "自動對焦的速度"
+      ],
+      "answer": [
+       0,
+       1
+      ],
+      "explain": "焦距越長，放大越多、視角越窄；進光量由光圈、快門、ISO 決定。"
+     },
+     {
+      "q": "下列哪一項不影響曝光？",
+      "type": "single",
+      "options": [
+       "光圈",
+       "自動對焦",
+       "快門速度",
+       "拍攝時段（環境光）",
+       "ISO"
+      ],
+      "answer": [
+       1
+      ],
+      "explain": "自動對焦只影響清晰與否，不改變畫面亮度。"
+     },
+     {
+      "q": "產品擺拍時想讓前後都清晰（大景深），並且只讓很少的光進入，應選哪個光圈？",
+      "type": "single",
+      "options": [
+       "f/2.8",
+       "f/8",
+       "f/22"
+      ],
+      "answer": [
+       2
+      ],
+      "explain": "f 值越大光圈越小：進光少、景深大。"
+     },
+     {
+      "q": "組長要求你交一次拍攝的全部縮略圖（樣張），可能的原因是？",
+      "type": "single",
+      "options": [
+       "看你拍了多少張",
+       "看沒有被選中的鏡頭",
+       "看你的拍攝過程",
+       "以上都是"
+      ],
+      "answer": [
+       3
+      ],
+      "explain": "全部樣張能看出數量、取捨和拍攝思路。"
+     }
+    ]
+   }
+  }
+ ]
+}

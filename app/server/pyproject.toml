@@ -1,0 +1,10 @@
+# PathPilot 後端（2026-11-30，M0-3）。依賴鎖定見 requirements.txt。
+[project]
+name = "pathpilot-server"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

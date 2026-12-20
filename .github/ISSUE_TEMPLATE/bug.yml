@@ -1,0 +1,8 @@
+name: 出错了 / Bug
+description: 某个功能不正常
+labels: [bug]
+body:
+  - { type: textarea, id: what, attributes: { label: 发生了什么, description: 附上截图更好，请遮住个人信息 }, validations: { required: true } }
+  - { type: textarea, id: steps, attributes: { label: 怎样重现, placeholder: "1. 打开…\n2. 点击…" }, validations: { required: true } }
+  - { type: dropdown, id: where, attributes: { label: 在哪里, options: [官方网站, Android, iOS, 自己部署] }, validations: { required: true } }
+  - { type: input, id: ver, attributes: { label: 设备和浏览器 } }

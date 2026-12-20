@@ -1,0 +1,359 @@
+<!doctype html>
+<!-- 用途：Transkill 後台運營頁（M9-8，2026-12-02）。只許本機訪問（ssh -L 8710:127.0.0.1:8710 後開 /api/admin/ops）。
+     沿用後台首頁 /api/admin/home 的帳號會話（本標籤頁 sessionStorage「pp_admin_sess」），未登錄時提示先回首頁登錄。
+     補齊原先只有接口的模塊：學習鏈接（#links 恢復／移除）、社群內容（#community 發佈／移除、標常見問題）、
+     申訴仲裁（#appeals 成立／維持，回覆必填）、評審員（#reviewers 名單、暫停／撤銷／恢復／資深，質量分與串通疑點）、
+     每週抽查（#spot 記錄 ok／bad，bad 須備註）、挑戰（#challenges 新建草稿、發佈、取消）。
+     M9-8（b，2026-12-02 晚）補：題目審核（#questions 通過／駁回／下架，駁回須備註；找錯題題圖到標註頁）、
+     校準作品（#calib 標定已評審作品為標準答案、停用／啟用、考核記錄）、派單（#dispatch 列表與立即巡檢）。
+     M10-8（2026-12-05）補：意見反饋（#feedback 待處理／已處理、看截圖、標已處理／重新打開，備註只後台可見）。
+     M13-2（b，2026-12-11）補：題目審核「生成／出處」欄顯示引用題署名（來源、許可、原文鏈接、原條目、修改說明）。
+     所有寫操作走原有後台接口，由後端記操作日誌；頁面不做任何額外判斷。 -->
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Transkill 後台 · 運營</title>
+<style>
+body{font:14px/1.55 system-ui,sans-serif;margin:0;color:#222;background:#f6f7f9}
+header{background:#1f2937;color:#fff;padding:8px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header a{color:#bfdbfe;text-decoration:none;font-size:13px}header b{margin-right:8px}
+main{padding:12px;max-width:1100px;margin:0 auto}
+section{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin-bottom:12px}
+h3{margin:0 0 8px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid #f3f4f6;vertical-align:top}
+td.d{max-width:420px;word-break:break-all;color:#374151;font-size:12px;white-space:pre-wrap}
+button{cursor:pointer;padding:3px 9px}
+.muted{color:#6b7280;font-size:12px}.err{color:#b91c1c;white-space:pre-wrap}.ok{color:#047857}
+.chq{margin:4px 0;padding-left:18px}.chq li{margin-bottom:4px}
+.hide{display:none}
+</style></head><body>
+<header><b>Transkill 後台 · 運營</b>
+<a href="/api/admin/home">← 後台首頁</a><a href="#links">學習鏈接</a><a href="#community">社群</a><a href="#appeals">申訴</a>
+<a href="#questions">題目審核</a><a href="#reviewers">評審員</a><a href="#calib">校準作品</a><a href="#dispatch">派單</a><a href="#spot">每週抽查</a><a href="#challenges">挑戰</a><a href="#feedback">意見反饋</a>
+<span id="who" class="muted" style="color:#d1d5db;margin-left:auto"></span></header>
+<main>
+<section id="nologin" class="hide"><p class="err">本標籤頁未登錄後台帳號。</p><p><a href="/api/admin/home">到後台首頁登錄</a>後，在同一標籤頁打開本頁。</p></section>
+<div id="app" class="hide">
+
+<section id="links"><h3>學習鏈接 <span class="muted">（被舉報達閾值或 AI 判不切題會自動隱藏，待人工恢復或移除）</span></h3>
+<label>狀態 <select id="lst"><option value="hidden" selected>已隱藏</option><option value="active">展示中</option><option value="removed">已移除</option></select></label>
+<button id="lgo">刷新</button><p id="lmsg" class="err"></p>
+<table><thead><tr><th>ID</th><th>技能</th><th>標題／鏈接</th><th>隱藏原因</th><th>AI 判斷</th><th>舉報</th><th>更新</th><th></th></tr></thead><tbody id="llist"></tbody></table></section>
+
+<section id="community"><h3>社群內容 <span class="muted">（待預審＝AI 未出結論或不可用；被隱藏＝違規或被舉報）</span></h3>
+<label>狀態 <select id="cst"><option value="pending" selected>待預審</option><option value="hidden">被隱藏</option><option value="active">已發佈</option><option value="removed">已移除</option></select></label>
+<button id="cgo">刷新</button><p id="cmsg" class="err"></p>
+<table><thead><tr><th>類型</th><th>ID</th><th>用戶</th><th>內容</th><th>AI 預審</th><th>舉報</th><th>時間</th><th></th></tr></thead><tbody id="clist"></tbody></table></section>
+
+<section id="appeals"><h3>申訴仲裁 <span class="muted">（成立＝改判通過；回覆必填，會下發給考生）</span></h3>
+<label>狀態 <select id="ast"><option value="">全部（待仲裁在前）</option><option value="open" selected>仲裁中</option><option value="upheld">申訴成立</option><option value="rejected">維持原結論</option></select></label>
+<button id="ago">刷新</button> <span id="ainfo" class="muted"></span><p id="amsg" class="err"></p>
+<table><thead><tr><th>ID</th><th>答卷</th><th>考生</th><th>技能</th><th>原結論</th><th>申訴理由</th><th>狀態</th><th>處理</th></tr></thead><tbody id="alist"></tbody></table></section>
+
+<section id="rechecks"><h3>技能複核 <span class="muted">（用戶說明成立可免複核並恢復原狀態；不處理則由用戶自己做模擬操作）</span></h3>
+<div><button id="rcgo">刷新</button> <span id="rcmsg" class="err"></span></div>
+<table><thead><tr><th>ID</th><th>用戶</th><th>技能</th><th>觸發原因</th><th>狀態</th><th>用戶說明</th><th>開始</th><th></th></tr></thead><tbody id="rclist"></tbody></table></section>
+
+<section id="questions"><h3>題目審核 <span class="muted">（待審核可通過／駁回，已上架可下架；駁回和下架須寫備註。人工標註找錯題已於 2026-12-12 停用）</span></h3>
+<label>狀態 <select id="qst"><option value="pending" selected>待審核</option><option value="approved">已上架</option><option value="rejected">已駁回</option><option value="retired">已下架</option></select></label>
+<label>技能 <input id="qsk" size="8" placeholder="如 A1-3"></label>
+<button id="qgo">刷新</button> <button id="qbl">全部重跑 AI 基線（新模型上線時用）</button> <button id="qprev">上一頁</button><button id="qnext">下一頁</button> <span id="qinfo" class="muted"></span><p id="qmsg" class="err"></p>
+<table><thead><tr><th>ID</th><th>技能／模板</th><th>題型</th><th>題圖</th><th>AI 基線</th><th>內容（含答案要點）</th><th>生成／出處</th><th>處理</th></tr></thead><tbody id="qlistq"></tbody></table></section>
+
+<section id="reviewers"><h3>評審員 <span class="muted">（暫停／撤銷／恢復、設資深；備註選填，記入日誌）</span></h3>
+<label>技能 <input id="rsk" size="8" placeholder="如 A1-3"></label>
+<label>狀態 <select id="rst"><option value="">全部</option><option value="calibrating">待校準</option><option value="active">可接單</option><option value="suspended">已暫停</option><option value="revoked">已撤銷</option></select></label>
+<label>備註 <input id="rnote" size="24" maxlength="200" placeholder="操作時附上"></label>
+<button id="rgo">刷新</button><p id="rmsg" class="err"></p>
+<div id="rskills" class="muted"></div>
+<table><thead><tr><th>用戶</th><th>手機</th><th>技能</th><th>階段</th><th>來源</th><th>狀態</th><th>資深</th><th>質量分</th><th>備註</th><th></th></tr></thead><tbody id="rlist"></tbody></table>
+<p><b>評審質量分</b> <span id="qrule" class="muted"></span></p>
+<table><thead><tr><th>用戶</th><th>手機</th><th>技能</th><th>質量分</th><th>單數（標準）</th><th>一致率</th><th>平均偏差</th><th>抽查不合格</th></tr></thead><tbody id="qlist"></tbody></table>
+<p><b>串通疑點</b></p><table><thead><tr><th>技能</th><th>類型</th><th>涉及用戶</th><th>詳情</th></tr></thead><tbody id="flist"></tbody></table></section>
+
+<section id="calib"><h3>校準作品 <span class="muted">（只能選已評審完的作品題答卷；不填標準答案則取原評審結果；評分表條數變了的作品不會被抽取）</span></h3>
+<label>技能 <input id="wsk" size="8" placeholder="如 A1-1"></label> <button id="wgo">刷新</button> <span id="winfo" class="muted"></span><p id="wmsg" class="err"></p>
+<table><thead><tr><th>ID</th><th>答卷</th><th>技能</th><th>標準答案</th><th>備註</th><th>標定人</th><th>狀態</th><th></th></tr></thead><tbody id="wlist"></tbody></table>
+<details><summary>標定校準作品</summary>
+<p><label>答卷 ID <input id="wa" size="8"></label>
+<label>評分表各條級別 <input id="wc" size="16" placeholder="如 3,4,2（留空＝原評審）"></label>
+<label>成品逐項 <input id="wd" size="12" placeholder="如 1,1,0"></label>
+<label>備註 <input id="wn" size="24" maxlength="200"></label> <button id="wsave">標定</button></p></details>
+<p><b>考核記錄</b>（最近 200 條）</p>
+<table><thead><tr><th>ID</th><th>用戶</th><th>技能</th><th>狀態</th><th>已答</th><th>平均偏差</th><th>一致率</th><th>開始</th><th>結束</th></tr></thead><tbody id="elist"></tbody></table></section>
+
+<section id="dispatch"><h3>派單 <span class="muted">（定時巡檢每 10 分鐘自動跑；「立即巡檢」會取消、回收超時、補派並派新單，記日誌）</span></h3>
+<label>答卷 <input id="dat" size="8"></label>
+<label>狀態 <select id="dst"><option value="">全部</option><option value="assigned" selected>已派出</option><option value="submitted">已提交</option><option value="expired">超時</option><option value="recalled">已回收</option><option value="cancelled">已取消</option></select></label>
+<button id="dgo">刷新</button> <button id="dsweep">立即巡檢</button> <span id="dinfo" class="muted"></span><p id="dmsg" class="err"></p>
+<table><thead><tr><th>ID</th><th>答卷</th><th>評審員</th><th>技能</th><th>類型</th><th>狀態</th><th>派出</th><th>截止</th><th>結束</th></tr></thead><tbody id="dlist"></tbody></table></section>
+
+<section id="spot"><h3>每週抽查 <span class="muted">（默認上週；首次查看時按比例抽樣，質量分低或串通疑點的評審員優先）</span></h3>
+<label>週 <input id="swk" size="10" placeholder="如 2026-W48，留空＝上週"></label>
+<button id="sgo">查看</button> <span id="sinfo" class="muted"></span><p id="smsg" class="err"></p>
+<table><thead><tr><th>ID</th><th>答卷</th><th>評審員</th><th>技能</th><th>類型</th><th>優先原因</th><th>評審員判</th><th>最終</th><th>抽查結論</th><th>處理</th></tr></thead><tbody id="slist"></tbody></table></section>
+
+<section id="challenges"><h3>挑戰 <span class="muted">（新建為草稿，發佈後用戶可見；取消後不可恢復）</span></h3>
+<button id="hgo">刷新</button><p id="hmsg" class="err"></p>
+<table><thead><tr><th>ID</th><th>標題</th><th>技能</th><th>作品題</th><th>時間（北京）</th><th>狀態</th><th>階段</th><th>參加／交卷／通過</th><th></th></tr></thead><tbody id="hlist"></tbody></table>
+<details><summary>新建挑戰（草稿）</summary>
+<p><label>標題 <input id="nt" size="40" maxlength="120"></label></p>
+<p><label>說明<br><textarea id="ni" rows="3" cols="70" maxlength="1200"></textarea></label></p>
+<p><label>作品題 ID <input id="nq" size="8"></label>
+<label>開始 <input id="ns" type="datetime-local"></label> <label>截止 <input id="ne" type="datetime-local"></label>
+<span class="muted">按北京時間</span></p>
+<button id="nsave">建立草稿</button></details></section>
+
+<section id="feedback"><h3>意見反饋 <span class="muted">（內測用戶從「我的 → 意見反饋」提交；備註只後台可見，用戶只看到待處理／已處理；截圖在處理 30 天後或提交 90 天後自動刪除）</span></h3>
+<label>狀態 <select id="fst"><option value="open" selected>待處理</option><option value="done">已處理</option></select></label>
+<button id="fgo">刷新</button> <span id="finfo" class="muted"></span><p id="fmsg" class="err"></p>
+<table><thead><tr><th>ID</th><th>用戶</th><th>類型</th><th>內容</th><th>所在頁面</th><th>截圖</th><th>時間</th><th>處理</th></tr></thead><tbody id="fblist"></tbody></table>
+<div id="fshot"></div></section>
+</div></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dt=v=>v?new Date(v).toLocaleString("zh-CN",{hour12:false,timeZone:"Asia/Shanghai"}):"—";
+function hdr(json){const ss=sessionStorage.getItem("pp_admin_sess")||"";const h={"X-Admin-Session":ss};if(json)h["Content-Type"]="application/json";return h}
+async function api(path,opt={}){
+  const r=await fetch(path,{...opt,headers:hdr(!!opt.body)});const d=await r.json().catch(()=>({}));
+  if(r.status===401){sessionStorage.removeItem("pp_admin_sess");gate();throw new Error("401")}
+  if(!r.ok){const m=d.detail;throw new Error(typeof m==="string"?m:(m&&m.msg)||("HTTP "+r.status))}
+  return d}
+const post=(p,b)=>api(p,{method:"POST",body:JSON.stringify(b||{})});
+// 包一層：出錯寫到該區錯誤欄（401 已跳登錄提示）
+function guard(msgId,fn){return async(...a)=>{$(msgId).textContent="";try{await fn(...a)}catch(e){if(e.message!=="401")$(msgId).textContent=e.message}}}
+function gate(){const on=!!sessionStorage.getItem("pp_admin_sess");$("nologin").classList.toggle("hide",on);$("app").classList.toggle("hide",!on);return on}
+const repTxt=rs=>rs&&rs.length?rs.map(x=>esc(x.reason)+(x.note?"："+esc(x.note):"")).join("<br>"):"—";
+const aiTxt=a=>a?esc(JSON.stringify(a)):"—";
+
+// ---- 學習鏈接 ----
+const loadLinks=guard("lmsg",async()=>{const st=$("lst").value;
+  const d=await api("/api/admin/links?status="+st);
+  $("llist").innerHTML=d.items.map(x=>`<tr><td>${x.id}</td><td>${esc(x.skill_code)}</td>
+    <td>${esc(x.title)}<br><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" class="muted">${esc(x.platform)} ${esc(x.url)}</a>${x.dead?' <span class="err">失效</span>':""}</td>
+    <td>${esc(x.hide_reason)||"—"}</td><td class="d">${aiTxt(x.ai_check)}</td><td class="d">${repTxt(x.reports)}</td><td>${esc(dt(x.updated_at))}</td>
+    <td>${st!=="active"?`<button data-l="${x.id}" data-a="restore">恢復</button>`:""}${st!=="removed"?`<button data-l="${x.id}" data-a="remove">移除</button>`:""}</td></tr>`).join("")
+    ||`<tr><td colspan="8" class="muted">沒有記錄</td></tr>`;
+  $("llist").querySelectorAll("button[data-l]").forEach(b=>b.onclick=guard("lmsg",async()=>{
+    if(!confirm(`${b.dataset.a==="restore"?"恢復展示":"移除"}鏈接 #${b.dataset.l}？`))return;
+    await post(`/api/admin/links/${b.dataset.l}/review`,{action:b.dataset.a});await loadLinks()}))});
+
+// ---- 社群 ----
+const loadCom=guard("cmsg",async()=>{const st=$("cst").value;
+  const d=await api("/api/admin/community?status="+st);
+  $("clist").innerHTML=d.items.map(x=>{const post_=x.target==="post";
+    const head=post_?`<b>${esc(x.title)}</b> <span class="muted">${esc(x.skill_code||"")} ${esc(x.kind||"")}${x.group_id?" 小組 "+x.group_id:""}${x.is_faq?" · 常見問題":""}</span><br>`:`<span class="muted">回覆帖子 #${x.post_id}</span><br>`;
+    const faq=post_&&st==="active"?`<button data-f="${x.id}" data-on="${x.is_faq?0:1}">${x.is_faq?"取消常見問題":"標為常見問題"}</button>`:"";
+    return `<tr><td>${post_?"帖子":"回覆"}</td><td>${x.id}</td><td>${x.user_id??"—"}</td><td class="d">${head}${esc(x.body)}</td>
+      <td class="d">${aiTxt(x.ai_check)}${x.hide_reason?"<br>隱藏原因："+esc(x.hide_reason):""}</td><td class="d">${repTxt(x.reports)}</td><td>${esc(dt(x.created_at))}</td>
+      <td>${st!=="active"?`<button data-t="${x.target}" data-i="${x.id}" data-a="approve">發佈</button>`:""}${st!=="removed"?`<button data-t="${x.target}" data-i="${x.id}" data-a="remove">移除</button>`:""}${faq}</td></tr>`}).join("")
+    ||`<tr><td colspan="8" class="muted">沒有記錄</td></tr>`;
+  $("clist").querySelectorAll("button[data-t]").forEach(b=>b.onclick=guard("cmsg",async()=>{
+    if(!confirm(`${b.dataset.a==="approve"?"發佈":"移除"}${b.dataset.t==="post"?"帖子":"回覆"} #${b.dataset.i}？`))return;
+    await post(`/api/admin/community/${b.dataset.t}/${b.dataset.i}/review`,{action:b.dataset.a});await loadCom()}));
+  $("clist").querySelectorAll("button[data-f]").forEach(b=>b.onclick=guard("cmsg",async()=>{
+    await post(`/api/admin/community/posts/${b.dataset.f}/faq`,{on:b.dataset.on==="1"});await loadCom()}))});
+
+// ---- 申訴 ----
+const loadAppeals=guard("amsg",async()=>{const st=$("ast").value;
+  const d=await api("/api/admin/appeals"+(st?"?status="+st:""));
+  $("ainfo").textContent=`仲裁中 ${d.open} 件；申訴期 ${d.appeal_days} 天`;
+  $("alist").innerHTML=d.items.map(x=>{const peers=(x.peers||[]).map(p=>esc(typeof p==="object"?JSON.stringify(p):p)).join("<br>");
+    const act=x.status==="open"?`<textarea data-r="${x.id}" rows="2" cols="26" maxlength="1000" placeholder="回覆（必填，下發給考生）"></textarea><br>
+      <button data-p="${x.id}" data-a="uphold">申訴成立</button><button data-p="${x.id}" data-a="reject">維持原結論</button>`
+      :`<span class="muted">${esc(x.reply)}<br>${esc(x.resolved_by)} ${esc(dt(x.resolved_at))}</span>`;
+    return `<tr><td>${x.id}</td><td>${x.attempt_id}</td><td>${x.user_id} · ${esc(x.phone_tail)}</td><td>${esc(x.skill_code)}</td>
+      <td class="d">${esc(x.decided_by||"—")}${peers?"<br>"+peers:""}</td><td class="d">${esc(x.reason)}<br><span class="muted">${esc(dt(x.created_at))}</span></td>
+      <td>${esc(x.status_name)}</td><td>${act}</td></tr>`}).join("")||`<tr><td colspan="8" class="muted">沒有記錄</td></tr>`;
+  $("alist").querySelectorAll("button[data-p]").forEach(b=>b.onclick=guard("amsg",async()=>{
+    const reply=$("alist").querySelector(`textarea[data-r="${b.dataset.p}"]`).value.trim();
+    if(!reply){$("amsg").textContent="回覆必填";return}
+    if(!confirm(`申訴 #${b.dataset.p}：${b.dataset.a==="uphold"?"申訴成立（改判通過）":"維持原結論"}？`))return;
+    await post(`/api/admin/appeals/${b.dataset.p}`,{action:b.dataset.a,reply});await loadAppeals()}))});
+
+// ---- 技能複核（M17-12） ----
+const loadRc=guard("rcmsg",async()=>{const d=await api("/api/admin/rechecks");
+  const R={advanced:"進階考試兩道不同題答錯",employer:"僱主回寫不符"},S={open:"待複核",failed:"複核未通過"};
+  $("rclist").innerHTML=d.items.map(x=>`<tr><td>${x.id}</td><td>${x.user_id}</td><td>${esc(x.skill_code)} ${esc(x.skill_name)}</td>
+    <td class="d">${esc(R[x.reason]||x.reason)}<br><span class="muted">${esc(JSON.stringify(x.evidence))}</span></td>
+    <td>${esc(S[x.status]||x.status)}${x.effective?"":"（暫無模擬題，未生效）"}</td><td class="d">${esc(x.note||"—")}</td><td>${esc(dt(x.opened_at))}</td>
+    <td><button data-w="${x.id}">說明成立，免複核</button></td></tr>`).join("")||`<tr><td colspan="8" class="muted">沒有記錄</td></tr>`;
+  $("rclist").querySelectorAll("button[data-w]").forEach(b=>b.onclick=guard("rcmsg",async()=>{
+    if(!confirm(`複核 #${b.dataset.w}：免複核並恢復原狀態？`))return;
+    await post(`/api/admin/rechecks/${b.dataset.w}/waive`,{});await loadRc()}))});
+$("rcgo").onclick=loadRc;
+
+// ---- 評審員、質量分、串通 ----
+const RACT={suspend:"暫停",revoke:"撤銷",restore:"恢復",senior_on:"設資深",senior_off:"取消資深"};
+const loadReviewers=guard("rmsg",async()=>{const sk=$("rsk").value.trim(),st=$("rst").value;
+  const q=new URLSearchParams();if(sk)q.set("skill",sk);if(st)q.set("status",st);
+  const [d,qr]=await Promise.all([api("/api/admin/reviewers?"+q),api("/api/admin/review-quality"+(sk?"?skill="+encodeURIComponent(sk):""))]);
+  $("rskills").innerHTML="各技能同行評審門檻："+d.skills.map(s=>`${esc(s.code)} ${s.verified}/${s.need}${s.peer_open?"（已開啟）":""}`).join("；");
+  $("rlist").innerHTML=d.items.map(x=>{const acts=x.status==="revoked"?["restore"]:x.status==="suspended"?["restore","revoke"]:["suspend","revoke"];
+    acts.push(x.senior?"senior_off":"senior_on");
+    return `<tr><td>${x.user_id}</td><td>${esc(x.phone_tail)}</td><td>${esc(x.skill_code)}</td><td>${esc(x.stage)}</td><td>${esc(x.source_name)}</td>
+      <td>${esc(x.status_name)}</td><td>${x.senior?"是":""}</td><td>${x.quality??"—"}</td><td class="d">${esc(x.note)}</td>
+      <td>${acts.map(a=>`<button data-u="${x.user_id}" data-k="${esc(x.skill_code)}" data-a="${a}">${RACT[a]}</button>`).join("")}</td></tr>`}).join("")
+    ||`<tr><td colspan="10" class="muted">沒有記錄</td></tr>`;
+  $("rlist").querySelectorAll("button[data-u]").forEach(b=>b.onclick=guard("rmsg",async()=>{
+    if(!confirm(`評審員 ${b.dataset.u}（${b.dataset.k}）：${RACT[b.dataset.a]}？`))return;
+    await post(`/api/admin/reviewers/${b.dataset.u}/${encodeURIComponent(b.dataset.k)}`,{action:b.dataset.a,note:$("rnote").value.trim()});await loadReviewers()}));
+  const ru=qr.rule;$("qrule").textContent=`（至少 ${ru.min_n} 單才計分；低於 ${ru.low} 且 ≥5 單標紅；標準作品權重 ${ru.std_weight}）`;
+  $("qlist").innerHTML=qr.items.map(x=>`<tr class="${x.low?"err":""}"><td>${x.user_id}</td><td>${esc(x.phone_tail)}</td><td>${esc(x.skill_code)}</td>
+    <td>${x.score??"—"}</td><td>${x.n}（${x.n_std}）</td><td>${x.agree_rate??"—"}</td><td>${x.mad??"—"}</td><td>${x.spot_bad||0}</td></tr>`).join("")
+    ||`<tr><td colspan="8" class="muted">沒有記錄</td></tr>`;
+  $("flist").innerHTML=qr.flags.map(f=>{const {skill_code,type,users,...rest}=f;
+    return `<tr><td>${esc(skill_code)}</td><td>${type==="pair_lenient"?"兩人同判偏寬":type==="same_owner"?"反覆評同一考生":esc(type)}</td><td>${esc((users||[]).join("、"))}</td><td class="d">${esc(JSON.stringify(rest))}</td></tr>`}).join("")
+    ||`<tr><td colspan="4" class="muted">沒有疑點</td></tr>`});
+
+// ---- 每週抽查 ----
+const loadSpot=guard("smsg",async()=>{const wk=$("swk").value.trim();
+  const d=await api("/api/admin/spotchecks"+(wk?"?week="+encodeURIComponent(wk):""));
+  $("sinfo").textContent=`${d.week}：共 ${d.items.length} 單，未查 ${d.todo}；抽樣比例 ${d.rule.rate}（${d.rule.min}–${d.rule.max} 單）`;
+  const yn=v=>v===true?"通過":v===false?"不通過":"—";
+  $("slist").innerHTML=d.items.map(x=>`<tr><td>${x.id}</td><td>${x.attempt_id}</td><td>${x.user_id} · ${esc(x.phone_tail)}</td><td>${esc(x.skill_code)}</td><td>${esc(x.kind)}</td>
+    <td>${x.priority==="low_quality"?"質量分低":x.priority==="collusion"?"串通疑點":"隨機"}</td><td>${yn(x.reviewer_passed)}${x.severe?"（嚴重問題）":""}</td><td>${yn(x.final_passed)}</td>
+    <td>${x.verdict?`<b class="${x.verdict==="bad"?"err":"ok"}">${x.verdict==="bad"?"不合格":"合格"}</b> <span class="muted">${esc(x.note)} ${esc(x.checked_by)}</span>`:"未查"}</td>
+    <td><input data-n="${x.id}" size="14" maxlength="1000" placeholder="備註（不合格必填）"><button data-s="${x.id}" data-v="ok">合格</button><button data-s="${x.id}" data-v="bad">不合格</button></td></tr>`).join("")
+    ||`<tr><td colspan="10" class="muted">該週沒有抽查單</td></tr>`;
+  $("slist").querySelectorAll("button[data-s]").forEach(b=>b.onclick=guard("smsg",async()=>{
+    const note=$("slist").querySelector(`input[data-n="${b.dataset.s}"]`).value.trim();
+    if(b.dataset.v==="bad"&&!note){$("smsg").textContent="不合格須寫備註";return}
+    await post(`/api/admin/spotchecks/${b.dataset.s}`,{verdict:b.dataset.v,note});await loadSpot()}))});
+
+// ---- 挑戰 ----
+const CST={draft:"草稿",published:"已發佈",cancelled:"已取消"};
+const loadCh=guard("hmsg",async()=>{const d=await api("/api/admin/challenges");
+  $("hlist").innerHTML=d.items.map(x=>`<tr><td>${x.id}</td><td>${esc(x.title)}</td><td>${esc(x.skill_code)} ${esc(x.skill_name)}</td><td>${x.question_id}</td>
+    <td>${esc(dt(x.starts_at))}<br>~ ${esc(dt(x.ends_at))}</td><td>${esc(CST[x.status]||x.status)}</td><td>${esc(x.phase_name)}</td>
+    <td>${x.counts.joined}／${x.counts.submitted}／${x.counts.passed}</td>
+    <td>${x.status==="draft"?`<button data-c="${x.id}" data-a="publish">發佈</button>`:""}${x.status!=="cancelled"?`<button data-c="${x.id}" data-a="cancel">取消</button>`:""}</td></tr>`).join("")
+    ||`<tr><td colspan="9" class="muted">還沒有挑戰</td></tr>`;
+  $("hlist").querySelectorAll("button[data-c]").forEach(b=>b.onclick=guard("hmsg",async()=>{
+    if(!confirm(`${b.dataset.a==="publish"?"發佈":"取消（不可恢復）"}挑戰 #${b.dataset.c}？`))return;
+    await post(`/api/admin/challenges/${b.dataset.c}/${b.dataset.a}`);await loadCh()}))});
+// datetime-local 按北京時間解讀，補 +08:00
+const bj=v=>v?(v.length===16?v+":00":v)+"+08:00":"";
+$("nsave").onclick=guard("hmsg",async()=>{
+  const qid=parseInt($("nq").value,10);if(!$("nt").value.trim()||!qid||!$("ns").value||!$("ne").value){$("hmsg").textContent="標題、作品題 ID、開始和截止時間都要填";return}
+  await post("/api/admin/challenges",{title:$("nt").value.trim(),intro:$("ni").value.trim(),question_id:qid,starts_at:bj($("ns").value),ends_at:bj($("ne").value)});
+  $("nt").value=$("ni").value=$("nq").value="";await loadCh()});
+
+// ---- 題目審核（沿用 /api/admin/qbank 接口） ----
+const QST={pending:"待審核",approved:"已上架",rejected:"已駁回",retired:"已下架"};let qoff=0;const QLIM=20;
+const loadQ=guard("qmsg",async()=>{const st=$("qst").value,sk=$("qsk").value.trim();
+  const q=new URLSearchParams({status:st,limit:QLIM,offset:qoff});if(sk)q.set("skill_code",sk);
+  const d=await api("/api/admin/qbank/questions?"+q);
+  $("qinfo").textContent=`共 ${d.total} 題，第 ${d.total?qoff+1:0}–${Math.min(qoff+QLIM,d.total)} 題`;
+  $("qlistq").innerHTML=d.items.map(x=>{const c=x.content||{};
+    const acts=st==="pending"?`<button data-q="${x.id}" data-a="approve">通過上架</button><button data-q="${x.id}" data-a="reject">駁回</button>`
+      :st==="approved"?`<button data-q="${x.id}" data-a="retire">下架</button>`:"";
+    const media=x.media_status==="none"?"—":`${esc(x.media_status)}`;
+    return `<tr><td>${x.id}</td><td>${esc(x.skill_code)}<br><span class="muted">${esc(x.template_code)}</span></td><td>${esc(x.kind)}／${esc(x.qtype)}</td><td>${media}</td><td>${blCell(x)}</td>
+      <td class="d">${c.stem?"<b>"+esc(c.stem)+"</b><br>":""}${x.qtype==="choice"?choiceCell(c):""}<details><summary>全部內容與變量</summary>${esc(JSON.stringify({variables:x.variables,content:c},null,1))}</details>
+      ${x.review_note?'<span class="muted">審核備註：'+esc(x.review_note)+" "+esc(x.reviewed_by)+"</span>":""}</td>
+      <td class="muted">${esc(x.source)} ${esc(x.gen_model)}<br>${esc(dt(x.created_at))}${attrCell(x.attribution)}</td>
+      <td>${acts?`<input data-qn="${x.id}" size="14" maxlength="500" placeholder="備註（駁回／下架必填）"><br>${acts}`:""}</td></tr>`}).join("")
+    ||`<tr><td colspan="8" class="muted">沒有記錄</td></tr>`;
+  $("qnext").disabled=qoff+QLIM>=d.total;$("qprev").disabled=qoff===0;
+  $("qlistq").querySelectorAll("button[data-bl]").forEach(b=>b.onclick=guard("qmsg",async()=>{
+    if(!confirm(`題目 #${b.dataset.bl}：排隊重跑純 AI 基線（3 次作答，約 10 分鐘內出結果）？`))return;
+    await post(`/api/admin/qbank/questions/${b.dataset.bl}/baseline`,{});await loadQ()}));
+  $("qlistq").querySelectorAll("button[data-q]").forEach(b=>b.onclick=guard("qmsg",async()=>{
+    const note=$("qlistq").querySelector(`input[data-qn="${b.dataset.q}"]`).value.trim();
+    if(b.dataset.a!=="approve"&&!note){$("qmsg").textContent="駁回／下架須寫備註";return}
+    const nm={approve:"通過上架",reject:"駁回",retire:"下架"}[b.dataset.a];
+    if(!confirm(`題目 #${b.dataset.q}：${nm}？`))return;
+    await post(`/api/admin/qbank/questions/${b.dataset.q}/review`,{action:b.dataset.a,note});await loadQ()}))});
+const reloadQ=()=>{qoff=0;loadQ()};
+// M13-2（b）：引用題出處（來源、許可、原文鏈接、原條目、修改說明），審核時核對署名
+const attrCell=a=>{if(!a||!a.source)return"";const u=/^https:\/\//.test(a.url||"")?a.url:"";
+  return `<div class="attr"><b>引用：</b>${esc(a.source)}（${esc(a.author||"")}）<br>${esc(a.license||"")}`+
+    (u?`<br><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">原文</a>`:"")+
+    (a.item?`<br>原條目：${esc(a.item)}`:"")+(a.modified?`<br>修改：${esc(a.modified)}`:"")+"</div>"};
+// M13-2（d）：選擇題按小題可讀顯示（題型、選項、正確答案標 ✓、解析），審核時不必讀 JSON；M13-2g（b）列題內圖文件
+const CTY={single:"單選",multi:"多選",tf:"判斷"};
+const choiceCell=c=>"<ol class=\"chq\">"+(c.items||[]).map(it=>{const ans=new Set(it.answer||[]);
+  return `<li>［${esc(CTY[it.type]||it.type||"")}］${esc(it.q||"")}<br>`+
+    ((it.images||[]).length?`<span class="muted">題內圖：${(it.images||[]).map(m=>esc(m.label||"")+"＝"+esc(m.file||"")).join("，")}</span><br>`:"")+(it.options||[]).map((o,i)=>
+    (ans.has(i)?'<b class="ok">✓ ':"<span>")+String.fromCharCode(65+i)+". "+esc(o)+(ans.has(i)?"</b>":"</span>")).join("　")+
+    (it.explain?`<br><span class="muted">解析：${esc(it.explain)}</span>`:"")+"</li>"}).join("")+"</ol>";
+// M11-2 純 AI 基線：只有找錯題設基線；練習題＝基線已達原通過線，不進正式抽題
+const blCell=x=>{if(x.qtype!=="find_errors")return x.practice_only?'<b class="err">練習題</b><br><span class="muted">不進正式抽題</span>':'<span class="muted">不設</span>';const b=x.ai_baseline||{};const p=v=>Math.round(v*100)+"%";
+  let h=typeof b.best==="number"?`最高 ${p(b.best)}（${(b.runs||[]).map(r=>p(r.score)).join("／")}）<br>通過線 ${p(b.line)}<br><span class="muted">${esc(b.model||"")} ${esc(dt(b.at||""))}</span>`:'<span class="muted">未跑</span>';
+  if(x.practice_only)h+='<br><b class="err">已降為練習題</b>';if(b.error)h+=`<br><span class="err">失敗 ${b.tries||""} 次：${esc(b.error)}</span>`;
+  if(b.queued_at)h+='<br><span class="muted">排隊中</span>';
+  return h+`<br><button data-bl="${x.id}">重跑基線</button>`};
+
+// ---- 校準作品與考核記錄 ----
+const nums=s=>s.split(/[,，\s]+/).filter(Boolean).map(Number);
+const loadCalib=guard("wmsg",async()=>{const sk=$("wsk").value.trim();const qs=sk?"?skill="+encodeURIComponent(sk):"";
+  const [w,e]=await Promise.all([api("/api/admin/calibration/works"+qs),api("/api/admin/calibration/exams"+qs)]);
+  $("winfo").textContent=`每次考核抽 ${w.need} 份；可抽取：`+(Object.entries(w.usable).map(([k,v])=>`${k} ${v}`).join("，")||"—");
+  $("wlist").innerHTML=w.items.map(x=>{const s=x.std||{};
+    return `<tr><td>${x.id}</td><td>${x.attempt_id}</td><td>${esc(x.skill_code)}</td>
+      <td class="d">評分表 ${esc((s.criteria||[]).join(","))}（${s.n_rubric??"?"} 條）<br>成品 ${esc((s.deliverables||[]).map(v=>v?"符合":"不符").join(","))}<br>結論 ${s.passed===true?"通過":s.passed===false?"不通過":"—"}</td>
+      <td class="d">${esc(x.note)}</td><td>${esc(x.created_by)}<br><span class="muted">${esc(dt(x.created_at))}</span></td>
+      <td>${x.active?"啟用":"已停用"}</td><td><button data-w="${x.id}" data-on="${x.active?0:1}">${x.active?"停用":"啟用"}</button></td></tr>`}).join("")
+    ||`<tr><td colspan="8" class="muted">還沒有校準作品</td></tr>`;
+  $("wlist").querySelectorAll("button[data-w]").forEach(b=>b.onclick=guard("wmsg",async()=>{
+    if(!confirm(`${b.dataset.on==="1"?"啟用":"停用"}校準作品 #${b.dataset.w}？`))return;
+    await post(`/api/admin/calibration/works/${b.dataset.w}`,{active:b.dataset.on==="1"});await loadCalib()}));
+  const EST={active:"考核中",passed:"通過",failed:"未通過",expired:"已過期"};
+  $("elist").innerHTML=e.items.map(x=>`<tr><td>${x.id}</td><td>${x.user_id}</td><td>${esc(x.skill_code)}</td><td>${esc(EST[x.status]||x.status)}</td>
+    <td>${x.answered}</td><td>${x.mad??"—"}</td><td>${x.agree??"—"}</td><td>${esc(dt(x.started_at))}</td><td>${esc(dt(x.finished_at))}</td></tr>`).join("")
+    ||`<tr><td colspan="9" class="muted">沒有考核記錄</td></tr>`});
+$("wsave").onclick=guard("wmsg",async()=>{const aid=parseInt($("wa").value,10);
+  if(!aid){$("wmsg").textContent="請填答卷 ID";return}
+  const body={attempt_id:aid,note:$("wn").value.trim()};const cs=$("wc").value.trim(),ds=$("wd").value.trim();
+  if(cs){body.criteria=nums(cs);body.deliverables=ds?nums(ds).map(v=>!!v):[]}
+  if(body.criteria&&body.criteria.some(v=>!(v>=1&&v<=4))){$("wmsg").textContent="評分表級別須為 1–4";return}
+  const r=await post("/api/admin/calibration/works",body);
+  $("wa").value=$("wc").value=$("wd").value=$("wn").value="";await loadCalib();$("wmsg").innerHTML=`<span class="ok">已標定 #${r.id}（答卷 ${r.attempt_id}）</span>`});
+
+// ---- 派單 ----
+const loadDisp=guard("dmsg",async()=>{const q=new URLSearchParams();const at=parseInt($("dat").value,10);
+  if(at)q.set("attempt",at);if($("dst").value)q.set("status",$("dst").value);
+  const d=await api("/api/admin/review-assignments?"+q);
+  $("dinfo").textContent=`每份派 ${d.peer_n} 人，${d.assign_hours} 小時內提交，每人同時最多 ${d.max_open} 單，每 ${d.std_every} 單夾 1 份標準作品；顯示 ${d.items.length} 條（最多 500）`;
+  const now=Date.now();
+  $("dlist").innerHTML=d.items.map(x=>`<tr class="${x.status==="assigned"&&x.due_at&&new Date(x.due_at)<now?"err":""}"><td>${x.id}</td><td>${x.attempt_id}</td><td>${x.user_id} · ${esc(x.phone_tail)}</td>
+    <td>${esc(x.skill_code)}</td><td>${x.kind==="std"?"標準作品":"真實作品"}</td><td>${esc(x.status_name)}</td>
+    <td>${esc(dt(x.assigned_at))}</td><td>${esc(dt(x.due_at))}</td><td>${esc(dt(x.closed_at))}</td></tr>`).join("")
+    ||`<tr><td colspan="9" class="muted">沒有記錄</td></tr>`});
+$("dsweep").onclick=guard("dmsg",async()=>{if(!confirm("立即巡檢一次？"))return;
+  const r=await post("/api/admin/review-assignments/sweep");await loadDisp();$("dmsg").innerHTML=`<span class="ok">巡檢完成：${esc(JSON.stringify(r))}</span>`});
+
+// ---- 意見反饋（M10-8） ----
+const loadFb=guard("fmsg",async()=>{const st=$("fst").value;
+  const d=await api("/api/admin/feedback?status="+st);
+  $("finfo").textContent=`待處理 ${d.open} 條；顯示 ${d.items.length} 條（最多 200）`;
+  $("fblist").innerHTML=d.items.map(x=>`<tr><td>${x.id}</td><td>${x.user_id} · ${esc(x.phone_tail)}</td><td>${esc(x.category_name)}</td>
+    <td class="d">${esc(x.body)}</td><td class="muted">${esc(x.page)||"—"}</td>
+    <td>${x.has_shot?`<button data-v="${x.id}">查看</button>`:x.shot_deleted?'<span class="muted">已刪除</span>':"—"}</td><td>${esc(dt(x.created_at))}</td>
+    <td>${x.status==="done"?`<span class="muted">${esc(x.admin_note)}<br>${esc(x.handled_by)} ${esc(dt(x.handled_at))}</span><br>`:""}
+      <input data-fn="${x.id}" size="14" maxlength="200" placeholder="備註（選填）"><button data-h="${x.id}" data-a="${x.status==="done"?"reopen":"done"}">${x.status==="done"?"重新打開":"標已處理"}</button></td></tr>`).join("")
+    ||`<tr><td colspan="8" class="muted">沒有記錄</td></tr>`;
+  $("fblist").querySelectorAll("button[data-v]").forEach(b=>b.onclick=guard("fmsg",async()=>{
+    // 截圖經後台接口取（需會話頭），轉成 blob URL 顯示
+    const r=await fetch(`/api/admin/feedback/${b.dataset.v}/shot`,{headers:hdr(false)});
+    if(!r.ok)throw new Error("截圖讀取失敗 HTTP "+r.status);
+    const u=URL.createObjectURL(await r.blob());
+    $("fshot").innerHTML=`<p class="muted">反饋 #${esc(b.dataset.v)} 截圖：</p><img style="max-width:100%;border:1px solid #e5e7eb" src="${u}">`}));
+  $("fblist").querySelectorAll("button[data-h]").forEach(b=>b.onclick=guard("fmsg",async()=>{
+    const note=$("fblist").querySelector(`input[data-fn="${b.dataset.h}"]`).value.trim();
+    await post(`/api/admin/feedback/${b.dataset.h}`,{action:b.dataset.a,note});$("fshot").innerHTML="";await loadFb()}))});
+
+$("fgo").onclick=loadFb;$("fst").onchange=loadFb;
+$("lgo").onclick=loadLinks;$("lst").onchange=loadLinks;$("cgo").onclick=loadCom;$("cst").onchange=loadCom;
+$("ago").onclick=loadAppeals;$("ast").onchange=loadAppeals;$("rgo").onclick=loadReviewers;$("rst").onchange=loadReviewers;
+$("sgo").onclick=loadSpot;$("hgo").onclick=loadCh;
+$("qgo").onclick=reloadQ;$("qst").onchange=reloadQ;$("qprev").onclick=()=>{qoff=Math.max(0,qoff-QLIM);loadQ()};$("qnext").onclick=()=>{qoff+=QLIM;loadQ()};
+$("qbl").onclick=guard("qmsg",async()=>{if(!confirm("把全部可跑基線的找錯題排隊重跑純 AI 基線？會按題數產生模型費用。"))return;const d=await post("/api/admin/qbank/baseline/requeue-all",{});$("qmsg").textContent=`已排隊 ${d.queued} 題`;await loadQ()});
+$("wgo").onclick=loadCalib;$("dgo").onclick=loadDisp;$("dst").onchange=loadDisp;
+async function start(){if(!gate())return;
+  try{const me=await api("/api/admin/me");$("who").textContent=me.actor||""}catch(e){return}
+  loadLinks();loadCom();loadAppeals();loadRc();loadReviewers();loadSpot();loadCh();loadQ();loadCalib();loadDisp();loadFb()}
+start();
+</script></body></html>

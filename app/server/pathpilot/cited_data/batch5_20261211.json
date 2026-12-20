@@ -1,0 +1,318 @@
+{
+ "batch": "m13-2g-batch5-20261211",
+ "note": "M13-2g（c）S14 VideoFeedback（Apache-2.0）文生視頻 5 維人工評分→B1-4 鏡頭判讀練習選擇題。按核查報告第八節保守條件：只取開源許可模型生成條目，逐幀人工看圖核對評分。幀圖原件在 cited_data/assets/videofeedback（導入時補到 app/media/cited）。",
+ "items": [
+  {
+   "ref": "videofeedback-b14-1",
+   "template_code": "B1-4-choice-v1",
+   "variables": {
+    "主題": "鏡頭判讀"
+   },
+   "attribution": {
+    "source": "VideoFeedback（TIGER-Lab，VideoScore 訓練集）",
+    "author": "TIGER-Lab（Xuan He, Dongfu Jiang, Ge Zhang, Max Ku 等）",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/datasets/TIGER-Lab/VideoFeedback",
+    "item": "annotated/test 條目 7001972、5000070、7003310、7001465（提示詞、視頻、5 維人工評分）",
+    "modified": "挑選條目改為「鏡頭主要問題」單選題；從原視頻均勻抽取 4 幀（高 384 像素）代替播放；原英文提示詞保留並附中文翻譯（長提示詞節選）；5 維人工評分轉為參考答案（取唯一最低維度，各維均為 3 分者為「基本可用」），解析為平台撰寫。視頻只取開源許可模型生成條目：Hotshot-XL（OpenRAIL++）、AnimateDiff（Apache-2.0，底模 CreativeML OpenRAIL-M）；數據集中 Pika、Sora（閉源商業）、Stable Video Diffusion（自定社區許可）、ModelScope、ZeroScope（CC BY-NC）、VideoCrafter2、LVDM（倉庫聲明僅限研究）、LaVie（權重未標許可）條目及真實視頻子集一律剔除；另逐幀看圖剔除評分與畫面不符或靠 4 幀無法判斷（如畫質細節）的條目"
+   },
+   "content": {
+    "stem": "每小題給一段 AI 生成鏡頭（約 1–2 秒）均勻抽取的 4 幀和原提示詞，判斷它能否使用、主要問題在哪（練習題，不計入驗證）。",
+    "items": [
+     {
+      "q": "提示詞：animate the flying saucers and make the beard flow with the wind（讓飛碟動起來、鬍子隨風飄）。下面是這段 AI 鏡頭均勻抽取的 4 幀，它的主要問題是？",
+      "type": "single",
+      "options": [
+       "基本可用，無明顯問題",
+       "畫質差（模糊、噪點、失真）",
+       "前後不一致（人物或物體變形、增減、閃爍）",
+       "幾乎不動（動態不足）",
+       "與提示詞不符",
+       "違反常識（結構或物理錯誤）"
+      ],
+      "answer": [
+       3
+      ],
+      "explain": "4 幀幾乎一模一樣：飛碟沒移動，也看不到鬍子飄動。需求明確要求「動起來」，靜止鏡頭等於沒完成，應重新生成或加運動提示。（參考答案依 VideoFeedback 人工評分（1 差／2 一般／3 好／4 接近真實）：畫質 3、一致 3、動態 1、切題 2、常識 3；生成模型 Hotshot-XL，條目 7001972）",
+      "images": [
+       {
+        "label": "第1幀",
+        "file": "cited/videofeedback/vf7001972-1.jpg"
+       },
+       {
+        "label": "第2幀",
+        "file": "cited/videofeedback/vf7001972-2.jpg"
+       },
+       {
+        "label": "第3幀",
+        "file": "cited/videofeedback/vf7001972-3.jpg"
+       },
+       {
+        "label": "第4幀",
+        "file": "cited/videofeedback/vf7001972-4.jpg"
+       }
+      ]
+     },
+     {
+      "q": "提示詞：snowy flakes in the sky at night（夜空中飄雪）。下面是這段 AI 鏡頭均勻抽取的 4 幀，它的主要問題是？",
+      "type": "single",
+      "options": [
+       "基本可用，無明顯問題",
+       "畫質差（模糊、噪點、失真）",
+       "前後不一致（人物或物體變形、增減、閃爍）",
+       "幾乎不動（動態不足）",
+       "與提示詞不符",
+       "違反常識（結構或物理錯誤）"
+      ],
+      "answer": [
+       4
+      ],
+      "explain": "需求是夜空飄雪的空鏡，畫面卻是一個動漫女孩特寫，主體完全跑題。先核對「畫的是不是要的東西」，再看畫質細節。（參考答案依 VideoFeedback 人工評分（1 差／2 一般／3 好／4 接近真實）：畫質 3、一致 2、動態 3、切題 1、常識 3；生成模型 AnimateDiff，條目 5000070）",
+      "images": [
+       {
+        "label": "第1幀",
+        "file": "cited/videofeedback/vf5000070-1.jpg"
+       },
+       {
+        "label": "第2幀",
+        "file": "cited/videofeedback/vf5000070-2.jpg"
+       },
+       {
+        "label": "第3幀",
+        "file": "cited/videofeedback/vf5000070-3.jpg"
+       },
+       {
+        "label": "第4幀",
+        "file": "cited/videofeedback/vf5000070-4.jpg"
+       }
+      ]
+     },
+     {
+      "q": "提示詞：golden skeletons rapping into a fisheye camera（金色骷髏對著魚眼鏡頭說唱）。下面是這段 AI 鏡頭均勻抽取的 4 幀，它的主要問題是？",
+      "type": "single",
+      "options": [
+       "基本可用，無明顯問題",
+       "畫質差（模糊、噪點、失真）",
+       "前後不一致（人物或物體變形、增減、閃爍）",
+       "幾乎不動（動態不足）",
+       "與提示詞不符",
+       "違反常識（結構或物理錯誤）"
+      ],
+      "answer": [
+       5
+      ],
+      "explain": "骷髏的手臂和骨骼數量、連接關係混亂，多出的肢體纏在鏡頭周圍，不符合骨骼結構常識。結構錯誤在商用鏡頭中通常不能接受。（參考答案依 VideoFeedback 人工評分（1 差／2 一般／3 好／4 接近真實）：畫質 2、一致 3、動態 3、切題 3、常識 1；生成模型 Hotshot-XL，條目 7003310）",
+      "images": [
+       {
+        "label": "第1幀",
+        "file": "cited/videofeedback/vf7003310-1.jpg"
+       },
+       {
+        "label": "第2幀",
+        "file": "cited/videofeedback/vf7003310-2.jpg"
+       },
+       {
+        "label": "第3幀",
+        "file": "cited/videofeedback/vf7003310-3.jpg"
+       },
+       {
+        "label": "第4幀",
+        "file": "cited/videofeedback/vf7003310-4.jpg"
+       }
+      ]
+     },
+     {
+      "q": "提示詞：fish swiming fast for his life（一條魚拼命快速游動）。下面是這段 AI 鏡頭均勻抽取的 4 幀，它的主要問題是？",
+      "type": "single",
+      "options": [
+       "基本可用，無明顯問題",
+       "畫質差（模糊、噪點、失真）",
+       "前後不一致（人物或物體變形、增減、閃爍）",
+       "幾乎不動（動態不足）",
+       "與提示詞不符",
+       "違反常識（結構或物理錯誤）"
+      ],
+      "answer": [
+       0
+      ],
+      "explain": "一條魚在清澈水中游動，主體前後一致、無變形，切合提示詞。人工評分各項均為「好」，屬於可用素材（游速偏慢，可在剪輯時調速）。（參考答案依 VideoFeedback 人工評分（1 差／2 一般／3 好／4 接近真實）：畫質 3、一致 3、動態 3、切題 3、常識 3；生成模型 Hotshot-XL，條目 7001465）",
+      "images": [
+       {
+        "label": "第1幀",
+        "file": "cited/videofeedback/vf7001465-1.jpg"
+       },
+       {
+        "label": "第2幀",
+        "file": "cited/videofeedback/vf7001465-2.jpg"
+       },
+       {
+        "label": "第3幀",
+        "file": "cited/videofeedback/vf7001465-3.jpg"
+       },
+       {
+        "label": "第4幀",
+        "file": "cited/videofeedback/vf7001465-4.jpg"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "ref": "videofeedback-b14-2",
+   "template_code": "B1-4-choice-v1",
+   "variables": {
+    "主題": "鏡頭判讀"
+   },
+   "attribution": {
+    "source": "VideoFeedback（TIGER-Lab，VideoScore 訓練集）",
+    "author": "TIGER-Lab（Xuan He, Dongfu Jiang, Ge Zhang, Max Ku 等）",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/datasets/TIGER-Lab/VideoFeedback",
+    "item": "annotated/test 條目 7000259、7003684、7002493、7002232（提示詞、視頻、5 維人工評分）",
+    "modified": "挑選條目改為「鏡頭主要問題」單選題；從原視頻均勻抽取 4 幀（高 384 像素）代替播放；原英文提示詞保留並附中文翻譯（長提示詞節選）；5 維人工評分轉為參考答案（取唯一最低維度，各維均為 3 分者為「基本可用」），解析為平台撰寫。視頻只取開源許可模型生成條目：Hotshot-XL（OpenRAIL++）、AnimateDiff（Apache-2.0，底模 CreativeML OpenRAIL-M）；數據集中 Pika、Sora（閉源商業）、Stable Video Diffusion（自定社區許可）、ModelScope、ZeroScope（CC BY-NC）、VideoCrafter2、LVDM（倉庫聲明僅限研究）、LaVie（權重未標許可）條目及真實視頻子集一律剔除；另逐幀看圖剔除評分與畫面不符或靠 4 幀無法判斷（如畫質細節）的條目"
+   },
+   "content": {
+    "stem": "每小題給一段 AI 生成鏡頭（約 1–2 秒）均勻抽取的 4 幀和原提示詞，判斷它能否使用、主要問題在哪（練習題，不計入驗證）。",
+    "items": [
+     {
+      "q": "提示詞：A pair of people are passing through a transparent glass tunnel, overhead drone view, eerie atmosphere（兩個人穿過透明玻璃隧道，無人機俯視，詭異氛圍）。下面是這段 AI 鏡頭均勻抽取的 4 幀，它的主要問題是？",
+      "type": "single",
+      "options": [
+       "基本可用，無明顯問題",
+       "畫質差（模糊、噪點、失真）",
+       "前後不一致（人物或物體變形、增減、閃爍）",
+       "幾乎不動（動態不足）",
+       "與提示詞不符",
+       "違反常識（結構或物理錯誤）"
+      ],
+      "answer": [
+       2
+      ],
+      "explain": "隧道中的兩個人影在幀與幀之間合併、分開、形狀改變，上方還時隱時現出現小物體。人物數量和形體不穩定是 AI 視頻最常見的一致性問題。（參考答案依 VideoFeedback 人工評分（1 差／2 一般／3 好／4 接近真實）：畫質 3、一致 2、動態 3、切題 3、常識 3；生成模型 Hotshot-XL，條目 7000259）",
+      "images": [
+       {
+        "label": "第1幀",
+        "file": "cited/videofeedback/vf7000259-1.jpg"
+       },
+       {
+        "label": "第2幀",
+        "file": "cited/videofeedback/vf7000259-2.jpg"
+       },
+       {
+        "label": "第3幀",
+        "file": "cited/videofeedback/vf7000259-3.jpg"
+       },
+       {
+        "label": "第4幀",
+        "file": "cited/videofeedback/vf7000259-4.jpg"
+       }
+      ]
+     },
+     {
+      "q": "提示詞：a capital L in red on a white portrait background being ripped in half（白底上的紅色大寫 L 被撕成兩半）。下面是這段 AI 鏡頭均勻抽取的 4 幀，它的主要問題是？",
+      "type": "single",
+      "options": [
+       "基本可用，無明顯問題",
+       "畫質差（模糊、噪點、失真）",
+       "前後不一致（人物或物體變形、增減、閃爍）",
+       "幾乎不動（動態不足）",
+       "與提示詞不符",
+       "違反常識（結構或物理錯誤）"
+      ],
+      "answer": [
+       4
+      ],
+      "explain": "字母從類似「C」的形狀漸變成 L，但始終沒有被撕開——需求的關鍵動作「撕成兩半」沒有出現。文字與動作類需求要逐項核對。（參考答案依 VideoFeedback 人工評分（1 差／2 一般／3 好／4 接近真實）：畫質 3、一致 2、動態 3、切題 1、常識 3；生成模型 Hotshot-XL，條目 7003684）",
+      "images": [
+       {
+        "label": "第1幀",
+        "file": "cited/videofeedback/vf7003684-1.jpg"
+       },
+       {
+        "label": "第2幀",
+        "file": "cited/videofeedback/vf7003684-2.jpg"
+       },
+       {
+        "label": "第3幀",
+        "file": "cited/videofeedback/vf7003684-3.jpg"
+       },
+       {
+        "label": "第4幀",
+        "file": "cited/videofeedback/vf7003684-4.jpg"
+       }
+      ]
+     },
+     {
+      "q": "提示詞：a majestic kangaroo jumping a long distance, realistic look, 9:16（一隻袋鼠跳躍很遠，寫實，豎屏 9:16）。下面是這段 AI 鏡頭均勻抽取的 4 幀，它的主要問題是？",
+      "type": "single",
+      "options": [
+       "基本可用，無明顯問題",
+       "畫質差（模糊、噪點、失真）",
+       "前後不一致（人物或物體變形、增減、閃爍）",
+       "幾乎不動（動態不足）",
+       "與提示詞不符",
+       "違反常識（結構或物理錯誤）"
+      ],
+      "answer": [
+       4
+      ],
+      "explain": "袋鼠一直站在原地，沒有跳躍；畫面也是方形而不是要求的 9:16 豎屏。畫質和一致性尚可，但不切題，不能交付。（參考答案依 VideoFeedback 人工評分（1 差／2 一般／3 好／4 接近真實）：畫質 3、一致 3、動態 3、切題 2、常識 3；生成模型 Hotshot-XL，條目 7002493）",
+      "images": [
+       {
+        "label": "第1幀",
+        "file": "cited/videofeedback/vf7002493-1.jpg"
+       },
+       {
+        "label": "第2幀",
+        "file": "cited/videofeedback/vf7002493-2.jpg"
+       },
+       {
+        "label": "第3幀",
+        "file": "cited/videofeedback/vf7002493-3.jpg"
+       },
+       {
+        "label": "第4幀",
+        "file": "cited/videofeedback/vf7002493-4.jpg"
+       }
+      ]
+     },
+     {
+      "q": "提示詞：In the dim light of a dark alley … emerged the enigmatic Illusionist, dressed in black robes, his face concealed by a dark cloak（昏暗小巷中出現一位身穿黑袍、斗篷遮臉的神秘魔術師；原提示詞為一段長故事，此處節選）。下面是這段 AI 鏡頭均勻抽取的 4 幀，它的主要問題是？",
+      "type": "single",
+      "options": [
+       "基本可用，無明顯問題",
+       "畫質差（模糊、噪點、失真）",
+       "前後不一致（人物或物體變形、增減、閃爍）",
+       "幾乎不動（動態不足）",
+       "與提示詞不符",
+       "違反常識（結構或物理錯誤）"
+      ],
+      "answer": [
+       0
+      ],
+      "explain": "黑袍、遮臉的人物站在昏暗走廊中，前後一致，氛圍切題。人工評分各項均為「好」，可作為開場鏡頭使用。長故事式提示詞只能表現其中一個畫面，這是正常的。（參考答案依 VideoFeedback 人工評分（1 差／2 一般／3 好／4 接近真實）：畫質 3、一致 3、動態 3、切題 3、常識 3；生成模型 Hotshot-XL，條目 7002232）",
+      "images": [
+       {
+        "label": "第1幀",
+        "file": "cited/videofeedback/vf7002232-1.jpg"
+       },
+       {
+        "label": "第2幀",
+        "file": "cited/videofeedback/vf7002232-2.jpg"
+       },
+       {
+        "label": "第3幀",
+        "file": "cited/videofeedback/vf7002232-3.jpg"
+       },
+       {
+        "label": "第4幀",
+        "file": "cited/videofeedback/vf7002232-4.jpg"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

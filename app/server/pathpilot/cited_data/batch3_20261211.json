@@ -1,0 +1,131 @@
+{
+ "batch": "m13-2g-batch3-20261211",
+ "note": "M13-2g 第三輪引用題（文字部分）：S21 Wikiversity 色彩測驗→A0-4 練習選擇題（CC BY-SA，只用可由文字表達的題，未使用頁內圖片；本題改編作品同為 CC BY-SA）；S18 GenEval→A1-1 帶客觀檢查點的作品題（MIT）。S14–S17 媒體對比／找錯題另批導入。來源與許可見 02-市场与技能情报/題庫來源-許可核查-20261211.md 第八節。",
+ "items": [
+  {
+   "ref": "wikiversity-color-quiz",
+   "template_code": "A0-4-choice-v1",
+   "variables": {"主題": "色彩基礎"},
+   "attribution": {
+    "source": "Instructional design/Color and Design/Quiz（Wikiversity）",
+    "author": "Wikiversity contributors",
+    "license": "CC BY-SA",
+    "url": "https://en.wikiversity.org/wiki/Instructional_design/Color_and_Design/Quiz",
+    "item": "Final Quiz 第 1、2、5、6、9 題（RGB 疊加、互補色、消防指示配色、保守配色、用色目的）",
+    "modified": "翻譯為中文並改寫為海報、電商、社交媒體場景；第 1、5 題原選項為色塊圖片，改為文字描述（依原題提示寫出顏色），未使用頁內任何圖片；其餘依賴色塊圖片判讀的 5 題未採用；解析在原提示基礎上改寫。本題改編內容按 CC BY-SA 同許可提供"
+   },
+   "content": {
+    "stem": "色彩基礎練習，共 5 小題（練習題，不計入驗證）。",
+    "items": [
+     {"q": "屏幕上把紅、綠、藍三種光以最大強度疊加，會得到什麼顏色的光？", "type": "single",
+      "options": ["灰色", "白色", "黑色"], "answer": [1],
+      "explain": "屏幕用 RGB 加色模型：紅、綠、藍三色光全開疊加得到白光；全關才是黑色。"},
+     {"q": "判斷：對比色（色環上相對的互補色）放在一起更容易吸引注意力。", "type": "tf",
+      "options": ["正確", "錯誤"], "answer": [0],
+      "explain": "互補色相互強化、反差大，容易抓住視線；黃、橙、紅尤其醒目。"},
+     {"q": "為商場走廊設計一張「火警疏散指引」海報，主色應優先選哪一組？", "type": "single",
+      "options": ["和諧的橙色與粉色", "以紅色為主", "淡藍色配灰色"], "answer": [1],
+      "explain": "紅色是危險和火警的強烈視覺信號；橙粉溫暖但不夠「緊急」，淡藍配灰過於冷靜。"},
+     {"q": "判斷：想讓一家律師事務所的官網顯得穩重保守，應大量使用飽和度和亮度都是 100% 的純色。", "type": "tf",
+      "options": ["正確", "錯誤"], "answer": [1],
+      "explain": "穩重保守的觀感應用飽和度、亮度低於 100% 的柔和色；藍、棕、灰、深綠通常顯得更保守。"},
+     {"q": "下列哪一項不是在設計中使用顏色的有效理由？", "type": "single",
+      "options": ["突出關鍵信息", "把內容分組、分塊", "沒有目的、只為好看", "吸引注意力"], "answer": [2],
+      "explain": "用色要有目的：提高吸引力、引導注意、幫助理解和使用；無目的的裝飾性用色不是有效做法。"}
+    ]
+   }
+  },
+  {
+   "ref": "geneval-193",
+   "template_code": "A1-1-prompt-brief-v1",
+   "variables": {"行業": "茶飲", "用途": "社交媒體封面", "尺寸": "1:1（800×800）"},
+   "attribution": {
+    "source": "GenEval（Ghosh et al.）",
+    "author": "Dhruba Ghosh, Hanna Hajishirzi, Ludwig Schmidt",
+    "license": "MIT",
+    "url": "https://github.com/djghosh13/geneval",
+    "item": "prompts/evaluation_metadata.jsonl 第 193 行（counting）：a photo of three cups；include cup×3，exclude cup×4",
+    "modified": "原提示詞與檢查點（數量必須為 3、不能為 4）翻譯為中文作畫面主體和評分檢查點；品牌背景、其餘限制和檢查點為平台撰寫"
+   },
+   "content": {
+    "stem": "按簡報寫提示詞，在題內生成最多 4 張圖，選 1 張交卷。重點：杯子數量必須準確。",
+    "brief": {
+     "brand": "手作茶飲店「三人同行」套餐推廣，調性輕鬆、明亮",
+     "audience": "結伴下午茶的大學生和年輕上班族",
+     "must_have": ["正好 3 個杯子（不多不少）", "杯子都完整入畫", "桌面場景、自然光"],
+     "must_not": ["第 4 個杯子或杯子殘影", "任何文字或 Logo", "人物或手"]
+    },
+    "checklist": ["比例為 1:1", "畫面中杯子正好 3 個", "沒有第 4 個杯子（含背景、倒影）", "杯子完整、未被裁切", "畫面無文字或 Logo", "無人物或手"]
+   }
+  },
+  {
+   "ref": "geneval-397",
+   "template_code": "A1-1-prompt-brief-v1",
+   "variables": {"行業": "親子教育", "用途": "電商主圖背景", "尺寸": "3:4（1080×1440）"},
+   "attribution": {
+    "source": "GenEval（Ghosh et al.）",
+    "author": "Dhruba Ghosh, Hanna Hajishirzi, Ludwig Schmidt",
+    "license": "MIT",
+    "url": "https://github.com/djghosh13/geneval",
+    "item": "prompts/evaluation_metadata.jsonl 第 397 行（position）：a photo of a book above a laptop；include laptop×1、book×1（位於 laptop 上方）",
+    "modified": "原提示詞與檢查點（書在筆記本電腦上方）翻譯為中文作畫面主體和評分檢查點；品牌背景、其餘限制和檢查點為平台撰寫"
+   },
+   "content": {
+    "stem": "按簡報寫提示詞，在題內生成最多 4 張圖，選 1 張交卷。重點：上下位置關係必須正確。",
+    "brief": {
+     "brand": "線上學習課程「書本＋電腦」雙軌學習包，調性專注、乾淨",
+     "audience": "為孩子選網課的家長",
+     "must_have": ["一本書", "一台筆記本電腦", "書在筆記本電腦的上方（畫面上下關係清楚）"],
+     "must_not": ["書在電腦下方或旁邊", "任何文字或 Logo", "超過 3 種主色"]
+    },
+    "checklist": ["比例為 3:4", "畫面中有一本書和一台筆記本電腦", "書位於筆記本電腦上方（上下關係正確）", "物體各 1 個，無多餘的書或電腦", "畫面無文字或 Logo", "主色不超過 3 種"]
+   }
+  },
+  {
+   "ref": "geneval-515",
+   "template_code": "A1-1-prompt-brief-v1",
+   "variables": {"行業": "咖啡館", "用途": "活動 Banner", "尺寸": "16:9（1920×1080）"},
+   "attribution": {
+    "source": "GenEval（Ghosh et al.）",
+    "author": "Dhruba Ghosh, Hanna Hajishirzi, Ludwig Schmidt",
+    "license": "MIT",
+    "url": "https://github.com/djghosh13/geneval",
+    "item": "prompts/evaluation_metadata.jsonl 第 515 行（color_attr）：a photo of a green cup and a yellow bowl；include cup×1 綠色、bowl×1 黃色",
+    "modified": "原提示詞與檢查點（綠色杯子、黃色碗，顏色不能互換）翻譯為中文作畫面主體和評分檢查點；品牌背景、其餘限制和檢查點為平台撰寫"
+   },
+   "content": {
+    "stem": "按簡報寫提示詞，在題內生成最多 4 張圖，選 1 張交卷。重點：兩件物品的顏色不能串色或互換。",
+    "brief": {
+     "brand": "咖啡館春季早午餐「綠杯黃碗」限定餐具活動，調性清新、明亮",
+     "audience": "喜歡拍照打卡的年輕顧客",
+     "must_have": ["一個綠色的杯子", "一個黃色的碗", "主體在畫面左側，右側留白放文字"],
+     "must_not": ["杯子是黃色或碗是綠色（顏色互換）", "兩件物品顏色混雜", "任何文字或 Logo"]
+    },
+    "checklist": ["比例為 16:9", "畫面中有一個杯子和一個碗", "杯子是綠色", "碗是黃色", "顏色沒有互換或串色", "右側有乾淨留白", "畫面無文字或 Logo"]
+   }
+  },
+  {
+   "ref": "geneval-491",
+   "template_code": "A1-1-prompt-brief-v1",
+   "variables": {"行業": "智能家居", "用途": "社交媒體封面", "尺寸": "1:1（800×800）"},
+   "attribution": {
+    "source": "GenEval（Ghosh et al.）",
+    "author": "Dhruba Ghosh, Hanna Hajishirzi, Ludwig Schmidt",
+    "license": "MIT",
+    "url": "https://github.com/djghosh13/geneval",
+    "item": "prompts/evaluation_metadata.jsonl 第 491 行（color_attr）：a photo of a blue handbag and a white cell phone；include handbag×1 藍色、cell phone×1 白色",
+    "modified": "原提示詞與檢查點（藍色手提包、白色手機）翻譯為中文作畫面主體和評分檢查點；品牌背景、其餘限制和檢查點為平台撰寫"
+   },
+   "content": {
+    "stem": "按簡報寫提示詞，在題內生成最多 4 張圖，選 1 張交卷。重點：兩件物品各自的顏色必須正確。",
+    "brief": {
+     "brand": "數碼配件店「出門必備」專題，調性簡約、高級",
+     "audience": "通勤的年輕白領",
+     "must_have": ["一個藍色手提包", "一部白色手機", "淺色純背景，產品清晰"],
+     "must_not": ["手提包不是藍色或手機不是白色", "任何文字、Logo 或真實品牌標誌", "人物或手"]
+    },
+    "checklist": ["比例為 1:1", "畫面中有一個手提包和一部手機", "手提包是藍色", "手機是白色", "畫面無文字、Logo 或品牌標誌", "無人物或手"]
+   }
+  }
+ ]
+}

@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- M9-2：可沿用後台首頁帳號會話（pp_admin_sess）。用途：Transkill 後台社保／強積金證明確認頁（M8-8，2026-12-02）。只許本機訪問；數據接口需後台口令（只存本標籤頁 sessionStorage）。
+     操作：載入待確認 → 點一份 → 看截圖（經後台接口取，blob 顯示）、用戶所填公司崗位、AI 識別參考 → 通過（可改公司名為證明上的單位名）／不通過（寫原因）。
+     出結論即刪原件；AI 結果只作參考。
+     M8-9（2026-12-02）下方加「作品主頁人工核對」：打開用戶主頁，簡介裡看到驗證碼即通過，否則不通過（寫原因）。 -->
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Transkill 身份證明確認</title>
+<style>
+body{font:14px/1.55 system-ui,sans-serif;margin:0;color:#222;background:#f6f7f9}
+header{background:#1f2937;color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+main{display:grid;grid-template-columns:260px 1fr 340px;gap:12px;padding:12px}
+section{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:10px;min-width:0}
+h3{margin:0 0 8px;font-size:15px}
+.row{cursor:pointer;padding:5px 6px;border-radius:4px;border-bottom:1px solid #f3f4f6}
+.row:hover{background:#eef2ff}.row.on{background:#c7d2fe}.row.over{color:#b91c1c;font-weight:600}
+.tag{display:inline-block;font-size:11px;padding:0 5px;border-radius:3px;background:#e5e7eb;margin-left:4px}
+.tag.red{background:#fee2e2;color:#b91c1c}.tag.green{background:#dcfce7;color:#15803d}
+#imgs img{max-width:100%;display:block;margin:6px 0;border:1px solid #e5e7eb}
+.ref{background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 8px}
+textarea,input.w{width:100%;box-sizing:border-box}
+button{cursor:pointer;padding:4px 10px}.pri{background:#2563eb;color:#fff;border:0;border-radius:4px;padding:6px 14px}
+.bad{background:#b91c1c;color:#fff;border:0;border-radius:4px;padding:6px 14px}
+.muted{color:#6b7280;font-size:12px}.err{color:#b91c1c;white-space:pre-wrap}
+</style></head><body>
+<header><b>身份證明確認（社保／強積金、學歷）</b>
+<label>口令 <input id="tok" type="password" size="18"></label>
+<label>確認人 <input id="who" size="8" placeholder="姓名"></label>
+<button id="login">載入待確認</button><span id="hmsg" class="muted"></span></header>
+<main>
+<section><h3>待確認</h3><div id="list" class="muted">輸入口令後載入</div></section>
+<section><h3 id="title">—</h3><div id="imgs" class="muted">從左側選一份</div></section>
+<section><h3>確認</h3><div id="form" class="muted">—</div></section>
+</main>
+<section style="margin:0 12px 12px"><h3>作品主頁人工核對</h3><div id="pf" class="muted">輸入口令後載入</div><p id="pmsg" class="err"></p></section>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const S={pid:null,urls:[]};
+$("tok").value=sessionStorage.getItem("pp_admin_tok")||"";$("who").value=sessionStorage.getItem("pp_admin_who")||"";
+function hdr(json){const ss=sessionStorage.getItem("pp_admin_sess");const h=ss?{"X-Admin-Session":ss}:{"X-Admin-Token":$("tok").value,"X-Admin-Name":$("who").value||"admin"};if(json)h["Content-Type"]="application/json";return h}
+async function api(path,opt={}){const r=await fetch(path,{...opt,headers:hdr(!!opt.body)});
+  const ct=r.headers.get("content-type")||"";const d=ct.includes("json")?await r.json():null;
+  if(!r.ok)throw new Error((d&&d.detail?(typeof d.detail==="string"?d.detail:JSON.stringify(d.detail)):"HTTP "+r.status));return d}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const t=s=>s?new Date(s).toLocaleString("zh-CN",{hour12:false}):"—";
+const AI={pending:"AI 識別中",done:"AI 已識別",failed:"AI 識別失敗",none:"—"};
+const DOC={cn_social:"內地社保",hk_mpf:"香港強積金",other:"不像社保／強積金"};
+async function loadList(){
+  sessionStorage.setItem("pp_admin_tok",$("tok").value);sessionStorage.setItem("pp_admin_who",$("who").value);
+  $("hmsg").textContent="載入中…";
+  try{const d=await api("/api/admin/identity-proofs");
+    $("list").innerHTML=d.items.length?d.items.map(x=>`<div class="row ${x.days>=d.review_days-3?"over":""} ${x.id===S.pid?"on":""}" data-id="${x.id}">#${x.id} ${esc(x.company)}
+      <span class="tag ${x.company_match===true?"green":x.company_match===false?"red":""}">${x.company_match===true?"單位一致":x.company_match===false?"單位不一致":AI[x.ai_status]}</span><br>
+      <span class="muted">${esc(x.kind_name)} · ${x.files} 張 · 已等 ${x.days} 天</span></div>`).join(""):"沒有待確認的證明";
+    document.querySelectorAll(".row").forEach(e=>e.onclick=()=>openP(+e.dataset.id));
+    $("hmsg").textContent=`共 ${d.items.length} 份（${d.review_days} 天未確認自動按不通過）`}
+  catch(e){$("hmsg").textContent="失敗："+e.message}}
+$("login").onclick=()=>{loadList();loadPf()};
+const RES={not_found:"頁面能打開但沒找到",blocked:"平台攔截/抓不到",taken:"已被他人驗證","":"—"};
+async function loadPf(){
+  try{const d=await api("/api/admin/identity-portfolio");
+    $("pf").innerHTML=d.items.length?d.items.map(x=>`<div class="row ${x.days>=d.manual_days-3?"over":""}">#${x.id} ${esc(x.platform_name)} ·
+      <a href="${esc(x.profile_url)}" target="_blank" rel="noopener noreferrer nofollow">${esc(x.profile_url)}</a><br>
+      驗證碼 <b>${esc(x.code)}</b> · 所填：${esc(x.company)} · ${esc(x.title)} · 用戶 ${x.user_id}<br>
+      <span class="muted">自動覈對 ${x.checks} 次，最近：${esc(RES[x.last_result]||x.last_result)} · 已等 ${x.days} 天（${d.manual_days} 天未處理自動按不通過）</span><br>
+      <input class="w" id="pn${x.id}" maxlength="200" placeholder="不通過原因（用戶能看到），如：主頁簡介裡沒有驗證碼">
+      <button class="pri" data-a="approve" data-id="${x.id}">簡介裡有驗證碼，通過</button> <button class="bad" data-a="reject" data-id="${x.id}">不通過</button></div>`).join(""):"沒有待覈對的作品主頁";
+    document.querySelectorAll("#pf button").forEach(b=>b.onclick=()=>decidePf(+b.dataset.id,b.dataset.a))}
+  catch(e){$("pmsg").textContent="失敗："+e.message}}
+async function decidePf(id,action){
+  const note=$("pn"+id).value.trim();
+  if(action==="reject"&&!note){$("pmsg").textContent="不通過需要寫原因";return}
+  if(!confirm(action==="approve"?"確認已在主頁簡介裡看到驗證碼？":"確認不通過？"))return;
+  try{await api(`/api/admin/identity-portfolio/${id}`,{method:"POST",body:JSON.stringify({action,note})});$("pmsg").textContent="";loadPf()}
+  catch(e){$("pmsg").textContent=e.message}}
+async function openP(pid){
+  S.urls.forEach(u=>URL.revokeObjectURL(u));S.urls=[];S.pid=pid;
+  document.querySelectorAll(".row").forEach(e=>e.classList.toggle("on",+e.dataset.id===pid));
+  try{const d=await api(`/api/admin/identity-proofs/${pid}`);
+    $("title").textContent=`#${d.id} ${d.kind_name} · 用戶 ${d.user_id} · 提交 ${t(d.submitted_at)}`;
+    $("imgs").innerHTML="";
+    for(let n=0;n<d.files;n++){const r=await fetch(`/api/admin/identity-proofs/${pid}/file/${n}`,{headers:hdr(false)});
+      if(!r.ok){$("imgs").insertAdjacentHTML("beforeend",`<p class="err">第 ${n+1} 張讀取失敗（${r.status}）</p>`);continue}
+      const u=URL.createObjectURL(await r.blob());S.urls.push(u);const im=new Image();im.src=u;$("imgs").appendChild(im)}
+    const a=d.ai_result||{};
+    const L=d.edu?["學校","專業"]:["公司","崗位"];
+    const ai=d.edu?(d.kind==="chsi"?`<div class="ref">可到<a href="https://www.chsi.com.cn/" target="_blank" rel="noopener noreferrer">學信網</a>的「在線驗證報告查詢」輸入報告上的驗證碼核對</div>`:""):d.ai_status==="done"?`<div class="ref"><b>AI 識別（僅參考）</b><br>類型：${esc(DOC[a.doc_type]||a.doc_type)}<br>
+      單位：${esc((a.employers||[]).join("；")||"未讀出")} ${a.company_match?'<span class="tag green">與所填一致</span>':'<span class="tag red">與所填不一致</span>'}<br>
+      月份：${esc((a.months||{}).start||"?")} ～ ${esc((a.months||{}).end||"?")}<br>
+      未打碼：${(a.unmasked||[]).length?'<span class="tag red">'+esc(a.unmasked.join("、"))+'</span>':"無"}<br>
+      <span class="muted">${esc(a.notes||"")}</span></div>`:`<div class="ref">${AI[d.ai_status]||d.ai_status}${a.error?"："+esc(a.error):""}（可直接人工判斷）</div>`;
+    $("form").innerHTML=`<p>所填${L[0]}：<b>${esc(d.company)}</b><br>${L[1]}：${esc(d.title)}</p>${ai}
+      <p><label>通過時${L[0]}名稱（以證明爲準，可改）<input id="co" class="w" value="${esc(d.company)}" maxlength="60"></label></p>
+      ${d.edu?`<p><label>通過時專業（以證明爲準，可改）<input id="ti" class="w" value="${esc(d.title)}" maxlength="40"></label></p>`:""}
+      <p><label>不通過原因（用戶能看到）<textarea id="note" maxlength="200" placeholder="如：截圖看不到${L[0]}名稱；與所填${L[0]}不一致"></textarea></label></p>
+      <p><button class="pri" id="ok">通過</button> <button class="bad" id="no">不通過</button></p>
+      <p class="muted">確認後立即刪除截圖原件，只保留識別摘要。</p><p id="fmsg" class="err"></p>`;
+    $("ok").onclick=()=>decide("approve");$("no").onclick=()=>decide("reject")}
+  catch(e){$("imgs").innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+async function decide(action){
+  const note=$("note").value.trim();
+  if(action==="reject"&&!note){$("fmsg").textContent="不通過需要寫原因";return}
+  if(!confirm(action==="approve"?"確認通過？":"確認不通過？"))return;
+  try{await api(`/api/admin/identity-proofs/${S.pid}`,{method:"POST",body:JSON.stringify({action,note,company:action==="approve"?$("co").value.trim():"",title:action==="approve"&&$("ti")?$("ti").value.trim():""})});
+    S.urls.forEach(u=>URL.revokeObjectURL(u));S.urls=[];S.pid=null;
+    $("imgs").innerHTML="已處理";$("form").textContent="—";loadList()}
+  catch(e){$("fmsg").textContent=e.message}}
+
+// M9-2（2026-12-02）：同一標籤頁已在後台首頁 /api/admin/home 登錄帳號時，改用會話、隱藏口令欄並自動載入
+if(sessionStorage.getItem("pp_admin_sess")){$("tok").parentNode.style.display="none";$("who").parentNode.style.display="none";$("hmsg").insertAdjacentHTML("beforebegin",'<a href="/api/admin/home" style="color:#bfdbfe">← 後台首頁</a>');$("login").click()}
+</script></body></html>

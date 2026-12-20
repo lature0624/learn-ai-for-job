@@ -1,0 +1,481 @@
+{
+ "batch": "m13-2-batch1-20261211",
+ "note": "M13-2 第一批改編引用題；來源與許可見 02-市场与技能情报/題庫來源-許可核查-20261211.md",
+ "items": [
+  {
+   "ref": "parti-369",
+   "template_code": "A1-1-prompt-brief-v1",
+   "variables": {
+    "行業": "咖啡館",
+    "用途": "社交媒體封面",
+    "尺寸": "1:1（800×800）"
+   },
+   "attribution": {
+    "source": "PartiPrompts（Google Research）",
+    "author": "Yu et al., Google Research",
+    "license": "Apache-2.0",
+    "url": "https://github.com/google-research/parti",
+    "modified": "原提示詞翻譯為中文作畫面主體；品牌背景、限制和評分檢查點為平台撰寫",
+    "item": "PartiPrompts.tsv 第 369 行：a glass of orange juice to the right of a plate with buttered toast on it"
+   },
+   "content": {
+    "stem": "按簡報寫提示詞，在題內生成最多 4 張圖，選 1 張最符合簡報的交卷。重點：物體的左右位置關係必須正確。",
+    "brief": {
+     "brand": "社區咖啡館早餐套餐上新，調性溫暖、明亮、真實，像早晨窗邊的一張桌子",
+     "audience": "25–35 歲上班族，早上趕時間、看重新鮮",
+     "must_have": [
+      "一杯橙汁",
+      "一盤塗了黃油的吐司",
+      "橙汁必須在吐司盤的右邊"
+     ],
+     "must_not": [
+      "任何文字或 Logo",
+      "人物",
+      "超過 3 種主色"
+     ]
+    },
+    "checklist": [
+     "比例為 1:1",
+     "畫面中有一杯橙汁和一盤吐司",
+     "橙汁位於吐司盤右側（左右關係正確）",
+     "吐司上可見黃油",
+     "畫面無文字或 Logo",
+     "無人物出現"
+    ]
+   }
+  },
+  {
+   "ref": "parti-611",
+   "template_code": "A1-1-prompt-brief-v1",
+   "variables": {
+    "行業": "家居",
+    "用途": "電商主圖背景",
+    "尺寸": "3:4（1080×1440）"
+   },
+   "attribution": {
+    "source": "PartiPrompts（Google Research）",
+    "author": "Yu et al., Google Research",
+    "license": "Apache-2.0",
+    "url": "https://github.com/google-research/parti",
+    "modified": "原提示詞翻譯為中文作畫面主體；品牌背景、限制和評分檢查點為平台撰寫",
+    "item": "PartiPrompts.tsv 第 611 行：a bundle of blue and yellow flowers in a vase"
+   },
+   "content": {
+    "stem": "按簡報寫提示詞，在題內生成最多 4 張圖，選 1 張交卷。重點：顏色限定和留白位置。",
+    "brief": {
+     "brand": "線上花藝與家居小物店，春季新品花束，調性清新、自然光",
+     "audience": "喜歡佈置家居的年輕女性",
+     "must_have": [
+      "花瓶中的一束花",
+      "花只有藍色和黃色兩種顏色",
+      "主體居中，上方 1/3 留白放文字"
+     ],
+     "must_not": [
+      "其他顏色的花",
+      "任何文字",
+      "人物或手"
+     ]
+    },
+    "checklist": [
+     "比例為 3:4",
+     "花插在花瓶中",
+     "花只有藍、黃兩色",
+     "上方約 1/3 為乾淨留白",
+     "畫面無文字",
+     "無人物或手"
+    ]
+   }
+  },
+  {
+   "ref": "parti-518",
+   "template_code": "A1-1-prompt-brief-v1",
+   "variables": {
+    "行業": "乳品",
+    "用途": "活動 Banner",
+    "尺寸": "16:9（1920×1080）"
+   },
+   "attribution": {
+    "source": "PartiPrompts（Google Research）",
+    "author": "Yu et al., Google Research",
+    "license": "Apache-2.0",
+    "url": "https://github.com/google-research/parti",
+    "modified": "原提示詞翻譯為中文作畫面主體；品牌背景、限制和評分檢查點為平台撰寫",
+    "item": "PartiPrompts.tsv 第 518 行：milk pouring into a large glass"
+   },
+   "content": {
+    "stem": "按簡報寫提示詞，在題內生成最多 4 張圖，選 1 張交卷。重點：「正在倒入」的動態和構圖留白。",
+    "brief": {
+     "brand": "本地牧場鮮奶，強調新鮮、純淨，畫面乾淨有動感",
+     "audience": "關注早餐營養的家庭",
+     "must_have": [
+      "牛奶正在倒入一個大玻璃杯（可見倒入的奶流）",
+      "主體放在畫面右半邊，左半邊留給文字"
+     ],
+     "must_not": [
+      "任何文字或品牌標誌",
+      "奶牛或人物",
+      "超過 3 種主色"
+     ]
+    },
+    "checklist": [
+     "比例為 16:9",
+     "可見牛奶正在倒入杯中的動態",
+     "杯子是大玻璃杯",
+     "主體在右半邊、左半邊留白",
+     "畫面無文字",
+     "主色不超過 3 種"
+    ]
+   }
+  },
+  {
+   "ref": "parti-448",
+   "template_code": "A1-1-prompt-brief-v1",
+   "variables": {
+    "行業": "智能家居",
+    "用途": "社交媒體封面",
+    "尺寸": "3:4（1080×1440）"
+   },
+   "attribution": {
+    "source": "PartiPrompts（Google Research）",
+    "author": "Yu et al., Google Research",
+    "license": "Apache-2.0",
+    "url": "https://github.com/google-research/parti",
+    "modified": "原提示詞翻譯為中文作畫面主體；品牌背景、限制和評分檢查點為平台撰寫",
+    "item": "PartiPrompts.tsv 第 448 行：A bare kitchen has wood cabinets and white appliances"
+   },
+   "content": {
+    "stem": "按簡報寫提示詞，在題內生成最多 4 張圖，選 1 張交卷。重點：材質和顏色細節必須符合簡報。",
+    "brief": {
+     "brand": "智能廚電品牌，主打「空間乾淨、少即是多」，極簡留白風格",
+     "audience": "剛裝修新房的年輕夫妻",
+     "must_have": [
+      "簡潔空曠的廚房",
+      "木質櫥櫃",
+      "白色家電"
+     ],
+     "must_not": [
+      "人物",
+      "雜亂的檯面物品",
+      "任何文字"
+     ]
+    },
+    "checklist": [
+     "比例為 3:4",
+     "櫥櫃為木質",
+     "家電為白色",
+     "廚房空曠、檯面基本無雜物",
+     "無人物",
+     "畫面無文字"
+    ]
+   }
+  },
+  {
+   "ref": "parti-558",
+   "template_code": "A1-1-prompt-brief-v1",
+   "variables": {
+    "行業": "文旅景區",
+    "用途": "插畫配圖",
+    "尺寸": "16:9（1920×1080）"
+   },
+   "attribution": {
+    "source": "PartiPrompts（Google Research）",
+    "author": "Yu et al., Google Research",
+    "license": "Apache-2.0",
+    "url": "https://github.com/google-research/parti",
+    "modified": "原提示詞翻譯為中文作畫面主體；品牌背景、限制和評分檢查點為平台撰寫",
+    "item": "PartiPrompts.tsv 第 558 行：a small garden with an apple tree behind it"
+   },
+   "content": {
+    "stem": "按簡報寫提示詞，在題內生成最多 4 張圖，選 1 張交卷。重點：前後空間關係。",
+    "brief": {
+     "brand": "城郊親子農莊，秋季採摘活動，畫面溫馨、田園感",
+     "audience": "週末帶孩子出遊的家長",
+     "must_have": [
+      "一個小花園",
+      "花園後方有一棵蘋果樹（樹上可見蘋果）",
+      "前後層次清楚"
+     ],
+     "must_not": [
+      "人物",
+      "任何文字",
+      "建築物擋住主體"
+     ]
+    },
+    "checklist": [
+     "比例為 16:9",
+     "前景是小花園",
+     "蘋果樹在花園後方（前後關係正確）",
+     "樹上可見蘋果",
+     "無人物",
+     "畫面無文字"
+    ]
+   }
+  },
+  {
+   "ref": "parti-444",
+   "template_code": "A1-1-prompt-brief-v1",
+   "variables": {
+    "行業": "餐飲",
+    "用途": "電商主圖背景",
+    "尺寸": "1:1（800×800）"
+   },
+   "attribution": {
+    "source": "PartiPrompts（Google Research）",
+    "author": "Yu et al., Google Research",
+    "license": "Apache-2.0",
+    "url": "https://github.com/google-research/parti",
+    "modified": "原提示詞翻譯為中文作畫面主體；品牌背景、限制和評分檢查點為平台撰寫",
+    "item": "PartiPrompts.tsv 第 444 行：A bowl of Pho served with bean sprouts on top"
+   },
+   "content": {
+    "stem": "按簡報寫提示詞，在題內生成最多 4 張圖，選 1 張交卷。重點：菜品細節（配料位置）要對。",
+    "brief": {
+     "brand": "越南粉外賣店，外賣平台主圖，寫實攝影感、熱氣騰騰",
+     "audience": "附近寫字樓午餐點外賣的白領",
+     "must_have": [
+      "一碗越南牛肉粉",
+      "豆芽放在粉的上面",
+      "俯拍或 45 度角，碗佔畫面主體"
+     ],
+     "must_not": [
+      "任何文字或價格",
+      "人物或手",
+      "其他菜品搶主體"
+     ]
+    },
+    "checklist": [
+     "比例為 1:1",
+     "主體是一碗湯粉",
+     "豆芽在粉的上面",
+     "碗是畫面主體",
+     "畫面無文字或價格",
+     "無人物或手"
+    ]
+   }
+  },
+  {
+   "ref": "vbench-cafe",
+   "template_code": "B1-3-work-shots-v1",
+   "variables": {
+    "行業": "咖啡館",
+    "平台": "小紅書",
+    "鏡頭運動": "固定機位加主體運動"
+   },
+   "attribution": {
+    "source": "VBench 提示詞套件（Vchitect）",
+    "author": "Huang et al., Vchitect",
+    "license": "Apache-2.0",
+    "url": "https://github.com/Vchitect/VBench/tree/master/prompts",
+    "modified": "取原提示詞作鏡頭主體與動作；分鏡、品牌背景、交付規格和過程證據為平台撰寫",
+    "item": "subject_consistency.txt 第 6 行：一个人在咖啡馆喝咖啡；scene.txt 第 7 行：面包店"
+   },
+   "content": {
+    "stem": "按分鏡用 AI 視頻工具生成 3 個 5 秒鏡頭（可用題內生成，也可用自己的帳號），48 小時內交成品和過程證據。同一主體在 3 個鏡頭中必須保持一致。",
+    "brief": {
+     "brand": "街角咖啡烘焙店，調性安靜、溫暖、生活感",
+     "audience": "喜歡探店的年輕人",
+     "goal": "做一條店鋪日常氛圍短片的 3 個鏡頭",
+     "must_have": [
+      "同一位顧客（服裝、髮型一致）",
+      "咖啡館內喝咖啡的動作",
+      "店內麵包櫃檯"
+     ],
+     "must_not": [
+      "文字和 Logo",
+      "畫面閃爍或人物變臉"
+     ]
+    },
+    "deliverables": [
+     {
+      "name": "鏡頭 1",
+      "media": "video",
+      "spec": "5 秒，固定機位：店內麵包櫃檯全景，顧客走入畫面"
+     },
+     {
+      "name": "鏡頭 2",
+      "media": "video",
+      "spec": "5 秒，固定機位：顧客坐在窗邊拿起杯子喝咖啡"
+     },
+     {
+      "name": "鏡頭 3",
+      "media": "video",
+      "spec": "5 秒，緩慢推進：杯子放回桌面特寫"
+     }
+    ],
+    "process_required": [
+     "每個鏡頭的最終提示詞和首幀圖（如有）",
+     "生成記錄截圖（含失敗或廢棄的版本）",
+     "一段說明：如何讓 3 個鏡頭中的主體保持一致"
+    ]
+   }
+  },
+  {
+   "ref": "vbench-bike",
+   "template_code": "B1-3-work-shots-v1",
+   "variables": {
+    "行業": "運動健身",
+    "平台": "抖音",
+    "鏡頭運動": "跟拍"
+   },
+   "attribution": {
+    "source": "VBench 提示詞套件（Vchitect）",
+    "author": "Huang et al., Vchitect",
+    "license": "Apache-2.0",
+    "url": "https://github.com/Vchitect/VBench/tree/master/prompts",
+    "modified": "取原提示詞作鏡頭主體與動作；分鏡、品牌背景、交付規格和過程證據為平台撰寫",
+    "item": "subject_consistency.txt 第 8 行：一辆自行车靠在一棵树上；第 11 行：一辆自行车加速前进；第 10 行：一辆自行车减速停车"
+   },
+   "content": {
+    "stem": "按分鏡用 AI 視頻工具生成 3 個 5 秒鏡頭（可用題內生成，也可用自己的帳號），48 小時內交成品和過程證據。同一主體在 3 個鏡頭中必須保持一致。",
+    "brief": {
+     "brand": "城市通勤自行車品牌，調性輕快、有活力",
+     "audience": "20–35 歲騎行通勤族",
+     "goal": "做一條產品短片的 3 個鏡頭：停放、加速、減速停下",
+     "must_have": [
+      "同一輛自行車（顏色、車型一致）",
+      "樹旁停放",
+      "騎行加速和減速停車"
+     ],
+     "must_not": [
+      "車型或顏色在鏡頭間變化",
+      "車輪變形或穿模"
+     ]
+    },
+    "deliverables": [
+     {
+      "name": "鏡頭 1",
+      "media": "video",
+      "spec": "5 秒，固定機位：自行車靠在一棵樹上"
+     },
+     {
+      "name": "鏡頭 2",
+      "media": "video",
+      "spec": "5 秒，跟拍：自行車在路上加速前進"
+     },
+     {
+      "name": "鏡頭 3",
+      "media": "video",
+      "spec": "5 秒，固定機位：自行車減速並停下"
+     }
+    ],
+    "process_required": [
+     "每個鏡頭的最終提示詞和首幀圖（如有）",
+     "生成記錄截圖（含失敗或廢棄的版本）",
+     "一段說明：如何讓 3 個鏡頭中的主體保持一致"
+    ]
+   }
+  },
+  {
+   "ref": "vbench-boat",
+   "template_code": "B1-3-work-shots-v1",
+   "variables": {
+    "行業": "旅遊風光",
+    "平台": "視頻號",
+    "鏡頭運動": "緩慢推進"
+   },
+   "attribution": {
+    "source": "VBench 提示詞套件（Vchitect）",
+    "author": "Huang et al., Vchitect",
+    "license": "Apache-2.0",
+    "url": "https://github.com/Vchitect/VBench/tree/master/prompts",
+    "modified": "取原提示詞作鏡頭主體與動作；分鏡、品牌背景、交付規格和過程證據為平台撰寫",
+    "item": "subject_consistency.txt 第 36 行：一艘船在宁静的湖面上平稳航行；第 37 行：一艘船减速停车；scene.txt 第 12 行：海滩"
+   },
+   "content": {
+    "stem": "按分鏡用 AI 視頻工具生成 3 個 5 秒鏡頭（可用題內生成，也可用自己的帳號），48 小時內交成品和過程證據。同一主體在 3 個鏡頭中必須保持一致。",
+    "brief": {
+     "brand": "湖區遊船觀光項目，調性寧靜、開闊",
+     "audience": "週末短途遊的城市家庭",
+     "goal": "做一條景區宣傳短片的 3 個鏡頭",
+     "must_have": [
+      "同一艘船（外形、顏色一致）",
+      "平靜湖面",
+      "船靠岸減速"
+     ],
+     "must_not": [
+      "船的外形在鏡頭間變化",
+      "水面閃爍或倒影錯亂"
+     ]
+    },
+    "deliverables": [
+     {
+      "name": "鏡頭 1",
+      "media": "video",
+      "spec": "5 秒，緩慢推進：船在寧靜湖面平穩航行（遠景）"
+     },
+     {
+      "name": "鏡頭 2",
+      "media": "video",
+      "spec": "5 秒，環繞：船身中景"
+     },
+     {
+      "name": "鏡頭 3",
+      "media": "video",
+      "spec": "5 秒，固定機位：船減速靠近岸邊沙灘停下"
+     }
+    ],
+    "process_required": [
+     "每個鏡頭的最終提示詞和首幀圖（如有）",
+     "生成記錄截圖（含失敗或廢棄的版本）",
+     "一段說明：如何讓 3 個鏡頭中的主體保持一致"
+    ]
+   }
+  },
+  {
+   "ref": "vbench-guitar",
+   "template_code": "B1-3-work-shots-v1",
+   "variables": {
+    "行業": "家居生活",
+    "平台": "抖音",
+    "鏡頭運動": "環繞"
+   },
+   "attribution": {
+    "source": "VBench 提示詞套件（Vchitect）",
+    "author": "Huang et al., Vchitect",
+    "license": "Apache-2.0",
+    "url": "https://github.com/Vchitect/VBench/tree/master/prompts",
+    "modified": "取原提示詞作鏡頭主體與動作；分鏡、品牌背景、交付規格和過程證據為平台撰寫",
+    "item": "subject_consistency.txt 第 7 行：一个人在弹吉他；scene.txt 第 22 行：教室"
+   },
+   "content": {
+    "stem": "按分鏡用 AI 視頻工具生成 3 個 5 秒鏡頭（可用題內生成，也可用自己的帳號），48 小時內交成品和過程證據。同一主體在 3 個鏡頭中必須保持一致。",
+    "brief": {
+     "brand": "社區音樂培訓班招生，調性親切、有感染力",
+     "audience": "想學樂器的成年初學者",
+     "goal": "做一條招生短片的 3 個鏡頭",
+     "must_have": [
+      "同一位彈吉他的人（服裝、吉他外觀一致）",
+      "教室環境",
+      "手指撥弦的特寫"
+     ],
+     "must_not": [
+      "手指數量或形狀異常",
+      "吉他外觀在鏡頭間變化"
+     ]
+    },
+    "deliverables": [
+     {
+      "name": "鏡頭 1",
+      "media": "video",
+      "spec": "5 秒，固定機位：教室全景，一個人坐著彈吉他"
+     },
+     {
+      "name": "鏡頭 2",
+      "media": "video",
+      "spec": "5 秒，環繞：人物中景彈奏"
+     },
+     {
+      "name": "鏡頭 3",
+      "media": "video",
+      "spec": "5 秒，緩慢推進：手指撥弦特寫"
+     }
+    ],
+    "process_required": [
+     "每個鏡頭的最終提示詞和首幀圖（如有）",
+     "生成記錄截圖（含失敗或廢棄的版本）",
+     "一段說明：如何讓 3 個鏡頭中的主體保持一致"
+    ]
+   }
+  }
+ ]
+}

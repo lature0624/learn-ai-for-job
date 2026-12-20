@@ -1,0 +1,456 @@
+{
+ "generated": "2026-12-13",
+ "note": "M15-6 路線 C 平台初始學習鏈接；B站／YouTube 公開免費視頻，按播放量、時長、切題挑選；B站條目核對過簡介與分集，YouTube 只核對標題與頻道",
+ "items": [
+  {
+   "skill": "C0-1",
+   "url": "https://www.bilibili.com/video/BV1mY4y6kEiw",
+   "title": "零基础怎么看懂一张原理图",
+   "lang": "zh",
+   "duration_sec": 230,
+   "reason": "四分钟讲清元件符号、位号、引脚、节点、不连接标记和网络标签，适合第一次打开原理图时看。",
+   "channel": "RYMAKE"
+  },
+  {
+   "skill": "C0-1",
+   "url": "https://www.bilibili.com/video/BV1LZ421x75m",
+   "title": "看懂电路图和画原理图入门",
+   "lang": "zh",
+   "duration_sec": 1131,
+   "reason": "数模电路入门合集中的一集，既讲怎么看电路图，也讲怎么画，适合接着第一条往下学。",
+   "channel": "洋桃电子"
+  },
+  {
+   "skill": "C0-1",
+   "url": "https://www.bilibili.com/video/BV1H54y1o7Z8",
+   "title": "I²C 信号为什么要加上拉电阻",
+   "lang": "zh",
+   "duration_sec": 237,
+   "reason": "漏接上拉电阻是原理图找错的常见考点，这条短视频专门解释 SCL、SDA 为什么需要它。",
+   "channel": "小鱼教你模数电"
+  },
+  {
+   "skill": "C0-1",
+   "url": "https://www.bilibili.com/video/BV1d44y1K7Rr",
+   "title": "嘉立创 EDA：原理图布局与检查",
+   "lang": "zh",
+   "duration_sec": 913,
+   "reason": "嘉立创 EDA 官方教程，演示原理图怎么布局、画完后怎么检查，可对照练习自查。",
+   "channel": "嘉立创EDA"
+  },
+  {
+   "skill": "C0-1",
+   "url": "https://www.youtube.com/watch?v=97ZTkxzq-dI",
+   "title": "9 Schematic Rules to NEVER Break",
+   "lang": "en",
+   "duration_sec": 919,
+   "reason": "English: nine schematic design rules you can reuse as a checklist when looking for errors in a circuit.",
+   "channel": "Predictable Designs with John Teel"
+  },
+  {
+   "skill": "C0-2",
+   "url": "https://www.bilibili.com/video/BV1D741127gT",
+   "title": "KiCad 入门：封装、原理图到 PCB 绘制",
+   "lang": "zh",
+   "duration_sec": 4413,
+   "reason": "分四集讲符号与封装、丝印、原理图和 PCB 绘制。软件版本较旧，界面会有差别，流程可以参考。",
+   "channel": "TurboStudio"
+  },
+  {
+   "skill": "C0-2",
+   "url": "https://www.bilibili.com/video/BV1TFHbzaE6n",
+   "title": "零基础学 KiCad：从下载到导出制板",
+   "lang": "zh",
+   "duration_sec": 2533,
+   "reason": "高校机器人队的电路培训课，七集依次讲层压结构、原理图、封装、PCB 编辑器和导出制板文件。",
+   "channel": "广东工业大学DynamicX"
+  },
+  {
+   "skill": "C0-2",
+   "url": "https://www.bilibili.com/video/BV15P411e7uL",
+   "title": "KiCad 创建电路板外框",
+   "lang": "zh",
+   "duration_sec": 940,
+   "reason": "规格题会检查板框和尺寸，这条专讲手工画外框和导入 DXF 图纸两种做法。",
+   "channel": "Michael_AU"
+  },
+  {
+   "skill": "C0-2",
+   "url": "https://www.bilibili.com/video/BV1At421h7Ui",
+   "title": "零基础 PCB 设计完整课程（嘉立创 EDA）",
+   "lang": "zh",
+   "duration_sec": 26444,
+   "reason": "从元件、电路基础讲到 PCB 设计，内容系统。用的是嘉立创 EDA，上机题不限软件，学会就能直接用。",
+   "channel": "Expert电子实验室"
+  },
+  {
+   "skill": "C0-2",
+   "url": "https://www.youtube.com/watch?v=d9_-lQq8ShE",
+   "title": "KiCad for Beginners: Step by Step Tutorial",
+   "lang": "en",
+   "duration_sec": 1418,
+   "reason": "English: a step-by-step KiCad walkthrough for people starting from zero.",
+   "channel": "DIY Hideout"
+  },
+  {
+   "skill": "C0-3",
+   "url": "https://www.bilibili.com/video/BV1RM4y1a7J5",
+   "title": "ESP32 Arduino 系统教程",
+   "lang": "zh",
+   "duration_sec": 31021,
+   "reason": "共 37 集，从变量、循环讲到点灯、数码管、按键和 PWM，适合零基础按顺序跟做。",
+   "channel": "罗大富Bigrich"
+  },
+  {
+   "skill": "C0-3",
+   "url": "https://www.bilibili.com/video/BV1X7421R7b9",
+   "title": "按键消抖方法与单击双击长按检测",
+   "lang": "zh",
+   "duration_sec": 1717,
+   "reason": "讲按键为什么会抖动、硬件和软件两类消抖方法，并延伸到单击、双击、长按的判断。",
+   "channel": "电子小白分享"
+  },
+  {
+   "skill": "C0-3",
+   "url": "https://www.bilibili.com/video/BV1DwshzUETM",
+   "title": "用状态机代替层层嵌套的 if else",
+   "lang": "zh",
+   "duration_sec": 776,
+   "reason": "逻辑一复杂，嵌套判断就容易出错。这条讲状态机写法，对应固件题里的状态机要求。",
+   "channel": "小轩的电子世界"
+  },
+  {
+   "skill": "C0-3",
+   "url": "https://www.bilibili.com/video/BV1paPkedEMW",
+   "title": "ESP32 读取 ADC 模拟量",
+   "lang": "zh",
+   "duration_sec": 525,
+   "reason": "不到十分钟讲 ESP32 的 ADC 读取，适合学完 GPIO 之后接着看。",
+   "channel": "技术探索者"
+  },
+  {
+   "skill": "C0-3",
+   "url": "https://www.youtube.com/watch?v=v8KXa5uRavg",
+   "title": "Multitask Arduino with State Machines and Switch Debouncing",
+   "lang": "en",
+   "duration_sec": 1842,
+   "reason": "English: combines state machines with switch debouncing on Arduino, the two patterns this skill tests.",
+   "channel": "Normal Universe - Chris Guichet"
+  },
+  {
+   "skill": "C0-4",
+   "url": "https://www.bilibili.com/video/BV1yK4y1Q7CU",
+   "title": "FreeCAD 基础教程：草图约束、凸台与凹坑",
+   "lang": "zh",
+   "duration_sec": 2677,
+   "reason": "共 22 集短课，逐个讲草图约束、尺寸约束、凸台和凹坑。所用为 FreeCAD 分支版本，界面略有不同。",
+   "channel": "灰大柱"
+  },
+  {
+   "skill": "C0-4",
+   "url": "https://www.bilibili.com/video/BV1AP411t7wH",
+   "title": "FreeCAD 快速建模入门",
+   "lang": "zh",
+   "duration_sec": 2158,
+   "reason": "一条视频带新手用 FreeCAD 建模。演示版本为 0.21，新版界面有变化，建模思路可以参考。",
+   "channel": "3Dtool"
+  },
+  {
+   "skill": "C0-4",
+   "url": "https://www.bilibili.com/video/BV1gA411e7JR",
+   "title": "SolidWorks 草图、拉伸凸台与拉伸切除",
+   "lang": "zh",
+   "duration_sec": 1130,
+   "reason": "习惯用 SolidWorks 的可以看这条，讲的正是做安装板要用的草图、拉伸和切除。",
+   "channel": "CNCSST智造界"
+  },
+  {
+   "skill": "C0-4",
+   "url": "https://www.youtube.com/watch?v=ZPsLhvgU8kc",
+   "title": "FreeCAD 1.0 Beginners Crash Course",
+   "lang": "en",
+   "duration_sec": 3759,
+   "reason": "English: a one-hour beginner crash course on FreeCAD 1.0 from a channel dedicated to FreeCAD.",
+   "channel": "MangoJelly Solutions for FreeCAD"
+  },
+  {
+   "skill": "C0-4",
+   "url": "https://www.youtube.com/watch?v=sDxoJrs0yAM",
+   "title": "Import and Export STEP Files in FreeCAD",
+   "lang": "en",
+   "duration_sec": 187,
+   "reason": "English: a short clip on opening and exporting STEP files, the format you submit for this skill.",
+   "channel": "CAD CAM Lessons"
+  },
+  {
+   "skill": "C0-5",
+   "url": "https://www.bilibili.com/video/BV13J411E7uP",
+   "title": "数字万用表怎么测电流",
+   "lang": "zh",
+   "duration_sec": 724,
+   "reason": "按看插孔、选量程、串联、读数的顺序讲电流测量，并提醒测完把表笔插回电压孔，避免下次误操作。",
+   "channel": "黄大狗修仙中"
+  },
+  {
+   "skill": "C0-5",
+   "url": "https://www.bilibili.com/video/BV1gB4y167it",
+   "title": "发光二极管如何接限流电阻",
+   "lang": "zh",
+   "duration_sec": 575,
+   "reason": "讲 LED 限流电阻的几种接法，动手接线前先看，避免烧坏灯珠。",
+   "channel": "布丁哥讲电路"
+  },
+  {
+   "skill": "C0-5",
+   "url": "https://www.bilibili.com/video/BV1hy4y1z7SY",
+   "title": "如何焊接排针",
+   "lang": "zh",
+   "duration_sec": 466,
+   "reason": "八分钟左右的排针焊接演示，开发板和传感器模块经常需要自己焊排针。",
+   "channel": "郑羊羊"
+  },
+  {
+   "skill": "C0-5",
+   "url": "https://www.bilibili.com/video/BV1HV4y1d7vQ",
+   "title": "示波器入门：面板、探头与波形捕获",
+   "lang": "zh",
+   "duration_sec": 4213,
+   "reason": "分十集讲面板、旋钮、探头接线和异常信号捕获。没有示波器也可以先了解调试思路。",
+   "channel": "安泰小课堂"
+  },
+  {
+   "skill": "C0-5",
+   "url": "https://www.youtube.com/watch?v=4lAyzRxsbDc",
+   "title": "How to Use a Multimeter: Full Guide",
+   "lang": "en",
+   "duration_sec": 1723,
+   "reason": "English: a complete multimeter guide from The Engineering Mindset, good preparation for hands-on readings.",
+   "channel": "The Engineering Mindset"
+  },
+  {
+   "skill": "C1-1",
+   "url": "https://www.bilibili.com/video/BV1uTnP62Eu1",
+   "title": "AI 协同开发 STM32 温控风扇全流程",
+   "lang": "zh",
+   "duration_sec": 20055,
+   "reason": "以温控风扇为例，把需求、选型、功能拆解、搭电路、模块编程和联调完整走一遍，重点看每步怎么验证。",
+   "channel": "叶江航"
+  },
+  {
+   "skill": "C1-1",
+   "url": "https://www.bilibili.com/video/BV1mS421w7G7",
+   "title": "用国产 AI 辅助写 51 单片机代码",
+   "lang": "zh",
+   "duration_sec": 802,
+   "reason": "演示用国产大模型辅助写单片机代码，适合刚开始尝试 AI 编程的人。生成的代码仍要自己核对。",
+   "channel": "我家小静初长成"
+  },
+  {
+   "skill": "C1-1",
+   "url": "https://www.bilibili.com/video/BV1qyVg6FEvh",
+   "title": "Trae 配合 Keil 做单片机开发",
+   "lang": "zh",
+   "duration_sec": 692,
+   "reason": "介绍 Trae 与 Keil 助手插件怎么配合，适合已经在用 Keil、想加入 AI 编程的人。",
+   "channel": "郭天祥老师"
+  },
+  {
+   "skill": "C1-1",
+   "url": "https://www.bilibili.com/video/BV1aCocBwELg",
+   "title": "让 AI 参与编译、烧录和串口调试",
+   "lang": "zh",
+   "duration_sec": 368,
+   "reason": "介绍一套给 AI 助手用的嵌入式技能库，覆盖编译、烧录、调试和串口监视，可了解验证闭环怎么搭。",
+   "channel": "小智-学长"
+  },
+  {
+   "skill": "C1-1",
+   "url": "https://www.youtube.com/watch?v=nmGEedloQ6E",
+   "title": "AI-Driven ESP32 Workflow: Spec, Code, Test",
+   "lang": "en",
+   "duration_sec": 2044,
+   "reason": "English: walks through a spec, code and test workflow for ESP32 with an AI coding agent.",
+   "channel": "Andreas Spiess"
+  },
+  {
+   "skill": "C1-2",
+   "url": "https://www.bilibili.com/video/BV1FVe568Ez9",
+   "title": "ESP32 模型量化与部署（ESP-DL、ESP-PPQ）",
+   "lang": "zh",
+   "duration_sec": 2682,
+   "reason": "直接对应本技能：用乐鑫的 ESP-PPQ 量化模型，再用 ESP-DL 部署到 ESP32。",
+   "channel": "hallo128"
+  },
+  {
+   "skill": "C1-2",
+   "url": "https://www.bilibili.com/video/BV1cM4y187Xc",
+   "title": "把 PyTorch 图像分类模型转成 ONNX",
+   "lang": "zh",
+   "duration_sec": 1001,
+   "reason": "原创代码教程，演示预训练模型和自己训练的模型怎么转成 ONNX，是部署到端侧之前的常见一步。",
+   "channel": "同济子豪兄"
+  },
+  {
+   "skill": "C1-2",
+   "url": "https://www.bilibili.com/video/BV1ADBUYmE8Q",
+   "title": "用 Edge Impulse 训练并部署到 ESP32",
+   "lang": "zh",
+   "duration_sec": 1410,
+   "reason": "二十多分钟看完数据处理、训练到部署的过程，适合想先快速跑通一遍的人。",
+   "channel": "曾哈哈哈超"
+  },
+  {
+   "skill": "C1-2",
+   "url": "https://www.bilibili.com/video/BV15N3D6wEY5",
+   "title": "图解 INT8 量化推理原理",
+   "lang": "zh",
+   "duration_sec": 2137,
+   "reason": "用图和算例讲 scale 怎么算、误差从哪来。以大模型为例，但量化原理同样适用于端侧小模型。",
+   "channel": "小鱼儿at青岛"
+  },
+  {
+   "skill": "C1-2",
+   "url": "https://www.youtube.com/watch?v=gDFWCxrJruQ",
+   "title": "Getting Started with TensorFlow Lite for Microcontrollers",
+   "lang": "en",
+   "duration_sec": 1116,
+   "reason": "English: DigiKey's introduction to TinyML with TensorFlow Lite for Microcontrollers.",
+   "channel": "DigiKey"
+  },
+  {
+   "skill": "C1-3",
+   "url": "https://www.bilibili.com/video/BV1Qa411q77D",
+   "title": "MPU6050 加速度陀螺仪模块教程",
+   "lang": "zh",
+   "duration_sec": 625,
+   "reason": "十分钟左右，带两个案例演示，适合第一次从传感器模块读取数据时跟做。",
+   "channel": "arduino捣鼓室"
+  },
+  {
+   "skill": "C1-3",
+   "url": "https://www.bilibili.com/video/BV1KB4y1p7iN",
+   "title": "ADC 读取与滑动均值滤波",
+   "lang": "zh",
+   "duration_sec": 1057,
+   "reason": "讲怎样用滑动均值让跳动的 ADC 读数稳定下来，是传感器数据处理的基本功。",
+   "channel": "NoneType阿辰"
+  },
+  {
+   "skill": "C1-3",
+   "url": "https://www.bilibili.com/video/BV1BT4y1Z7WS",
+   "title": "OpenCV Python 图像处理快速入门",
+   "lang": "zh",
+   "duration_sec": 1487,
+   "reason": "不到半小时过一遍 OpenCV 的基本图像处理，适合做视觉检测之前打底。",
+   "channel": "孔工码字"
+  },
+  {
+   "skill": "C1-3",
+   "url": "https://www.bilibili.com/video/BV1sThCzxEyK",
+   "title": "在树莓派上运行 YOLO 目标检测",
+   "lang": "zh",
+   "duration_sec": 2990,
+   "reason": "手把手在树莓派上跑目标检测模型，跑通后记得人工核对识别结果。",
+   "channel": "肆十二-"
+  },
+  {
+   "skill": "C1-3",
+   "url": "https://www.youtube.com/watch?v=dPvD5F2oq-A",
+   "title": "Arduino Moving Average Filter for ADC Noise Reduction",
+   "lang": "en",
+   "duration_sec": 1105,
+   "reason": "English: implements a moving average filter on Arduino to reduce noise in ADC readings.",
+   "channel": "ABR Tech Lab"
+  },
+  {
+   "skill": "C1-4",
+   "url": "https://www.bilibili.com/video/BV1fDMQzUEGp",
+   "title": "ESP32 控制舵机",
+   "lang": "zh",
+   "duration_sec": 648,
+   "reason": "讲舵机结构、外部电源接法和控制方法，适合作为运动控制的第一个实验。",
+   "channel": "零一工坊"
+  },
+  {
+   "skill": "C1-4",
+   "url": "https://www.bilibili.com/video/BV1eg4y187sh",
+   "title": "Arduino 控制步进电机与伺服电机",
+   "lang": "zh",
+   "duration_sec": 1219,
+   "reason": "演示调速、精准定位和定速旋转，程序开源，可以对照代码理解步进电机的控制方式。",
+   "channel": "专业瞎搞"
+  },
+  {
+   "skill": "C1-4",
+   "url": "https://www.bilibili.com/video/BV1F131zzEuP",
+   "title": "ESP32 直流电机 PID 闭环调速",
+   "lang": "zh",
+   "duration_sec": 2871,
+   "reason": "从头动手做一个直流电机闭环调速，适合理解 PID 在真实电机上怎么起作用。",
+   "channel": "喵星考拉"
+  },
+  {
+   "skill": "C1-4",
+   "url": "https://www.bilibili.com/video/BV1gr4y1Q7j5",
+   "title": "动手学 ROS 2：基础到实践",
+   "lang": "zh",
+   "duration_sec": 35742,
+   "reason": "共 96 集，从安装、节点讲到机器人实践。内容较长，可先学环境和基础概念部分。",
+   "channel": "鱼香ROS机器人"
+  },
+  {
+   "skill": "C1-4",
+   "url": "https://www.youtube.com/watch?v=HRaZLCBFVDE",
+   "title": "DC Motor PID Speed Control",
+   "lang": "en",
+   "duration_sec": 929,
+   "reason": "English: a focused tutorial on controlling DC motor speed with PID.",
+   "channel": "Curio Res"
+  },
+  {
+   "skill": "C1-5",
+   "url": "https://www.bilibili.com/video/BV1tuVfzbEWz",
+   "title": "用 ESP32-S3 搭建小智 AI 语音助手",
+   "lang": "zh",
+   "duration_sec": 1418,
+   "reason": "用开源的小智固件搭一个语音助手，适合先完整做出一件 AI 硬件，再加自己的设计。",
+   "channel": "闪电蘑菇"
+  },
+  {
+   "skill": "C1-5",
+   "url": "https://www.bilibili.com/video/BV1mA4y1Z7p8",
+   "title": "ESP32 TinyML 手势识别项目工作坊",
+   "lang": "zh",
+   "duration_sec": 6502,
+   "reason": "一个多小时的 ESP32 手势识别项目分享，可参考传感器与端侧 AI 结合的作品怎么做。",
+   "channel": "蘑菇云创客空间"
+  },
+  {
+   "skill": "C1-5",
+   "url": "https://www.bilibili.com/video/BV1Gc4X6qEaw",
+   "title": "全程带做一块 ESP32 开发板",
+   "lang": "zh",
+   "duration_sec": 2704,
+   "reason": "全程录屏加解说画一块 ESP32 板子，想把面包板原型做成自己的 PCB 时可以参考。",
+   "channel": "机电田老师"
+  },
+  {
+   "skill": "C1-5",
+   "url": "https://www.bilibili.com/video/BV1xssW66EZG",
+   "title": "用 AI 绘制 PCB 产品外壳",
+   "lang": "zh",
+   "duration_sec": 227,
+   "reason": "短视频，看 AI 生成产品外壳结构的实际效果，可用来考虑作品里哪些环节交给 AI。",
+   "channel": "小智-学长"
+  },
+  {
+   "skill": "C1-5",
+   "url": "https://www.youtube.com/watch?v=HmNyyT2poF8",
+   "title": "From Idea to Working ESP32 with AI",
+   "lang": "en",
+   "duration_sec": 1093,
+   "reason": "English: follows an ESP32 project from idea to working device with AI, useful for documenting who did what.",
+   "channel": "Andreas Spiess"
+  }
+ ]
+}

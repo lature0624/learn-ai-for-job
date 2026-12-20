@@ -1,0 +1,13 @@
+{
+  "name": "Transkill",
+  "appid": "",
+  "description": "Transkill 职业规划（AI 设计与视频技能）",
+  "versionName": "0.1.0",
+  "versionCode": "1",
+  "vueVersion": "3",
+  "locale": "zh-Hans",
+  "h5": {
+    "title": "Transkill",
+    "router": { "mode": "hash", "base": "./" }
+  }
+}

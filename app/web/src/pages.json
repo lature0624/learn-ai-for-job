@@ -1,0 +1,267 @@
+{
+  "pages": [
+    {
+      "path": "pages/opportunity/index",
+      "style": {
+        "navigationBarTitleText": "选目标"
+      }
+    },
+    {
+      "path": "pages/skills/index",
+      "style": {
+        "navigationBarTitleText": "闯关"
+      }
+    },
+    {
+      "path": "pages/skills/detail",
+      "style": {
+        "navigationBarTitleText": "关卡"
+      }
+    },
+    {
+      "path": "pages/profile/index",
+      "style": {
+        "navigationBarTitleText": "个人资料"
+      }
+    },
+    {
+      "path": "pages/education/index",
+      "style": {
+        "navigationBarTitleText": "教育背景"
+      }
+    },
+    {
+      "path": "pages/mcp/index",
+      "style": {
+        "navigationBarTitleText": "连接我的 AI"
+      }
+    },
+    {
+      "path": "pages/mcp/practice",
+      "style": {
+        "navigationBarTitleText": "协作练习"
+      }
+    },
+    {
+      "path": "pages/mcp/consent",
+      "style": {
+        "navigationBarTitleText": "授权连接"
+      }
+    },
+    {
+      "path": "pages/community/index",
+      "style": {
+        "navigationBarTitleText": "伙伴",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/community/detail",
+      "style": {
+        "navigationBarTitleText": "帖子"
+      }
+    },
+    {
+      "path": "pages/community/post",
+      "style": {
+        "navigationBarTitleText": "发帖"
+      }
+    },
+    {
+      "path": "pages/groups/index",
+      "style": {
+        "navigationBarTitleText": "学习小组"
+      }
+    },
+    {
+      "path": "pages/groups/detail",
+      "style": {
+        "navigationBarTitleText": "小组"
+      }
+    },
+    {
+      "path": "pages/mentor/index",
+      "style": {
+        "navigationBarTitleText": "一对一帮扶"
+      }
+    },
+    {
+      "path": "pages/mentor/detail",
+      "style": {
+        "navigationBarTitleText": "帮扶"
+      }
+    },
+    {
+      "path": "pages/identity/index",
+      "style": {
+        "navigationBarTitleText": "工作身份验证"
+      }
+    },
+    {
+      "path": "pages/challenge/index",
+      "style": {
+        "navigationBarTitleText": "每月挑战"
+      }
+    },
+    {
+      "path": "pages/challenge/detail",
+      "style": {
+        "navigationBarTitleText": "挑战"
+      }
+    },
+    {
+      "path": "pages/me/index",
+      "style": {
+        "navigationBarTitleText": "我的"
+      }
+    },
+    {
+      "path": "pages/me/delete",
+      "style": {
+        "navigationBarTitleText": "注销账号"
+      }
+    },
+    {
+      "path": "pages/me/points",
+      "style": {
+        "navigationBarTitleText": "我的积分"
+      }
+    },
+    {
+      "path": "pages/me/honors",
+      "style": {
+        "navigationBarTitleText": "勋章与称号"
+      }
+    },
+    {
+      "path": "pages/me/effort",
+      "style": {
+        "navigationBarTitleText": "努力线"
+      }
+    },
+    {
+      "path": "pages/me/weekly",
+      "style": {
+        "navigationBarTitleText": "本周挑战"
+      }
+    },
+    {
+      "path": "pages/me/rank",
+      "style": {
+        "navigationBarTitleText": "全站总榜"
+      }
+    },
+    {
+      "path": "pages/me/data",
+      "style": {
+        "navigationBarTitleText": "数据说明"
+      }
+    },
+    {
+      "path": "pages/me/feedback",
+      "style": {
+        "navigationBarTitleText": "意见反馈"
+      }
+    },
+    {
+      "path": "pages/card/index",
+      "style": {
+        "navigationBarTitleText": "我的技能卡"
+      }
+    },
+    {
+      "path": "pages/card/share",
+      "style": {
+        "navigationBarTitleText": "技能卡"
+      }
+    },
+    {
+      "path": "pages/badge/verify",
+      "style": {
+        "navigationBarTitleText": "荣誉验证"
+      }
+    },
+    {
+      "path": "pages/review/index",
+      "style": {
+        "navigationBarTitleText": "评审资格"
+      }
+    },
+    {
+      "path": "pages/review/calib",
+      "style": {
+        "navigationBarTitleText": "校准考核"
+      }
+    },
+    {
+      "path": "pages/review/task",
+      "style": {
+        "navigationBarTitleText": "评审"
+      }
+    },
+    {
+      "path": "pages/arena/index",
+      "style": {
+        "navigationBarTitleText": "实操训练场"
+      }
+    },
+    {
+      "path": "pages/practice/index",
+      "style": {
+        "navigationBarTitleText": "练习"
+      }
+    },
+    {
+      "path": "pages/test/index",
+      "style": {
+        "navigationBarTitleText": "技能测试"
+      }
+    },
+    {
+      "path": "pages/login/index",
+      "style": {
+        "navigationBarTitleText": "登录"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "Transkill",
+    "navigationBarBackgroundColor": "#0b1226",
+    "backgroundColor": "#0b1226"
+  },
+  "tabBar": {
+    "color": "#a9b5cd",
+    "selectedColor": "#ffd166",
+    "backgroundColor": "#111a33",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/opportunity/index",
+        "text": "目标",
+        "iconPath": "static/icon/tab-peak.png",
+        "selectedIconPath": "static/icon/tab-peak-on.png"
+      },
+      {
+        "pagePath": "pages/skills/index",
+        "text": "闯关",
+        "iconPath": "static/icon/tab-map.png",
+        "selectedIconPath": "static/icon/tab-map-on.png"
+      },
+      {
+        "pagePath": "pages/community/index",
+        "text": "伙伴",
+        "iconPath": "static/icon/tab-camp.png",
+        "selectedIconPath": "static/icon/tab-camp-on.png"
+      },
+      {
+        "pagePath": "pages/me/index",
+        "text": "我的",
+        "iconPath": "static/icon/tab-hero.png",
+        "selectedIconPath": "static/icon/tab-hero-on.png"
+      }
+    ],
+    "iconWidth": "28px",
+    "height": "60px"
+  }
+}

@@ -1,0 +1,206 @@
+<!doctype html>
+<!-- M9-2：可沿用後台首頁帳號會話（pp_admin_sess）。用途：Transkill 後台找錯題標註頁（M3-2e，2026-12-01）。只許本機訪問；數據接口需後台口令（只存本標籤頁 sessionStorage）。
+     操作：選題 → 選項 1–10 → 圖片直接拖拽畫框；視頻先開「畫框模式」（暫停後在畫面拖拽），再填時段 → 選類別 → 保存本項。
+     坐標存相對值 [x,y,w,h]（0–1），與 finderr.validate_annotations 一致。
+     M3-2f（2026-12-01）加「候選挑選」模式：自然出錯候選逐個判為有錯（畫框後保存）／乾淨／棄用；
+     湊夠出題方案的「有錯＋乾淨」數量後按「按比例放入題目」，自動寫入題目 10 項並標註完成。
+     M13-3（2026-12-12）：候選有「AI 預標註」（qbank_cli preannot）時顯示判定、理由、紫色虛線框；
+     可「一鍵採用」（按 AI 判定保存，不上架）或「載入 AI 框再修改」後照常判定。 -->
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Transkill 找錯題標註</title>
+<style>
+body{font:14px/1.5 system-ui,sans-serif;margin:0;color:#222;background:#f6f7f9}
+header{background:#1f2937;color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header input{padding:4px 6px}
+main{display:grid;grid-template-columns:260px 1fr 360px;gap:12px;padding:12px}
+section{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:10px;min-width:0}
+h3{margin:0 0 8px;font-size:15px}
+.qrow,.tab{cursor:pointer;padding:4px 6px;border-radius:4px}
+.qrow:hover,.tab:hover{background:#eef2ff}.qrow.on,.tab.on{background:#c7d2fe}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tab{border:1px solid #d1d5db}.tab.flawed{border-color:#dc2626;color:#dc2626}.tab.clean{border-color:#16a34a;color:#16a34a}
+.tab.discarded{color:#9ca3af;text-decoration:line-through}.tab.used{background:#dcfce7}
+.modes{margin:6px 0}.modes button.on{background:#1f2937;color:#fff}#csum{margin:6px 0}.tab.done{border-color:#16a34a;color:#16a34a}.tab.pend{color:#9ca3af}
+#stage{position:relative;display:inline-block;max-width:100%;user-select:none}
+#stage img,#stage video{display:block;max-width:100%;max-height:70vh}
+#ov{position:absolute;inset:0;cursor:crosshair}
+#ov.off{pointer-events:none}
+.box{position:absolute;border:2px solid #ef4444;background:rgba(239,68,68,.12);box-sizing:border-box}
+.box.sel{border-color:#2563eb;background:rgba(37,99,235,.15)}
+.box span{position:absolute;left:0;top:-18px;background:#ef4444;color:#fff;font-size:11px;padding:0 3px;white-space:nowrap}
+.box.sel span{background:#2563eb}
+.box.ai{border:2px dashed #7c3aed;background:rgba(124,58,237,.08);pointer-events:none}.box.ai span{background:#7c3aed}
+#aipre{border:1px solid #ddd6fe;background:#f5f3ff;border-radius:6px;padding:6px;margin:6px 0}
+.ann{border:1px solid #e5e7eb;border-radius:6px;padding:6px;margin-bottom:6px}.ann.sel{border-color:#2563eb}
+.ann input[type=number]{width:64px}.ann input.note{width:100%;box-sizing:border-box}
+button{cursor:pointer;padding:4px 10px}.pri{background:#2563eb;color:#fff;border:0;border-radius:4px}
+.muted{color:#6b7280;font-size:12px}.err{color:#b91c1c;white-space:pre-wrap}.ok{color:#15803d}
+pre{white-space:pre-wrap;font-size:12px;background:#f9fafb;padding:6px;margin:0}
+</style></head><body>
+<header><b>找錯題標註</b>
+<label>口令 <input id="tok" type="password" size="18"></label>
+<label>標註人 <input id="who" size="8" placeholder="姓名"></label>
+<button id="login">載入題目</button><span id="hmsg" class="muted"></span></header>
+<main>
+<section><h3>找錯題</h3><div id="qlist" class="muted">輸入口令後載入</div></section>
+<section><h3 id="qtitle">—</h3><div id="stem" class="muted"></div>
+<div class="modes"><button id="m_items" class="on">題目各項</button> <button id="m_cands">候選挑選（自然出錯）</button></div>
+<div id="csum" class="muted" style="display:none"></div><div class="tabs" id="tabs"></div>
+<div id="vctl" style="display:none;margin-bottom:6px"><button id="drawmode">畫框模式：關</button>
+<span class="muted">當前 <b id="cur">0.00</b> 秒（畫框時自動暫停）</span></div>
+<div id="stage"></div><div id="minfo" class="muted"></div></section>
+<section><h3>本項標註</h3><div id="anns"></div>
+<div style="margin:6px 0" id="itembtns"><button class="pri" id="save">保存本項</button> <button id="reload">放棄修改</button></div>
+<div style="margin:6px 0;display:none" id="candbtns"><div id="aipre" style="display:none"></div><button class="pri" id="v_flawed">判為有錯（保存標框）</button>
+<button id="v_clean">判為乾淨</button> <button id="v_discard">棄用</button> <button id="creload">放棄修改</button>
+<div style="margin-top:8px"><button id="fill">按比例放入題目</button></div></div>
+<div id="smsg"></div>
+<h3 style="margin-top:12px">出題方案預期埋錯（僅參考，以實際畫面為準）</h3><pre id="plan">—</pre>
+<h3 style="margin-top:12px">生成提示詞</h3><pre id="gp">—</pre></section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const S={qid:null,meta:null,items:[],no:null,anns:[],sel:-1,blob:null,mode:"items",cands:[],csum:null};
+const cur=()=>S.mode==="cands"?S.cands.find(c=>c.id===S.no):S.items.find(i=>i.item_no===S.no);
+const fileUrl=()=>S.mode==="cands"?`/api/admin/qbank/candidates/${S.no}/file`:`/api/admin/qbank/questions/${S.qid}/media/${S.no}/file`;
+const VN={generated:"待判",flawed:"有錯",clean:"乾淨",discarded:"棄用",used:"已放入"};
+$("tok").value=sessionStorage.getItem("pp_admin_tok")||"";$("who").value=sessionStorage.getItem("pp_admin_who")||"";
+function hdr(json){const ss=sessionStorage.getItem("pp_admin_sess");const h=ss?{"X-Admin-Session":ss}:{"X-Admin-Token":$("tok").value,"X-Admin-Name":$("who").value||"annotator"};if(json)h["Content-Type"]="application/json";return h}
+async function api(path,opt={}){const r=await fetch(path,{...opt,headers:hdr(!!opt.body)});
+  const ct=r.headers.get("content-type")||"";const d=ct.includes("json")?await r.json():null;
+  if(!r.ok)throw new Error((d&&d.detail?(typeof d.detail==="string"?d.detail:JSON.stringify(d.detail)):"HTTP "+r.status));return d}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clamp=v=>Math.max(0,Math.min(1,v));const r4=v=>Math.round(v*10000)/10000;
+$("login").onclick=async()=>{sessionStorage.setItem("pp_admin_tok",$("tok").value);sessionStorage.setItem("pp_admin_who",$("who").value);
+  $("hmsg").textContent="載入中…";
+  try{const qs=[];for(let off=0;off<1000;off+=100){const d=await api(`/api/admin/qbank/questions?limit=100&offset=${off}`);
+      qs.push(...d.items.filter(q=>q.qtype==="find_errors"));if(d.items.length<100)break}
+    $("qlist").innerHTML=qs.length?qs.map(q=>`<div class="qrow" data-id="${q.id}">#${q.id} ${esc(q.skill_code)} · ${esc(q.status)} · 題圖 ${esc(q.media_status)}</div>`).join(""):"沒有找錯題";
+    document.querySelectorAll(".qrow").forEach(e=>e.onclick=()=>openQ(+e.dataset.id));$("hmsg").textContent=`共 ${qs.length} 道找錯題`}
+  catch(e){$("hmsg").textContent="失敗："+e.message}};
+async function openQ(qid){S.qid=qid;document.querySelectorAll(".qrow").forEach(e=>e.classList.toggle("on",+e.dataset.id===qid));
+  try{S.meta=await api(`/api/admin/qbank/questions/${qid}/meta`);S.items=(await api(`/api/admin/qbank/questions/${qid}/media`)).items;
+    const cd=await api(`/api/admin/qbank/questions/${qid}/candidates`);S.cands=cd.items;S.csum=cd.summary}
+  catch(e){$("qtitle").textContent="載入失敗："+e.message;return}
+  $("qtitle").textContent=`#${qid} ${S.meta.skill_code}（${S.meta.media_type==="video"?"鏡頭":"圖片"}）· 題圖 ${S.meta.media_status}`;
+  $("stem").textContent=S.meta.stem;$("vctl").style.display=S.meta.media_type==="video"?"":"none";S.no=null;
+  if(S.mode==="cands"){renderTabs();openFirstCand();return}renderTabs();
+  if(!S.items.length){$("stage").innerHTML="";$("minfo").textContent="尚未建題圖記錄（先跑 media/init）";return}
+  openItem((S.items.find(i=>i.status==="generated")||S.items[0]).item_no)}
+function setMode(m){S.mode=m;$("m_items").classList.toggle("on",m==="items");$("m_cands").classList.toggle("on",m==="cands");
+  $("itembtns").style.display=m==="items"?"":"none";$("candbtns").style.display=m==="cands"?"":"none";$("csum").style.display=m==="cands"?"":"none";
+  if(S.qid)openQ(S.qid)}
+$("m_items").onclick=()=>setMode("items");$("m_cands").onclick=()=>setMode("cands");
+function openFirstCand(){renderCsum();if(!S.cands.length){$("stage").innerHTML='<div class="muted" style="padding:40px">尚無候選（先跑 qbank_cli mediagen &lt;題號&gt; --natural）</div>';S.anns=[];renderAnns();return}
+  openItem((S.cands.find(c=>c.status==="generated")||S.cands[0]).id)}
+function renderCsum(){const s=S.csum;if(!s){$("csum").textContent="";return}const n=s.counts||{};
+  $("csum").innerHTML=`需要：有錯 <b>${s.need.flawed}</b>＋乾淨 <b>${s.need.clean}</b>（題目已標 ${s.annotated_items}/10 項）· 已判：有錯 ${n.flawed||0}、乾淨 ${n.clean||0}、棄用 ${n.discarded||0}、待判 ${n.generated||0}、已放入 ${n.used||0} · 未出候選 ${s.to_generate}`}
+function renderTabs(){if(S.mode==="cands"){$("tabs").innerHTML=S.cands.map(c=>`<span class="tab ${c.status} ${c.id===S.no?"on":""}" data-no="${c.id}" title="${VN[c.status]||c.status}">${c.src_item}-${c.seq}${c.status==="flawed"?" ✗"+c.annotations.length:c.status==="clean"?" ✓":c.status==="used"?" →"+c.used_item:aiTag(c)}</span>`).join("");
+    document.querySelectorAll(".tab").forEach(e=>e.onclick=()=>openItem(+e.dataset.no));return}
+  $("tabs").innerHTML=S.items.map(i=>`<span class="tab ${i.status==="annotated"?"done":i.status==="pending"?"pend":""} ${i.item_no===S.no?"on":""}" data-no="${i.item_no}" title="${i.status}">${i.item_no}${i.status==="annotated"?" ✓"+i.annotations.length:""}</span>`).join("");
+  document.querySelectorAll(".tab").forEach(e=>e.onclick=()=>openItem(+e.dataset.no))}
+async function openItem(no){S.no=no;const it=cur();S.anns=JSON.parse(JSON.stringify(it.annotations||[]));S.sel=-1;
+  renderTabs();$("smsg").textContent="";$("plan").textContent=JSON.stringify(it.planned_errors,null,1);$("gp").textContent=it.gen_prompt||"—";
+  if(S.blob){URL.revokeObjectURL(S.blob);S.blob=null}$("stage").innerHTML="";
+  if(S.mode==="cands"){$("plan").textContent=`候選：方案第 ${it.src_item} 項場景的第 ${it.seq} 個（自然生成，未要求瑕疵）`;
+    renderAi();$("minfo").textContent=`${VN[it.status]||it.status}${it.width?` · ${it.width}×${it.height}`:""}${it.duration_sec?` · ${it.duration_sec}s`:""}${it.decided_by?` · 判定人 ${it.decided_by}`:""}${it.used_item?` · 已放入第 ${it.used_item} 項`:""}`}
+  else $("minfo").textContent=`狀態 ${it.status}${it.width?` · ${it.width}×${it.height}`:""}${it.duration_sec?` · ${it.duration_sec}s`:""}${it.annotated_by?` · 上次標註 ${it.annotated_by}`:""}`;
+  if(!it.file_rel){$("stage").innerHTML='<div class="muted" style="padding:40px">媒體尚未生成，不能標註</div>';renderAnns();return}
+  try{const r=await fetch(fileUrl(),{headers:hdr()});if(!r.ok)throw new Error("HTTP "+r.status);
+    S.blob=URL.createObjectURL(await r.blob())}catch(e){$("stage").innerHTML=`<div class="err">取媒體失敗：${esc(e.message)}</div>`;return}
+  if(S.no!==no)return;
+  const isV=it.media_type==="video";
+  $("stage").innerHTML=(isV?`<video id="med" src="${S.blob}" controls preload="auto"></video>`:`<img id="med" src="${S.blob}" draggable="false">`)+`<div id="ov" class="${isV?"off":""}"></div>`;
+  if(isV){$("med").ontimeupdate=()=>{$("cur").textContent=$("med").currentTime.toFixed(2)};setDraw(false)}
+  bindOverlay();renderAnns()}
+function setDraw(on){const ov=$("ov");if(!ov)return;ov.classList.toggle("off",!on);$("drawmode").textContent="畫框模式："+(on?"開":"關");if(on&&$("med").pause)$("med").pause()}
+$("drawmode").onclick=()=>setDraw($("ov")&&$("ov").classList.contains("off"));
+function bindOverlay(){const ov=$("ov");let st=null,tmp=null;
+  const pos=e=>{const b=ov.getBoundingClientRect();return[clamp((e.clientX-b.left)/b.width),clamp((e.clientY-b.top)/b.height)]};
+  ov.onpointerdown=e=>{if(e.target.classList.contains("box")||e.target.parentNode.classList?.contains("box"))return;
+    st=pos(e);ov.setPointerCapture(e.pointerId);tmp=document.createElement("div");tmp.className="box sel";ov.appendChild(tmp)};
+  ov.onpointermove=e=>{if(!st)return;const p=pos(e);Object.assign(tmp.style,{left:Math.min(st[0],p[0])*100+"%",top:Math.min(st[1],p[1])*100+"%",width:Math.abs(p[0]-st[0])*100+"%",height:Math.abs(p[1]-st[1])*100+"%"})};
+  ov.onpointerup=e=>{if(!st)return;const p=pos(e);const x=Math.min(st[0],p[0]),y=Math.min(st[1],p[1]),w=Math.abs(p[0]-st[0]),h=Math.abs(p[1]-st[1]);st=null;tmp.remove();
+    if(w<0.01||h<0.01)return;if(S.anns.length>=S.meta.max_ann){alert(`每項最多 ${S.meta.max_ann} 個標註`);return}
+    const a={id:nextId(),category:S.meta.categories[0],box:[r4(x),r4(y),r4(Math.min(w,1-x)),r4(Math.min(h,1-y))],t:null,note:""};
+    if(S.meta.media_type==="video"){const c=$("med").currentTime;a.t=[Math.max(0,+(c-0.5).toFixed(2)),+Math.min(c+0.5,$("med").duration||c+0.5).toFixed(2)]}
+    S.anns.push(a);S.sel=S.anns.length-1;renderAnns()}}
+function nextId(){let i=1;while(S.anns.some(a=>a.id==="e"+i))i++;return"e"+i}
+function renderBoxes(){const ov=$("ov");if(!ov)return;ov.querySelectorAll(".box").forEach(b=>b.remove());
+  S.anns.forEach((a,i)=>{const d=document.createElement("div");d.className="box"+(i===S.sel?" sel":"");
+    Object.assign(d.style,{left:a.box[0]*100+"%",top:a.box[1]*100+"%",width:a.box[2]*100+"%",height:a.box[3]*100+"%"});
+    d.innerHTML=`<span>${i+1} ${esc(a.category)}${a.t?` ${a.t[0]}–${a.t[1]}s`:""}</span>`;d.onpointerdown=e=>{e.stopPropagation();S.sel=i;renderAnns()};ov.appendChild(d)});
+  aiAnns().forEach((a,i)=>{const d=document.createElement("div");d.className="box ai";
+    Object.assign(d.style,{left:a.box[0]*100+"%",top:a.box[1]*100+"%",width:a.box[2]*100+"%",height:a.box[3]*100+"%"});
+    d.innerHTML=`<span>AI${i+1} ${esc(a.category)}${a.t?` ${a.t[0]}–${a.t[1]}s`:""}</span>`;ov.appendChild(d)})}
+// M13-3：AI 預標註（只在候選模式、未判定且畫面上尚無人工框時顯示虛線框）
+function aiPre(){const c=S.mode==="cands"?cur():null;return c&&c.ai_preannot&&Object.keys(c.ai_preannot).length?c.ai_preannot:null}
+function aiAnns(){const p=aiPre(),c=cur();return (p&&c.status==="generated"&&!S.anns.length&&Array.isArray(p.annotations))?p.annotations:[]}
+function aiTag(c){const p=c.ai_preannot;if(c.status!=="generated"||!p||!p.verdict)return p&&p.error&&c.status==="generated"?" AI?":"";
+  return p.verdict==="flawed"?` AI✗${(p.annotations||[]).length}`:p.verdict==="unsure"?" AI?":" AI✓"}
+function renderAi(){const p=aiPre(),c=cur(),box=$("aipre");if(!p){box.style.display="none";box.innerHTML="";return}box.style.display="";
+  if(p.error){box.innerHTML=`<b>AI 預標註</b> <span class="err">失敗：${esc(p.error)}</span>`;return}
+  const can=c.status==="generated";
+  box.innerHTML=`<b>AI 預標註</b>：${p.verdict==="flawed"?`<span class="err">有錯 ${(p.annotations||[]).length} 處</span>`:p.verdict==="unsure"?'<span class="err">AI 認為有錯但沒給出合格的框，請人工標</span>':'<span class="ok">乾淨</span>'}
+    <span class="muted">· ${esc(p.model||"")}${p.dropped?` · 丟棄不合格框 ${p.dropped}`:""}</span>
+    <div>${esc(p.reason||"")}</div>${(p.annotations||[]).map((a,i)=>`<div class="muted">AI${i+1} ${esc(a.category)}${a.t?` ${a.t[0]}–${a.t[1]}s`:""}：${esc(a.note||"")}</div>`).join("")}
+    ${can&&p.verdict!=="unsure"?`<div style="margin-top:4px"><button class="pri" id="ai_adopt">一鍵採用（判為${VN[p.verdict]}）</button>${(p.annotations||[]).length?' <button id="ai_load">載入 AI 框再修改</button>':""}</div>
+    <div class="muted">僅供參考，以實際畫面為準；採用只判定候選，不上架。</div>`:can?"":'<div class="muted">本候選已判定，AI 預標註僅作記錄。</div>'}`;
+  if(!can||!$("ai_adopt"))return;
+  $("ai_adopt").onclick=adoptAi;if($("ai_load"))$("ai_load").onclick=()=>{S.anns=JSON.parse(JSON.stringify(p.annotations));S.sel=-1;renderAnns();
+    $("smsg").innerHTML='<span class="ok">已載入 AI 框，可修改後「判為有錯」</span>'}}
+async function adoptAi(){const c=cur();if(!c)return;
+  if(S.anns.length&&!confirm("一鍵採用會以 AI 預標註為準，丟棄畫面上當前的人工標框，確定？"))return;
+  $("smsg").textContent="保存中…";
+  try{const d=await api(`/api/admin/qbank/candidates/${c.id}/adopt`,{method:"POST"});
+    Object.assign(c,d.item);S.csum=d.summary;S.anns=JSON.parse(JSON.stringify(c.annotations||[]));renderCsum();renderTabs();renderAnns();renderAi();
+    $("minfo").textContent=`${VN[c.status]} · 判定人 ${c.decided_by}`;$("smsg").innerHTML=`<span class="ok">已採用 AI 預標註，判為${VN[c.status]}</span>`;
+    const nx=S.cands.find(x=>x.status==="generated");if(nx)setTimeout(()=>openItem(nx.id),400)}
+  catch(e){$("smsg").innerHTML=`<div class="err">採用失敗：${esc(e.message)}</div>`}}
+function renderAnns(){const isV=S.meta&&S.meta.media_type==="video";
+  $("anns").innerHTML=S.anns.length?S.anns.map((a,i)=>`<div class="ann ${i===S.sel?"sel":""}" data-i="${i}"><b>${i+1}</b>
+    <select data-k="category">${S.meta.categories.map(c=>`<option ${c===a.category?"selected":""}>${esc(c)}</option>`).join("")}</select>
+    <button data-act="del">刪除</button><div class="muted">框 [${a.box.join(", ")}]</div>
+    ${isV?`<div>時段 <input type="number" step="0.1" min="0" data-k="t0" value="${a.t?a.t[0]:0}">–<input type="number" step="0.1" min="0" data-k="t1" value="${a.t?a.t[1]:0}"> 秒
+      <button data-act="t0">起點=當前</button><button data-act="t1">終點=當前</button></div>`:""}
+    <input class="note" data-k="note" maxlength="200" placeholder="說明（選填，給考生回看）" value="${esc(a.note)}"></div>`).join("")
+    :(S.mode==="cands"?'<div class="muted">本候選暫無標框。有自然錯誤就在畫面上拖拽畫框後「判為有錯」；沒有錯誤點「判為乾淨」；畫面不合用點「棄用」。</div>'
+      :'<div class="muted">本項暫無標註。在畫面上拖拽畫框；如確認本項沒有任何錯誤，直接「保存本項」（記為乾淨圖）。</div>');
+  document.querySelectorAll(".ann").forEach(el=>{const i=+el.dataset.i,a=S.anns[i];
+    el.onclick=e=>{if(S.sel!==i&&e.target.tagName==="DIV"){S.sel=i;renderAnns()}};
+    el.querySelectorAll("[data-k]").forEach(inp=>inp.onchange=()=>{const k=inp.dataset.k;
+      if(k==="t0"||k==="t1"){a.t=a.t||[0,0];a.t[k==="t0"?0:1]=+(+inp.value).toFixed(2)}else a[k]=inp.value;renderBoxes()});
+    el.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{const act=b.dataset.act;
+      if(act==="del"){S.anns.splice(i,1);S.sel=-1}else{const c=+$("med").currentTime.toFixed(2);a.t=a.t||[c,c];a.t[act==="t0"?0:1]=c}renderAnns()})});
+  renderBoxes()}
+$("save").onclick=async()=>{if(!S.qid||!S.no)return;
+  if(!S.anns.length&&!confirm(`確認第 ${S.no} 項沒有任何錯誤（乾淨圖）？`))return;
+  $("smsg").innerHTML="保存中…";
+  try{const d=await api(`/api/admin/qbank/questions/${S.qid}/media/${S.no}/annotations`,{method:"PUT",body:JSON.stringify({annotations:S.anns})});
+    const i=S.items.findIndex(x=>x.item_no===S.no);S.items[i]={...S.items[i],...d.item};S.meta.media_status=d.media_status;
+    $("qtitle").textContent=`#${S.qid} ${S.meta.skill_code}（${S.meta.media_type==="video"?"鏡頭":"圖片"}）· 題圖 ${d.media_status}`;
+    $("smsg").innerHTML=`<span class="ok">已保存（${d.item.annotations.length} 個標註）${d.media_status==="ready"?"；10 項全部標完，題圖就緒":""}</span>`;renderTabs()}
+  catch(e){$("smsg").innerHTML=`<div class="err">保存失敗：${esc(e.message)}</div>`}};
+$("reload").onclick=()=>S.no&&openItem(S.no);$("creload").onclick=()=>S.no&&openItem(S.no);
+async function decide(verdict){const c=cur();if(!c)return;
+  if(c.status==="used"){$("smsg").innerHTML='<div class="err">已放入題目，不能改判</div>';return}
+  if(verdict==="flawed"&&!S.anns.length){$("smsg").innerHTML='<div class="err">判為有錯需先在畫面上畫框標出錯誤</div>';return}
+  if(verdict!=="flawed"&&S.anns.length&&!confirm("判為"+VN[verdict]+"會清空本候選的標框，確定？"))return;
+  $("smsg").textContent="保存中…";
+  try{const d=await api(`/api/admin/qbank/candidates/${c.id}/decision`,{method:"PUT",body:JSON.stringify({verdict,annotations:verdict==="flawed"?S.anns:[]})});
+    Object.assign(c,d.item);S.csum=d.summary;renderCsum();renderTabs();renderAi();renderBoxes();$("minfo").textContent=`${VN[c.status]} · 判定人 ${c.decided_by}`;
+    $("smsg").innerHTML=`<span class="ok">已判為${VN[verdict]}</span>`;
+    const nx=S.cands.find(x=>x.status==="generated");if(nx)setTimeout(()=>openItem(nx.id),400)}
+  catch(e){$("smsg").innerHTML=`<div class="err">保存失敗：${esc(e.message)}</div>`}}
+$("v_flawed").onclick=()=>decide("flawed");$("v_clean").onclick=()=>decide("clean");$("v_discard").onclick=()=>decide("discarded");
+$("fill").onclick=async()=>{if(!S.qid||!confirm("按出題方案比例把已判定的候選放入題目尚未標註的項？"))return;
+  $("smsg").textContent="放入中…";
+  try{const d=await api(`/api/admin/qbank/questions/${S.qid}/candidates/fill`,{method:"POST"});
+    $("smsg").innerHTML=`<span class="ok">已放入 ${d.filled.length} 項；題圖 ${d.media_status}${d.media_status==="ready"?"（可去審核上架）":""}</span>`;
+    const keep=$("smsg").innerHTML;await openQ(S.qid);$("smsg").innerHTML=keep}
+  catch(e){$("smsg").innerHTML=`<div class="err">${esc(e.message)}</div>`}};
+
+// M9-2（2026-12-02）：同一標籤頁已在後台首頁 /api/admin/home 登錄帳號時，改用會話、隱藏口令欄並自動載入
+if(sessionStorage.getItem("pp_admin_sess")){$("tok").parentNode.style.display="none";$("who").parentNode.style.display="none";$("hmsg").insertAdjacentHTML("beforebegin",'<a href="/api/admin/home" style="color:#bfdbfe">← 後台首頁</a>');$("login").click()}
+</script></body></html>

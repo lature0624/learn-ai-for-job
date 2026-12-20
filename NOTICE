@@ -1,0 +1,115 @@
+Transkill
+版权所有 (c) 2026 无悠大数据深圳有限公司
+
+本仓库的原创内容适用 LICENSE。以下引用内容已修改，仍按各自的许可证提供，不受 LICENSE 第 3 条限制。
+每道题的 attribution 字段写明了来源和修改说明。
+
+== 引用的题目和素材 ==
+
+Fundamentals of Photography and Creative Practice（Northern Illinois University，LibreTexts）
+  作者：Northern Illinois University
+  许可证：CC BY
+  来源：https://human.libretexts.org/Courses/Northern_Illinois_University/Fundamentals_of_Photography_and_Creative_Practice/03%3A_Constructed_Images/3.02%3A_Learning_Checkpoint
+  题目编号：45679
+
+Fundamentals of Photography and Creative Practice（Northern Illinois University，LibreTexts）
+  作者：Northern Illinois University
+  许可证：CC BY 4.0
+  来源：https://human.libretexts.org/Courses/Northern_Illinois_University/Fundamentals_of_Photography_and_Creative_Practice/01%3A_Creative_Camera_Functions/1.08%3A_Learning_Checkpoint
+  题目编号：45680
+
+GenAI-Bench（TIGER-Lab，GenAI-Arena 人工投票）
+  作者：TIGER-Lab（Dongfu Jiang, Max Ku, Tianle Li, Yuansheng Ni, Shizhuo Sun, Rongqi Fan, Wenhu Chen）
+  许可证：CC BY 4.0
+  来源：https://huggingface.co/datasets/TIGER-Lab/GenAI-Bench
+  题目编号：48648, 48649, 49841, 49842
+
+GenEval（Ghosh et al.）
+  作者：Dhruba Ghosh, Hanna Hajishirzi, Ludwig Schmidt
+  许可证：MIT
+  来源：https://github.com/djghosh13/geneval
+  题目编号：47901, 47902, 47903, 47904
+
+Instructional design/Color and Design/Quiz（Wikiversity）
+  作者：Wikiversity contributors
+  许可证：CC BY-SA
+  来源：https://en.wikiversity.org/wiki/Instructional_design/Color_and_Design/Quiz
+  题目编号：47900
+
+PartiPrompts（Google Research）
+  作者：Yu et al., Google Research
+  许可证：Apache-2.0
+  来源：https://github.com/google-research/parti
+  题目编号：44953, 44954, 44955, 44956, 44957, 44958
+
+Socratic Electronics：Analog-to-Digital conversion（模數轉換）
+  作者：Tony R. Kuphaldt
+  许可证：CC BY 1.0
+  来源：https://www.ibiblio.org/kuphaldt/socratic/output/adc.pdf
+  题目编号：70389
+
+Socratic Electronics：Basic ohmmeter use（歐姆表基礎）
+  作者：Tony R. Kuphaldt
+  许可证：CC BY 1.0
+  来源：https://www.ibiblio.org/kuphaldt/socratic/output/ohm_m.pdf
+  题目编号：70385
+
+Socratic Electronics：DC motor control circuits（直流電機控制）
+  作者：Tony R. Kuphaldt
+  许可证：CC BY 1.0
+  来源：https://www.ibiblio.org/kuphaldt/socratic/output/dcmcc.pdf
+  题目编号：70392
+
+Socratic Electronics：DC motor theory（直流電機原理）
+  作者：Tony R. Kuphaldt
+  许可证：CC BY 1.0
+  来源：https://www.ibiblio.org/kuphaldt/socratic/output/dcmotor.pdf
+  题目编号：70391
+
+Socratic Electronics：Insulated gate field effect transistors（MOSFET）
+  作者：Tony R. Kuphaldt
+  许可证：CC BY 1.0
+  来源：https://www.ibiblio.org/kuphaldt/socratic/output/igfet.pdf
+  题目编号：70388
+
+Socratic Electronics：Microcontroller principles（單片機原理）
+  作者：Tony R. Kuphaldt
+  许可证：CC BY 1.0
+  来源：https://www.ibiblio.org/kuphaldt/socratic/output/mcu1.pdf
+  题目编号：70998, 70999
+
+Socratic Electronics：Printed circuit board layout and manufacture（PCB 佈局與製造）
+  作者：Tony R. Kuphaldt
+  许可证：CC BY 1.0
+  来源：https://www.ibiblio.org/kuphaldt/socratic/output/pcb.pdf
+  题目编号：70997
+
+Socratic Electronics：Soldering（焊接）
+  作者：Tony R. Kuphaldt
+  许可证：CC BY 1.0
+  来源：https://www.ibiblio.org/kuphaldt/socratic/output/solder.pdf
+  题目编号：70386
+
+Socratic Electronics：Voltage divider circuits（分壓電路）
+  作者：Tony R. Kuphaldt
+  许可证：CC BY 1.0
+  来源：https://www.ibiblio.org/kuphaldt/socratic/output/e_divide.pdf
+  题目编号：70387, 70390
+
+VBench 提示詞套件（Vchitect）
+  作者：Huang et al., Vchitect
+  许可证：Apache-2.0
+  来源：https://github.com/Vchitect/VBench/tree/master/prompts
+  题目编号：44959, 44960, 44961, 44962
+
+VideoFeedback（TIGER-Lab，VideoScore 訓練集）
+  作者：TIGER-Lab（Xuan He, Dongfu Jiang, Ge Zhang, Max Ku 等）
+  许可证：Apache-2.0
+  来源：https://huggingface.co/datasets/TIGER-Lab/VideoFeedback
+  题目编号：49071, 49072
+
+== 软件依赖 ==
+
+后端见 app/server/requirements.txt，前端见 app/web/package.json，App 见 app/mobile/package.json；各依赖适用其自身许可证。
+app/server/pathpilot/hwcheck/ 下的 step_measure.py、pcb_measure.py、pcb_starter.py 直接调用 gmsh 或 KiCad（GPL），这三个文件以 GPL-2.0-or-later 授权，不适用 LICENSE；它们在独立进程中运行。
+重新分发包含 gmsh 或 KiCad 的镜像时，请遵守 GPL。

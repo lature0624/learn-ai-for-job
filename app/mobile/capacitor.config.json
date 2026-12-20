@@ -1,0 +1,8 @@
+{
+  "appId": "work.gohk.transkill",
+  "appName": "Transkill",
+  "webDir": "../web/dist/build/h5",
+  "backgroundColor": "#0b1226",
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false },
+  "ios": { "contentInset": "automatic", "limitsNavigationsToAppBoundDomains": false }
+}

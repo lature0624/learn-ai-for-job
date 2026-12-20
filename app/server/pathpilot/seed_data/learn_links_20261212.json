@@ -1,0 +1,654 @@
+{
+ "generated": "2026-12-12",
+ "note": "M13-4 平台初始學習鏈接；B站／YouTube 公開免費視頻，人工按播放量、時長、切題挑選",
+ "items": [
+  {
+   "skill": "A0-1",
+   "url": "https://www.bilibili.com/video/BV1Bu411H79k",
+   "title": "PS 抠图入门：如何选择正确的抠图方法",
+   "lang": "zh",
+   "duration_sec": 1797,
+   "reason": "系统讲解选区、钢笔、通道等常用抠图方法各自适用的场景，适合先打好抠图基础。",
+   "channel": "科技发现"
+  },
+  {
+   "skill": "A0-1",
+   "url": "https://www.bilibili.com/video/BV1m7411p744",
+   "title": "PS 抠图和照片合成",
+   "lang": "zh",
+   "duration_sec": 618,
+   "reason": "从抠图到合成进新背景的完整实操，对应「抠出产品照并合成到场景」的练习。",
+   "channel": "V-科技"
+  },
+  {
+   "skill": "A0-1",
+   "url": "https://www.bilibili.com/video/BV1iQ4y1i7gD",
+   "title": "PS 快速匹配环境色的方法",
+   "lang": "zh",
+   "duration_sec": 144,
+   "reason": "合成后主体与背景色调不统一是最常见问题，这条短视频讲怎么快速匹配环境色。",
+   "channel": "AQi_PS教程"
+  },
+  {
+   "skill": "A0-1",
+   "url": "https://www.youtube.com/watch?v=xQyceKmZTR8",
+   "title": "How To Match a Subject Into ANY Background in Photoshop",
+   "lang": "en",
+   "duration_sec": 1815,
+   "reason": "English: covers matching light, color and edges so a cut-out subject blends into a new background.",
+   "channel": "Photoshop Training Channel"
+  },
+  {
+   "skill": "A0-2",
+   "url": "https://www.bilibili.com/video/BV15y4y1m7pZ",
+   "title": "不懂排版难怪做不好海报：排版基础",
+   "lang": "zh",
+   "duration_sec": 2754,
+   "reason": "讲对齐、对比、层级、留白等排版基本规则，适合做 A4 海报前先理解版式逻辑。",
+   "channel": "PS免费系统教程"
+  },
+  {
+   "skill": "A0-2",
+   "url": "https://www.bilibili.com/video/BV18t4y1V7ym",
+   "title": "PS 从零学会做海报",
+   "lang": "zh",
+   "duration_sec": 6295,
+   "reason": "零基础从文案到成品做完整海报，覆盖文字编排和版面组织的实际操作。",
+   "channel": "跟着小录学PS"
+  },
+  {
+   "skill": "A0-2",
+   "url": "https://www.youtube.com/watch?v=BQEVqWiD304",
+   "title": "Poster Grids You Must Use For Professional Results",
+   "lang": "en",
+   "duration_sec": 840,
+   "reason": "English: explains how to use grids to structure a poster layout, useful for consistent alignment.",
+   "channel": "Gareth David Studio"
+  },
+  {
+   "skill": "A0-3",
+   "url": "https://www.bilibili.com/video/BV1nj2kBvE4u",
+   "title": "PS 详情页设计：零基础手把手制作",
+   "lang": "zh",
+   "duration_sec": 28127,
+   "reason": "从结构规划到切图，完整演示电商详情页的制作步骤。",
+   "channel": "天才AI设计鲨"
+  },
+  {
+   "skill": "A0-3",
+   "url": "https://www.bilibili.com/video/BV1b4411777R",
+   "title": "详情页 PSD 模板使用：替换图片文字与切图",
+   "lang": "zh",
+   "duration_sec": 299,
+   "reason": "讲如何用现成模板替换图片与文字并切图上传，贴近电商美工日常工作。",
+   "channel": "bluebluejulia"
+  },
+  {
+   "skill": "A0-3",
+   "url": "https://www.bilibili.com/video/BV1xL411i7VA",
+   "title": "详情页设计思路：卖点如何排成一屏",
+   "lang": "zh",
+   "duration_sec": 131,
+   "reason": "从卖点提炼和信息顺序讲详情页设计思路，补充视觉之外的转化逻辑。",
+   "channel": "Canva可画"
+  },
+  {
+   "skill": "A0-3",
+   "url": "https://www.youtube.com/watch?v=aqDhwAgfDZ0",
+   "title": "How to Design Amazon Listing Images (Step-By-Step)",
+   "lang": "en",
+   "duration_sec": 383,
+   "reason": "English: step-by-step guide to main and secondary product images for marketplace listings.",
+   "channel": "yourAMZ"
+  },
+  {
+   "skill": "A0-4",
+   "url": "https://www.bilibili.com/video/BV1ai4y1N7SV",
+   "title": "设计色彩理论知识",
+   "lang": "zh",
+   "duration_sec": 6319,
+   "reason": "系统讲色相、明度、纯度、对比与调和等设计用色彩理论，适合修改版面配色前补基础。",
+   "channel": "PS平面设计插画教程"
+  },
+  {
+   "skill": "A0-4",
+   "url": "https://www.bilibili.com/video/BV1xu4y1B78d",
+   "title": "5 分钟了解配色的底层逻辑",
+   "lang": "zh",
+   "duration_sec": 340,
+   "reason": "短时间讲清配色思路：主色、辅助色、点缀色如何搭配，便于快速判断版面哪里配色有问题。",
+   "channel": "摇醒实验室"
+  },
+  {
+   "skill": "A0-4",
+   "url": "https://www.bilibili.com/video/BV185411E7Za",
+   "title": "版式三部曲之色彩篇",
+   "lang": "zh",
+   "duration_sec": 1817,
+   "reason": "从版式角度讲色彩在版面中的作用，把色彩与构图、层级结合起来看。",
+   "channel": "研习设"
+  },
+  {
+   "skill": "A0-4",
+   "url": "https://www.youtube.com/watch?v=_2LLXnUdUIc",
+   "title": "Beginning Graphic Design: Color",
+   "lang": "en",
+   "duration_sec": 392,
+   "reason": "English: short beginner lesson on color theory for graphic design, a quick refresher on the basics.",
+   "channel": "LearnFree"
+  },
+  {
+   "skill": "A1-1",
+   "url": "https://www.bilibili.com/video/BV12x2aBmEiY",
+   "title": "即梦 AI：从乱写到提示词高手的 4 个步骤",
+   "lang": "zh",
+   "duration_sec": 11855,
+   "reason": "讲提示词的结构化写法与迭代修改，对应「主体＋场景＋风格＋构图＋限制」五段式练习。",
+   "channel": "即梦AI全套教程"
+  },
+  {
+   "skill": "A1-1",
+   "url": "https://www.bilibili.com/video/BV15AxE65Ehc",
+   "title": "即梦 AI 零基础入门：生图提示词与参考图",
+   "lang": "zh",
+   "duration_sec": 7862,
+   "reason": "覆盖文生图、参考图控制和挑选迭代等操作，适合系统入门国内常用工具。",
+   "channel": "AIGC-序烬"
+  },
+  {
+   "skill": "A1-1",
+   "url": "https://www.bilibili.com/video/BV15K421k7oQ",
+   "title": "Stable Diffusion 提示词起手式",
+   "lang": "zh",
+   "duration_sec": 143,
+   "reason": "讲提示词由哪些部分组成、怎样逐步补充细节，思路适用于各类生图工具。",
+   "channel": "大模型入门到进阶学习"
+  },
+  {
+   "skill": "A1-1",
+   "url": "https://www.youtube.com/watch?v=6RAStep_3OI",
+   "title": "How to Write Great Prompts for AI Image Generators",
+   "lang": "en",
+   "duration_sec": 1238,
+   "reason": "English: Shopify's guide to prompt structure for product and marketing images.",
+   "channel": "Learn With Shopify"
+  },
+  {
+   "skill": "A1-2",
+   "url": "https://www.bilibili.com/video/BV1QF16ByEeB",
+   "title": "PS 如何弥补 AI 生图的缺陷",
+   "lang": "zh",
+   "duration_sec": 21532,
+   "reason": "讲 AI 初稿常见缺陷如何在 PS 里修正，直接对应「AI 初稿人工修改」技能。",
+   "channel": "红喵教育AI导演课"
+  },
+  {
+   "skill": "A1-2",
+   "url": "https://www.bilibili.com/video/BV1SPXhBvEce",
+   "title": "修改 AI 生图中的文字乱码",
+   "lang": "zh",
+   "duration_sec": 190,
+   "reason": "AI 图中文字乱码是交付前必须处理的问题，这条演示修改方法。",
+   "channel": "张大猫AI实战"
+  },
+  {
+   "skill": "A1-2",
+   "url": "https://www.bilibili.com/video/BV1KfBaYMEtG",
+   "title": "批量调色如何保证色调一致",
+   "lang": "zh",
+   "duration_sec": 776,
+   "reason": "讲一组图色调统一的思路与操作，对应多张 AI 图交付前的调色统一。",
+   "channel": "冯墨风"
+  },
+  {
+   "skill": "A1-2",
+   "url": "https://www.youtube.com/watch?v=tG7dsM0hllA",
+   "title": "Remove Anything in Photoshop with AI and Generative Fill",
+   "lang": "en",
+   "duration_sec": 830,
+   "reason": "English: shows Photoshop generative fill for removing and repairing parts of an image.",
+   "channel": "SharkPixel"
+  },
+  {
+   "skill": "A1-3",
+   "url": "https://www.bilibili.com/video/BV1YMDWYpEUv",
+   "title": "AI 感是什么：为什么你的图一眼假",
+   "lang": "zh",
+   "duration_sec": 373,
+   "reason": "分析 AI 图「一眼假」的来源（光影、材质、细节），帮助快速判断图能否交付。",
+   "channel": "钟磊layne"
+  },
+  {
+   "skill": "A1-3",
+   "url": "https://www.bilibili.com/video/BV1HnVo6AEu5",
+   "title": "用光线判断和破除 AI 图的假感",
+   "lang": "zh",
+   "duration_sec": 144,
+   "reason": "讲光影方向与一致性问题，对应六类失真中的光影判断。",
+   "channel": "好奇小巫"
+  },
+  {
+   "skill": "A1-3",
+   "url": "https://www.bilibili.com/video/BV15M9CBLE7P",
+   "title": "如何鉴别 AI 图片",
+   "lang": "zh",
+   "duration_sec": 104,
+   "reason": "简短演示鉴别 AI 图片时要看的几个位置，适合快速入门。",
+   "channel": "学志blink"
+  },
+  {
+   "skill": "A1-3",
+   "url": "https://www.youtube.com/watch?v=APRo-b6eHy8",
+   "title": "6 Ways to Spot AI-Generated Images",
+   "lang": "en",
+   "duration_sec": 368,
+   "reason": "English: six practical checks (hands, text, lighting, etc.) for spotting AI-generated images.",
+   "channel": "Catharina Doria"
+  },
+  {
+   "skill": "A1-4",
+   "url": "https://www.bilibili.com/video/BV1fr33zVEzE",
+   "title": "作品集制作流程：零基础手把手",
+   "lang": "zh",
+   "duration_sec": 11492,
+   "reason": "讲作品集从选作品、写说明到排版的完整流程，可用于整理「AI 初稿→人工成品」案例。",
+   "channel": "红喵设计官方号"
+  },
+  {
+   "skill": "A1-4",
+   "url": "https://www.bilibili.com/video/BV1Yo4y1174C",
+   "title": "如何打造面试作品集：注意事项与流程",
+   "lang": "zh",
+   "duration_sec": 626,
+   "reason": "从面试角度讲作品集要呈现什么，帮助把作品证据整理成雇主看得懂的形式。",
+   "channel": "爱吃小鱼干的猫仔"
+  },
+  {
+   "skill": "A1-4",
+   "url": "https://www.bilibili.com/video/BV1Gg4y1t7GH",
+   "title": "设计师如何用 AI 软件制作 PDF 作品集",
+   "lang": "zh",
+   "duration_sec": 238,
+   "reason": "演示用 Illustrator 制作并导出 PDF 作品集的实际操作。",
+   "channel": "豆飞侠"
+  },
+  {
+   "skill": "A1-4",
+   "url": "https://www.youtube.com/watch?v=DZ2bB8tL4O0",
+   "title": "The Only Graphic Design Portfolio Video You Need",
+   "lang": "en",
+   "duration_sec": 1111,
+   "reason": "English: what to include in a graphic design portfolio and how to present each project.",
+   "channel": "Satori Graphics"
+  },
+  {
+   "skill": "B0-1",
+   "url": "https://www.bilibili.com/video/BV1EeQ4BiEC6",
+   "title": "剪映专业版完整教程：从零开始学剪辑",
+   "lang": "zh",
+   "duration_sec": 33006,
+   "reason": "系统讲剪映专业版的剪辑操作，适合零基础完成「素材剪成 30 秒短片」。",
+   "channel": "剪辑教程寒林"
+  },
+  {
+   "skill": "B0-1",
+   "url": "https://www.bilibili.com/video/BV1hS4y1N7Gs",
+   "title": "剪映专业版从入门到精通",
+   "lang": "zh",
+   "duration_sec": 18952,
+   "reason": "播放量很高的剪映入门系列，按功能分集，可按需查看。",
+   "channel": "视频剪辑教程新手入门"
+  },
+  {
+   "skill": "B0-1",
+   "url": "https://www.bilibili.com/video/BV1FN5n6hERD",
+   "title": "剪映零基础入门教程全集",
+   "lang": "zh",
+   "duration_sec": 10818,
+   "reason": "另一套剪映电脑版入门全集，覆盖剪辑、转场、音频等基础。",
+   "channel": "剪-映零基础入门教程"
+  },
+  {
+   "skill": "B0-1",
+   "url": "https://www.youtube.com/watch?v=j5_471mO14c",
+   "title": "CapCut Tutorial for Beginners – Full Video Editing",
+   "lang": "en",
+   "duration_sec": 857,
+   "reason": "English: complete beginner walkthrough of CapCut (international version of 剪映).",
+   "channel": "Metics Media"
+  },
+  {
+   "skill": "B0-2",
+   "url": "https://www.bilibili.com/video/BV1KFKz6MEmL",
+   "title": "剪映调色：HSL、色轮、曲线保姆级教学",
+   "lang": "zh",
+   "duration_sec": 2189,
+   "reason": "从零讲剪映调色工具的用法，对应给素材调色的练习。",
+   "channel": "哈尔滨摄影小耿"
+  },
+  {
+   "skill": "B0-2",
+   "url": "https://www.bilibili.com/video/BV1ieQwBbEtv",
+   "title": "剪映视频包装：花字和进场退场动画",
+   "lang": "zh",
+   "duration_sec": 774,
+   "reason": "讲字幕花字和动画包装，对应加字幕、花字的练习。",
+   "channel": "剪辑村-李兴兴"
+  },
+  {
+   "skill": "B0-2",
+   "url": "https://www.bilibili.com/video/BV1AQ4y137YU",
+   "title": "剪映四大声音处理方法",
+   "lang": "zh",
+   "duration_sec": 207,
+   "reason": "讲剪映音频处理（降噪、变声、音量等），补充配乐与音效环节。",
+   "channel": "虚空光影"
+  },
+  {
+   "skill": "B0-2",
+   "url": "https://www.youtube.com/watch?v=ItcZ3Ps7FBw",
+   "title": "How to Color Grade in Adobe Premiere Pro for Beginners",
+   "lang": "en",
+   "duration_sec": 294,
+   "reason": "English: beginner color grading workflow in Premiere Pro.",
+   "channel": "Think Media"
+  },
+  {
+   "skill": "B0-3",
+   "url": "https://www.bilibili.com/video/BV17Y411s7JZ",
+   "title": "15 分钟学会做分镜头脚本／故事板",
+   "lang": "zh",
+   "duration_sec": 882,
+   "reason": "讲分镜头脚本的格式与画法，对应「30 秒脚本＋6 格分镜」练习。",
+   "channel": "辐射星球Jeffrey"
+  },
+  {
+   "skill": "B0-3",
+   "url": "https://www.bilibili.com/video/BV1S44y1Q7Gf",
+   "title": "短视频脚本怎么写：超详细教程",
+   "lang": "zh",
+   "duration_sec": 173,
+   "reason": "讲短视频脚本的结构（开头、卖点、结尾）与写法。",
+   "channel": "浠爷本爷"
+  },
+  {
+   "skill": "B0-3",
+   "url": "https://www.bilibili.com/video/BV1ZT4y1L7g9",
+   "title": "拍摄前必须掌握的分镜脚本技巧",
+   "lang": "zh",
+   "duration_sec": 266,
+   "reason": "讲写分镜脚本时景别、时长、画面描述等要点。",
+   "channel": "HeyDrones"
+  },
+  {
+   "skill": "B0-3",
+   "url": "https://www.youtube.com/watch?v=EaLMz5Y5t9A",
+   "title": "How to Storyboard (Even if You Can't Draw)",
+   "lang": "en",
+   "duration_sec": 404,
+   "reason": "English: practical storyboarding method that does not require drawing skills.",
+   "channel": "Nur Niaz"
+  },
+  {
+   "skill": "B0-4",
+   "url": "https://www.bilibili.com/video/BV1fg41187su",
+   "title": "提升手机视频拍摄水平的五个技巧",
+   "lang": "zh",
+   "duration_sec": 467,
+   "reason": "讲手机拍视频的稳定、构图、光线等要点，对应用手机按分镜拍镜头。",
+   "channel": "红酥HONGSU"
+  },
+  {
+   "skill": "B0-4",
+   "url": "https://www.bilibili.com/video/BV1jb4y1r7wu",
+   "title": "用最简单的运镜拍出高级的手机视频",
+   "lang": "zh",
+   "duration_sec": 229,
+   "reason": "演示几种简单实用的手机运镜方法。",
+   "channel": "玩摄"
+  },
+  {
+   "skill": "B0-4",
+   "url": "https://www.bilibili.com/video/BV1NLHczmEuZ",
+   "title": "三点式布光全解析",
+   "lang": "zh",
+   "duration_sec": 257,
+   "reason": "讲主光、辅光、轮廓光的作用和摆放，是拍摄布光的基础。",
+   "channel": "沃特麦伦X"
+  },
+  {
+   "skill": "B0-4",
+   "url": "https://www.bilibili.com/video/BV1et411v7AL",
+   "title": "静物怎么拍：快速搭建拍摄场景（手机也能拍）",
+   "lang": "zh",
+   "duration_sec": 272,
+   "reason": "用低成本器材搭建产品拍摄场景，贴近商品短视频拍摄。",
+   "channel": "二麦科技"
+  },
+  {
+   "skill": "B0-4",
+   "url": "https://www.youtube.com/watch?v=NufMhWCPPHw",
+   "title": "How to Film and Edit a Product Video at Home on iPhone",
+   "lang": "en",
+   "duration_sec": 1301,
+   "reason": "English: shooting a product video at home with a phone, including simple lighting setup.",
+   "channel": "Benett Graezer"
+  },
+  {
+   "skill": "B0-5",
+   "url": "https://www.bilibili.com/video/BV1iz4y1s7jW",
+   "title": "如何分析短视频数据",
+   "lang": "zh",
+   "duration_sec": 587,
+   "reason": "讲短视频核心数据指标的含义与分析方法，对应看数据表找问题。",
+   "channel": "叫果果了吗"
+  },
+  {
+   "skill": "B0-5",
+   "url": "https://www.bilibili.com/video/BV1jm4y1B78m",
+   "title": "如何提升完播率和平均播放时长",
+   "lang": "zh",
+   "duration_sec": 1066,
+   "reason": "围绕完播率与平均播放时长讲问题定位与改进方法。",
+   "channel": "买不起的貂"
+  },
+  {
+   "skill": "B0-5",
+   "url": "https://www.bilibili.com/video/BV1bU4y1t7zp",
+   "title": "深度复盘：如何利用数据分析思维进行复盘",
+   "lang": "zh",
+   "duration_sec": 639,
+   "reason": "讲用数据做复盘的思维框架，帮助从数据推到可执行的改进。",
+   "channel": "即凉"
+  },
+  {
+   "skill": "B0-5",
+   "url": "https://www.youtube.com/watch?v=mWTN3WkBfAQ",
+   "title": "YouTube Audience Retention Explained With Tips",
+   "lang": "en",
+   "duration_sec": 1156,
+   "reason": "English: how to read audience retention graphs and what drop-offs mean.",
+   "channel": "TubeSpanner"
+  },
+  {
+   "skill": "B1-1",
+   "url": "https://www.bilibili.com/video/BV1GT421D7FP",
+   "title": "用 AI 高效产出短视频脚本及分镜",
+   "lang": "zh",
+   "duration_sec": 300,
+   "reason": "演示用 AI 写短视频文案和分镜脚本的工作流程。",
+   "channel": "废才俱乐部Club"
+  },
+  {
+   "skill": "B1-1",
+   "url": "https://www.bilibili.com/video/BV1D7h96EEYK",
+   "title": "我是如何用 AI 聊出视频脚本的",
+   "lang": "zh",
+   "duration_sec": 454,
+   "reason": "讲通过多轮对话交代需求并修改 AI 脚本，对应「判断和修改 AI 脚本」。",
+   "channel": "熠辉IndieDev"
+  },
+  {
+   "skill": "B1-1",
+   "url": "https://www.bilibili.com/video/BV1JiJLzkE25",
+   "title": "AI 写短视频脚本：用 DeepSeek 创作",
+   "lang": "zh",
+   "duration_sec": 314,
+   "reason": "演示用 DeepSeek 写短视频脚本时如何交代商品、受众和平台。",
+   "channel": "掌舵者AI实验室"
+  },
+  {
+   "skill": "B1-1",
+   "url": "https://www.youtube.com/watch?v=GJZUgwZ7Kqc",
+   "title": "Can You Create Storyboards with ChatGPT?",
+   "lang": "en",
+   "duration_sec": 315,
+   "reason": "English: tests using ChatGPT to draft storyboards and shows where human fixes are needed.",
+   "channel": "Endless Hybrids"
+  },
+  {
+   "skill": "B1-2",
+   "url": "https://www.bilibili.com/video/BV1Uu411B7cy",
+   "title": "剪映智能识别字幕并批量朗读配音",
+   "lang": "zh",
+   "duration_sec": 143,
+   "reason": "演示剪映智能字幕和文本朗读配音，对应 AI 字幕与配音提效。",
+   "channel": "万物皆可推_197"
+  },
+  {
+   "skill": "B1-2",
+   "url": "https://www.bilibili.com/video/BV1LG4y1h79N",
+   "title": "剪映图文成片功能教程",
+   "lang": "zh",
+   "duration_sec": 411,
+   "reason": "讲剪映图文成片（一键成片）的用法与需要人工调整的地方。",
+   "channel": "阿甘剪辑教学"
+  },
+  {
+   "skill": "B1-2",
+   "url": "https://www.bilibili.com/video/BV1uT421v7W6",
+   "title": "剪映音色克隆功能用法",
+   "lang": "zh",
+   "duration_sec": 246,
+   "reason": "演示剪映内置音色克隆配音的操作。",
+   "channel": "村口郭大爷AITechLab"
+  },
+  {
+   "skill": "B1-2",
+   "url": "https://www.youtube.com/watch?v=RjGI4nK9c2M",
+   "title": "How to Add Auto Captions in CapCut PC",
+   "lang": "en",
+   "duration_sec": 231,
+   "reason": "English: auto captions in CapCut desktop, including checking and fixing generated captions.",
+   "channel": "Easy Edits Hub"
+  },
+  {
+   "skill": "B1-3",
+   "url": "https://www.bilibili.com/video/BV1xBjW6pEym",
+   "title": "AI 运镜词典：32 个镜头演示与提示词",
+   "lang": "zh",
+   "duration_sec": 162,
+   "reason": "逐个演示常用运镜效果及对应提示词，对应镜头提示词中的运镜部分。",
+   "channel": "Miorning喵咛"
+  },
+  {
+   "skill": "B1-3",
+   "url": "https://www.bilibili.com/video/BV17JDWBsENB",
+   "title": "可灵 AI 保姆级教程：一致性控制与图生视频",
+   "lang": "zh",
+   "duration_sec": 12758,
+   "reason": "系统讲可灵的文生／图生视频、首尾帧和一致性控制。",
+   "channel": "AI视频制作合集"
+  },
+  {
+   "skill": "B1-3",
+   "url": "https://www.bilibili.com/video/BV1Z9iXYVEyn",
+   "title": "AI 图生视频保姆级教程",
+   "lang": "zh",
+   "duration_sec": 240,
+   "reason": "入门演示用一张首帧图生成视频镜头的基本操作。",
+   "channel": "掌舵者AI实验室"
+  },
+  {
+   "skill": "B1-3",
+   "url": "https://www.youtube.com/watch?v=HOjCT6TxlHM",
+   "title": "Mastering AI Video: Camera Movement Vocabulary",
+   "lang": "en",
+   "duration_sec": 616,
+   "reason": "English: camera movement terms and prompts for AI video generation, with examples.",
+   "channel": "AI Shot Studio"
+  },
+  {
+   "skill": "B1-4",
+   "url": "https://www.bilibili.com/video/BV1aRm7BxEbg",
+   "title": "你能认出哪些是 AI 视频吗",
+   "lang": "zh",
+   "duration_sec": 1070,
+   "reason": "通过大量真假对比讲 AI 视频的常见破绽，训练快速识别问题镜头。",
+   "channel": "今天没有故事"
+  },
+  {
+   "skill": "B1-4",
+   "url": "https://www.bilibili.com/video/BV1Nx4y1x7Wg",
+   "title": "AI 是怎么认出 AI 视频的",
+   "lang": "zh",
+   "duration_sec": 418,
+   "reason": "科普 AI 视频在时间一致性、物理规律等方面的典型问题。",
+   "channel": "量子位"
+  },
+  {
+   "skill": "B1-4",
+   "url": "https://www.bilibili.com/video/BV1xj421S7oH",
+   "title": "AI 视频如何鉴别真假",
+   "lang": "zh",
+   "duration_sec": 87,
+   "reason": "央视社教的短科普，列出鉴别 AI 视频要看的细节。",
+   "channel": "央视社教"
+  },
+  {
+   "skill": "B1-4",
+   "url": "https://www.youtube.com/watch?v=fOEqDygg56w",
+   "title": "How to Spot AI Videos",
+   "lang": "en",
+   "duration_sec": 770,
+   "reason": "English: walkthrough of telltale signs in AI video such as morphing, flicker and physics errors.",
+   "channel": "Jeremy Carrasco"
+  },
+  {
+   "skill": "B1-5",
+   "url": "https://www.bilibili.com/video/BV1DmEq66Eh2",
+   "title": "AI 广告制作全流程思路拆解",
+   "lang": "zh",
+   "duration_sec": 23804,
+   "reason": "从创意、分镜、生成到剪辑完整拆解一条 AI 广告的制作过程，可参考整理「成片＋制作过程」案例。",
+   "channel": "大东讲AI"
+  },
+  {
+   "skill": "B1-5",
+   "url": "https://www.bilibili.com/video/BV1SFdsBREMt",
+   "title": "几张照片＋AI 做一镜到底企业宣传片",
+   "lang": "zh",
+   "duration_sec": 548,
+   "reason": "展示用少量素材加 AI 完成宣传片的过程，适合参考作品案例怎么呈现。",
+   "channel": "百万制片"
+  },
+  {
+   "skill": "B1-5",
+   "url": "https://www.bilibili.com/video/BV1DKW4ziEz1",
+   "title": "三分钟学会产品爆炸及动态展示 AI 动画",
+   "lang": "zh",
+   "duration_sec": 250,
+   "reason": "短视频演示产品动态展示镜头的制作，贴近电商产品短片。",
+   "channel": "Bob同学_"
+  },
+  {
+   "skill": "B1-5",
+   "url": "https://www.youtube.com/watch?v=TM8hd2lnrEk",
+   "title": "Creating an AI Short Film (Full Workflow)",
+   "lang": "en",
+   "duration_sec": 927,
+   "reason": "English: Runway's full workflow from idea to finished AI short film.",
+   "channel": "Runway"
+  }
+ ]
+}

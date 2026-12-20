@@ -1,0 +1,403 @@
+<!doctype html>
+<!-- 用途：Transkill 後台總入口頁（M9-2，2026-12-02）。只許本機訪問（ssh -L 8710:127.0.0.1:8710 後開 /api/admin/home）。
+     功能：後台帳號登錄（會話令牌只存本標籤頁 sessionStorage「pp_admin_sess」，同一標籤頁打開標註／評審／身份證明頁自動沿用）、
+     各模塊待辦計數與入口、用戶管理（M9-3：查帳號概況、封禁／解封、代為注銷）、用量與費用（M9-4：按技能／模型／用途／用戶看估算費用，用戶級暫停／恢復題內生成）、市場數據（M9-5：採集與判讀統計、更正錯判、隱藏／恢復招聘原句）、技能樹與題庫（M9-6：改技能／評分表／題目模板並留版本、恢復版本、各題通過率）、操作日誌查詢（按動作前綴／操作人／對象過濾、分頁）、改密碼、登出。
+     帳號只能在本機命令行建立：cd app/server && .venv/bin/python -m pathpilot.admin_auth create <帳號> -->
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Transkill 後台</title>
+<style>
+body{font:14px/1.55 system-ui,sans-serif;margin:0;color:#222;background:#f6f7f9}
+header{background:#1f2937;color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header b{margin-right:auto}
+main{padding:12px;max-width:1100px;margin:0 auto}
+section{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin-bottom:12px}
+h3{margin:0 0 8px;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.card{border:1px solid #e5e7eb;border-radius:8px;padding:10px;background:#fafafa}
+.card .n{font-size:26px;font-weight:700}.card.hot .n{color:#b91c1c}.card .n.na{color:#9ca3af;font-size:16px}
+.card a{font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid #f3f4f6;vertical-align:top}
+td.d{max-width:360px;word-break:break-all;color:#4b5563;font-size:12px}
+button{cursor:pointer;padding:4px 10px}.pri{background:#2563eb;color:#fff;border:0;border-radius:4px;padding:6px 14px}
+.muted{color:#6b7280;font-size:12px}.err{color:#b91c1c;white-space:pre-wrap}
+.hide{display:none}
+#loginbox{max-width:340px;margin:40px auto}
+#loginbox input{width:100%;box-sizing:border-box;margin:4px 0 10px;padding:6px}
+</style></head><body>
+<header><b>Transkill 後台</b><span id="who" class="muted" style="color:#d1d5db"></span>
+<button id="pwbtn" class="hide">改密碼</button><button id="logout" class="hide">登出</button></header>
+<main>
+<section id="loginbox"><h3>後台登錄</h3>
+<label>帳號<input id="u" autocomplete="username"></label>
+<label>密碼<input id="p" type="password" autocomplete="current-password"></label>
+<button id="loginbtn" class="pri">登錄</button><p id="lmsg" class="err"></p>
+<p class="muted">帳號由管理員在本機命令行建立；連錯 5 次鎖 15 分鐘。</p></section>
+
+<div id="app" class="hide">
+<section id="pwbox" class="hide"><h3>改密碼</h3>
+<label>舊密碼 <input id="pold" type="password"></label> <label>新密碼 <input id="pnew" type="password"></label>
+<button id="pwsave">保存</button> <span class="muted">至少 10 位，含字母和數字；改完需重新登錄</span><p id="pmsg" class="err"></p></section>
+
+<section><h3>待辦 <button id="reload" style="font-size:12px">刷新</button></h3>
+<div id="cards" class="cards"></div><p id="tmsg" class="err"></p>
+<p class="muted"><a href="/api/admin/ops">運營頁</a>：學習鏈接、社群、申訴、評審員與質量分、每週抽查、挑戰（M9-8）。</p></section>
+
+<section><h3>用戶管理</h3>
+<label>用戶 ID 或手機後 4 位 <input id="uq" size="14" placeholder="如 123 或 5678；id:1234 按 ID"></label>
+<button id="ugo">查找</button> <span id="umore" class="muted"></span>
+<table><thead><tr><th>ID</th><th>手機</th><th>狀態</th><th>註冊</th><th>最近登錄</th><th></th></tr></thead>
+<tbody id="ulist"></tbody></table><p id="umsg" class="err"></p>
+<div id="udetail" class="hide" style="border-top:1px solid #e5e7eb;margin-top:8px;padding-top:8px"></div></section>
+
+<section><h3>用量與費用 <span class="muted">（估算，元）</span></h3>
+<label>近 <select id="gdays"><option>1</option><option>7</option><option selected>30</option><option>92</option></select> 天</label>
+<button id="ggo">刷新</button> <span id="gbud" class="muted"></span><p id="gmsg" class="err"></p>
+<div class="cols" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">
+<div><b>按技能</b><table><thead><tr><th>技能</th><th>調用</th><th>產出</th><th>用戶</th><th>費用</th></tr></thead><tbody id="gskill"></tbody></table></div>
+<div><b>按模型</b><table><thead><tr><th>類型</th><th>模型</th><th>調用（失敗）</th><th>產出</th><th>費用</th></tr></thead><tbody id="gmodel"></tbody></table></div>
+<div><b>按用途</b><table><thead><tr><th>用途</th><th>類型</th><th>模型</th><th>調用</th><th>費用</th></tr></thead><tbody id="gpurp"></tbody></table>
+<div class="muted" id="gjobs"></div></div></div>
+<p><b>按用戶</b> <span class="muted">（費用前 50，另列暫停中的用戶；本月題內生成＝已用／上限）</span></p>
+<table><thead><tr><th>ID</th><th>手機</th><th>調用</th><th>費用</th><th>本月出圖</th><th>本月視頻</th><th>生成</th><th></th></tr></thead>
+<tbody id="guser"></tbody></table>
+<div id="gdetail" class="hide" style="border-top:1px solid #e5e7eb;margin-top:8px;padding-top:8px"></div></section>
+
+<section><h3>市場數據 <span class="muted">（職缺採集與判讀；更正和隱藏即時影響機會頁和技能市場依據）</span></h3>
+<label>近 <select id="mdays"><option>7</option><option selected>14</option><option>30</option></select> 天</label>
+<button id="mgo">刷新統計</button> <span id="msync" class="muted"></span><p id="mmsg" class="err"></p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
+<div><b>每日採集（新增份數）</b><table><thead><tr><th>日期</th><th>合計</th><th>各市場</th></tr></thead><tbody id="mcol"></tbody></table></div>
+<div><b>每日判讀</b><table><thead><tr><th>日期</th><th>AI 要求</th><th>級別</th></tr></thead><tbody id="mjud"></tbody></table>
+<div class="muted" id="mtot"></div></div>
+<div><b>AI 要求分佈（更正後）</b><table><tbody id="mai"></tbody></table>
+<b>崗位族</b><table><tbody id="mfam"></tbody></table></div></div>
+<p><b>查職缺</b>
+<select id="mmk"><option value="">全部市場</option></select>
+<select id="mfm"><option value="">全部崗位族</option></select>
+<select id="mal"><option value="">全部 AI 要求</option></select>
+<input id="mq" size="16" placeholder="職位／公司關鍵詞或 key"> <label><input type="checkbox" id="mcorr">只看已更正</label>
+<button id="mfind">查詢</button> <span id="mpage" class="muted"></span><button id="mprev">上一頁</button><button id="mnext">下一頁</button></p>
+<table><thead><tr><th>採集</th><th>市場</th><th>平台</th><th>職位</th><th>公司</th><th>崗位族</th><th>級別</th><th>AI 要求</th><th>原句</th><th></th></tr></thead>
+<tbody id="mlist"></tbody></table>
+<div id="mdetail" class="hide" style="border-top:1px solid #e5e7eb;margin-top:8px;padding-top:8px"></div></section>
+
+<section><h3>技能樹與題庫 <span class="muted">（改動留版本、可恢復；題目審核見運營頁）</span></h3>
+<button id="kgo">刷新</button><p id="kmsg" class="err"></p>
+<table><thead><tr><th>代碼</th><th>名稱</th><th>層級</th><th>狀態</th><th>評分表</th><th>模板</th><th>已上架題</th><th>作答</th><th>通過率</th><th>版本</th><th></th></tr></thead>
+<tbody id="klist"></tbody></table>
+<div id="kdetail" class="hide" style="border-top:1px solid #e5e7eb;margin-top:8px;padding-top:8px"></div></section>
+
+<section><h3>種子評審 <span class="muted">（專業崗位已驗證用戶；授權後先待校準，過校準考核才可接單；評審員名單見 /api/admin/reviewers）</span></h3>
+<label>公司或崗位 <input id="sq" size="16" placeholder="可留空"></label>
+<label>技能 <input id="ssk" size="8" placeholder="如 A1-3"></label>
+<button id="sgo">查找</button> <span id="smore" class="muted"></span><p id="smsg" class="err"></p>
+<table><thead><tr><th>ID</th><th>手機</th><th>已驗證工作身份</th><th id="sstagecol">評審授權</th><th></th></tr></thead>
+<tbody id="slist"></tbody></table>
+<div id="sdetail" class="hide" style="border-top:1px solid #e5e7eb;margin-top:8px;padding-top:8px"></div></section>
+
+<section><h3>操作日誌</h3>
+<label>動作前綴 <input id="fa" size="12" placeholder="如 admin. qbank."></label>
+<label>操作人 <input id="fu" size="14" placeholder="如 admin:alice"></label>
+<label>對象 <input id="ft" size="10"></label>
+<button id="fgo">查詢</button> <span id="apage" class="muted"></span>
+<button id="aprev">上一頁</button><button id="anext">下一頁</button>
+<table><thead><tr><th>時間</th><th>操作人</th><th>動作</th><th>對象</th><th>詳情</th><th>IP</th></tr></thead>
+<tbody id="alist"></tbody></table><p id="amsg" class="err"></p></section>
+</div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const PAGE=50;let off=0,total=0;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function sess(){return sessionStorage.getItem("pp_admin_sess")||""}
+async function api(path,opt={}){
+  const h={"X-Admin-Session":sess()};if(opt.body)h["Content-Type"]="application/json";
+  const r=await fetch(path,{...opt,headers:h});const d=await r.json().catch(()=>({}));
+  if(r.status===401){sessionStorage.removeItem("pp_admin_sess");show(false);$("lmsg").textContent="登錄已失效，請重新登錄";throw new Error("401")}
+  if(!r.ok){const m=d.detail;throw new Error(typeof m==="string"?m:(m&&m.msg)||("HTTP "+r.status))}
+  return d}
+function show(on){$("loginbox").classList.toggle("hide",on);$("app").classList.toggle("hide",!on);
+  $("logout").classList.toggle("hide",!on);$("pwbtn").classList.toggle("hide",!on);if(!on)$("who").textContent=""}
+$("loginbtn").onclick=async()=>{$("lmsg").textContent="";
+  const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({username:$("u").value.trim(),password:$("p").value})});
+  const d=await r.json().catch(()=>({}));$("p").value="";
+  if(!r.ok){const m=d.detail;$("lmsg").textContent=typeof m==="string"?m:(m&&m.msg)||("HTTP "+r.status);return}
+  sessionStorage.setItem("pp_admin_sess",d.token);start()};
+$("p").onkeydown=e=>{if(e.key==="Enter")$("loginbtn").click()};
+$("logout").onclick=async()=>{try{await fetch("/api/admin/logout",{method:"POST",headers:{"X-Admin-Session":sess()}})}catch(e){}
+  sessionStorage.removeItem("pp_admin_sess");show(false)};
+$("pwbtn").onclick=()=>$("pwbox").classList.toggle("hide");
+$("pwsave").onclick=async()=>{$("pmsg").textContent="";
+  try{await api("/api/admin/me/password",{method:"POST",body:JSON.stringify({old:$("pold").value,new:$("pnew").value})});
+    sessionStorage.removeItem("pp_admin_sess");show(false);$("lmsg").textContent="密碼已更改，請重新登錄"}
+  catch(e){if(e.message!=="401")$("pmsg").textContent=e.message}
+  $("pold").value=$("pnew").value=""};
+async function loadTodo(){$("tmsg").textContent="";
+  try{const d=await api("/api/admin/todo");$("who").textContent=d.actor;
+    $("cards").innerHTML=d.items.map(x=>{const na=x.count===null;
+      const extra=x.key==="reviews_pending"&&d.reviews_overdue?`<div class="err">超時未評 ${d.reviews_overdue}</div>`:"";
+      return `<div class="card ${!na&&x.count>0?"hot":""}"><div class="muted">${esc(x.name)}</div>
+        <div class="n ${na?"na":""}">${na?"統計失敗":x.count}</div>${extra}
+        ${x.page?`<a href="${esc(x.page)}">打開頁面 →</a>`:`<span class="muted">暫只有接口</span>`}</div>`}).join("")}
+  catch(e){if(e.message!=="401")$("tmsg").textContent=e.message}}
+async function loadAudit(){$("amsg").textContent="";
+  const q=new URLSearchParams({action:$("fa").value.trim(),actor:$("fu").value.trim(),target:$("ft").value.trim(),limit:PAGE,offset:off});
+  try{const d=await api("/api/admin/audit?"+q);total=d.total;
+    $("alist").innerHTML=d.items.map(x=>`<tr><td>${esc(new Date(x.created_at).toLocaleString("zh-CN",{hour12:false}))}</td>
+      <td>${esc(x.actor)}</td><td>${esc(x.action)}</td><td>${esc(x.target)}</td>
+      <td class="d">${esc(JSON.stringify(x.detail??{}))}</td><td>${esc(x.ip)}</td></tr>`).join("")||`<tr><td colspan="6" class="muted">沒有記錄</td></tr>`;
+    $("apage").textContent=total?`${off+1}–${Math.min(off+PAGE,total)} / ${total}`:"";
+    $("aprev").disabled=off===0;$("anext").disabled=off+PAGE>=total}
+  catch(e){if(e.message!=="401")$("amsg").textContent=e.message}}
+const STATUS={active:"正常",banned:"已封禁"};
+const dt=v=>v?new Date(v).toLocaleString("zh-CN",{hour12:false}):"—";
+async function searchUsers(){$("umsg").textContent="";$("udetail").classList.add("hide");
+  if(!$("uq").value.trim()){$("umsg").textContent="請輸入用戶 ID 或手機號後 4 位";return}  // M10-3f：空查詢前端攔下，不發請求
+  try{const d=await api("/api/admin/users?"+new URLSearchParams({q:$("uq").value.trim()}));
+    $("ulist").innerHTML=d.items.map(x=>`<tr><td>${x.id}</td><td>${esc(x.phone_masked)}</td>
+      <td class="${x.status==="banned"?"err":""}">${esc(STATUS[x.status]||x.status)}</td><td>${esc(dt(x.created_at))}</td>
+      <td>${esc(dt(x.last_login_at))}</td><td><button data-u="${x.id}">概況</button></td></tr>`).join("")||`<tr><td colspan="6" class="muted">沒有找到</td></tr>`;
+    $("umore").textContent=d.more?"結果較多，只顯示前 50 個":"";
+    $("ulist").querySelectorAll("button[data-u]").forEach(b=>b.onclick=()=>userDetail(+b.dataset.u))}
+  catch(e){if(e.message!=="401")$("umsg").textContent=e.message}}
+async function userDetail(id){$("umsg").textContent="";
+  try{const o=await api("/api/admin/users/"+id);const c=o.counts;const box=$("udetail");
+    const st=Object.entries(o.skill_stages).map(([k,v])=>`${esc(k)} ${v}`).join("，")||"無";
+    box.innerHTML=`<b>用戶 ${o.id}</b>（${esc(o.phone_masked)}）狀態：<b class="${o.status==="banned"?"err":""}">${esc(STATUS[o.status]||o.status)}</b>
+      ${o.status==="banned"?`<div class="err">封禁原因：${esc(o.ban_reason)}（${esc(dt(o.banned_at))}）</div>`:""}
+      <div class="muted">註冊 ${esc(dt(o.created_at))}；最近登錄 ${esc(dt(o.last_login_at))}；同意協議版本 ${esc(o.legal_version||"—")}</div>
+      <div>有效會話 ${c.sessions_active}；設備 ${c.devices}（同設備其他帳號 ${c.other_accounts_on_devices}）；積分 ${o.points}</div>
+      <div>答題 ${c.attempts}（通過 ${c.attempts_passed}）；題內生成 ${c.generations}（進行中 ${c.generations_busy}）；作品上傳 ${c.uploads}</div>
+      <div>學習鏈接 ${c.links}；社群帖子 ${c.community_posts}／回覆 ${c.community_replies}；評審授權 ${c.reviewer_grants_active}；已驗證工作身份 ${c.work_identities_verified}</div>
+      <div>技能階段：${st}</div>
+      <div>題內生成：${o.gen_paused?`<b class="err">已暫停</b>（${esc(o.gen_pause_reason)}）`:"正常"}（在「用量與費用」區暫停／恢復）</div>
+      <p><label>原因（必填） <input id="ureason" size="40" maxlength="200"></label></p>
+      <p>${o.status==="banned"?`<button id="uunban">解封</button>`:`<button id="uban">封禁並踢下線</button>`}
+      <span style="margin-left:24px">代為注銷：輸入 <code>${esc(o.delete_confirm)}</code> <input id="uconf" size="12"> <button id="udel" style="color:#b91c1c">注銷帳號（不可恢復）</button></span></p>
+      <p id="uamsg" class="err"></p>`;
+    box.classList.remove("hide");
+    const act=async(path,body,msg)=>{$("uamsg").textContent="";
+      try{await api(path,{method:"POST",body:JSON.stringify(body)});alert(msg);
+        if(path.endsWith("/delete")){box.classList.add("hide");searchUsers()}else{userDetail(id);searchUsers()}}
+      catch(e){if(e.message!=="401")$("uamsg").textContent=e.message}};
+    const rs=()=>$("ureason").value.trim();
+    if($("uban"))$("uban").onclick=()=>{if(confirm(`確定封禁用戶 ${id}？將立即踢下線。`))act(`/api/admin/users/${id}/ban`,{reason:rs()},"已封禁")};
+    if($("uunban"))$("uunban").onclick=()=>act(`/api/admin/users/${id}/unban`,{reason:rs()},"已解封");
+    $("udel").onclick=()=>{if(confirm(`確定注銷用戶 ${id}？帳號和全部個人數據將刪除，不可恢復。`))
+      act(`/api/admin/users/${id}/delete`,{confirm:$("uconf").value.trim(),reason:rs()},"已注銷")}}
+  catch(e){if(e.message!=="401")$("umsg").textContent=e.message}}
+const PURP={test:"題內生成",qbank:"題庫",score:"評分",community:"社群預審",links:"鏈接檢查",identity:"證明識別",jobs:"職缺判讀"};
+const yuan=v=>"¥"+(+v).toFixed(2);
+const none=n=>`<tr><td colspan="${n}" class="muted">沒有記錄</td></tr>`;
+async function loadUsage(){$("gmsg").textContent="";
+  try{const d=await api("/api/admin/usage?days="+$("gdays").value);const b=d.budget;
+    $("gbud").textContent=`今日 ${yuan(b.day.total)}／${b.caps.day}；本月 ${yuan(b.month.total)}／${b.caps.month}；`+
+      `狀態 ${b.level}${b.paused?"（全局已暫停）":""}${b.enforce?"":"（不按預算限制，只記賬）"}`;
+    $("gskill").innerHTML=d.by_skill.map(x=>`<tr><td>${esc(x.skill)} ${esc(x.name)}</td><td>${x.calls}</td><td>${x.units}</td><td>${x.users}</td><td>${yuan(x.est_cny)}</td></tr>`).join("")||none(5);
+    $("gmodel").innerHTML=d.by_model.map(x=>`<tr><td>${esc(x.kind)}</td><td>${esc(x.model)}</td><td>${x.calls}${x.failed?`（${x.failed}）`:""}</td><td>${x.units}</td><td>${yuan(x.est_cny)}</td></tr>`).join("")||none(5);
+    $("gpurp").innerHTML=d.by_purpose_model.sort((a,b)=>b.est_cny-a.est_cny).map(x=>`<tr><td>${esc(PURP[x.purpose]||x.purpose)}</td><td>${esc(x.kind)}</td><td>${esc(x.model)}</td><td>${x.calls}</td><td>${yuan(x.est_cny)}</td></tr>`).join("")||none(5);
+    $("gjobs").textContent=`職缺判讀（不歸屬用戶和技能）：${d.jobs.tokens} tokens，約 ${yuan(d.jobs.est_cny)}`;
+    $("guser").innerHTML=d.by_user.map(x=>`<tr><td>${x.user_id}</td><td>${esc(x.phone_masked)}</td><td>${x.calls}</td><td>${yuan(x.est_cny)}</td>
+      <td>${x.month_gen.image??0}／${x.month_limit.image}</td><td>${x.month_gen.video??0}／${x.month_limit.video}</td>
+      <td class="${x.gen_paused?"err":""}">${x.gen_paused?"已暫停":"正常"}</td><td><button data-g="${x.user_id}">明細</button></td></tr>`).join("")||none(8);
+    $("guser").querySelectorAll("button[data-g]").forEach(b=>b.onclick=()=>usageUser(+b.dataset.g))}
+  catch(e){if(e.message!=="401")$("gmsg").textContent=e.message}}
+async function usageUser(id){$("gmsg").textContent="";
+  try{const o=await api(`/api/admin/usage/users/${id}?days=`+$("gdays").value);const box=$("gdetail");
+    box.innerHTML=`<b>用戶 ${o.user_id}</b>（${esc(o.phone_masked)}）近 ${o.days} 天約 ${yuan(o.est_cny)}；本月出圖 ${o.month_gen.image}／${o.month_limit.image}，視頻 ${o.month_gen.video}／${o.month_limit.video}；
+      題內生成：${o.gen_paused?`<b class="err">已暫停</b>（${esc(o.gen_pause_reason)}，${esc(dt(o.gen_paused_at))}）`:"正常"}
+      <table><thead><tr><th>用途</th><th>類型</th><th>模型</th><th>調用（失敗）</th><th>產出</th><th>費用</th></tr></thead><tbody>
+      ${o.by_purpose_model.map(x=>`<tr><td>${esc(PURP[x.purpose]||x.purpose)}</td><td>${esc(x.kind)}</td><td>${esc(x.model)}</td><td>${x.calls}${x.failed?`（${x.failed}）`:""}</td><td>${x.units}</td><td>${yuan(x.est_cny)}</td></tr>`).join("")||none(6)}</tbody></table>
+      <details><summary>最近 ${o.recent.length} 條</summary><table><tbody>${o.recent.map(x=>`<tr><td>${esc(dt(x.at))}</td><td>${esc(PURP[x.purpose]||x.purpose)}</td><td>${esc(x.model)}</td><td>${esc(x.ref)}</td><td>${x.ok?"":"失敗"}</td><td>${yuan(x.est_cny)}</td></tr>`).join("")}</tbody></table></details>
+      <p><label>原因（必填） <input id="greason" size="40" maxlength="200"></label>
+      ${o.gen_paused?`<button id="gresume">恢復題內生成</button>`:`<button id="gpause">暫停題內生成</button>`}
+      <span class="muted">只停題內出圖／視頻和切題判斷；排隊中的取消、不計額度；評分、評審照常</span></p><p id="gamsg" class="err"></p>`;
+    box.classList.remove("hide");
+    const act=async(op,msg)=>{$("gamsg").textContent="";
+      try{await api(`/api/admin/usage/users/${id}/${op}`,{method:"POST",body:JSON.stringify({reason:$("greason").value.trim()})});
+        alert(msg);usageUser(id);loadUsage()}catch(e){if(e.message!=="401")$("gamsg").textContent=e.message}};
+    if($("gpause"))$("gpause").onclick=()=>{if(confirm(`確定暫停用戶 ${id} 的題內生成？`))act("pause","已暫停")};
+    if($("gresume"))$("gresume").onclick=()=>act("resume","已恢復")}
+  catch(e){if(e.message!=="401")$("gmsg").textContent=e.message}}
+const MP=50;let moff=0,mtotal=0,mvals=null;
+async function loadMarket(){$("mmsg").textContent="";
+  try{const d=await api("/api/admin/market/stats?days="+$("mdays").value);
+    $("msync").textContent=`最後同步 ${dt(d.sync_at)}；${d.sync_summary||""}`;
+    const by={};d.collected.forEach(x=>{(by[x.day]=by[x.day]||[]).push(x)});
+    $("mcol").innerHTML=Object.entries(by).map(([day,xs])=>`<tr><td>${esc(day)}</td><td>${xs.reduce((a,x)=>a+x.n,0)}</td>
+      <td class="d">${xs.map(x=>esc(x.market)+" "+x.n).join("，")}</td></tr>`).join("")||none(3);
+    $("mjud").innerHTML=d.judged.map(x=>`<tr><td>${esc(x.day)}</td><td>${x.ai}</td><td>${x.level}</td></tr>`).join("")||none(3);
+    const t=d.totals;$("mtot").textContent=`總 ${t.jobs} 份；AI 判讀 ${t.ai}（未判 ${t.no_ai}）；級別判讀 ${t.level}（未判 ${t.no_level}）；更正 ${d.overrides}（剔除 ${d.excluded}）；隱藏原句 ${d.hidden_quotes}`;
+    $("mai").innerHTML=d.ai_dist.map(x=>`<tr><td>${esc(x.ai_level)}</td><td>${x.n}</td></tr>`).join("");
+    const fam={};d.family_dist.forEach(x=>{fam[x.family]=(fam[x.family]||0)+x.n});
+    $("mfam").innerHTML=Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<tr><td>${esc(f)}</td><td>${n}</td></tr>`).join("");
+    if(!mvals){mvals=d.values;const mk=[...new Set(d.family_dist.map(x=>x.market))].sort();
+      const opt=(id,arr)=>$(id).insertAdjacentHTML("beforeend",arr.map(v=>`<option>${esc(v)}</option>`).join(""));
+      opt("mmk",mk);opt("mfm",[...d.values.family,"未判讀"]);opt("mal",[...d.values.ai_level,"未判讀"])}}
+  catch(e){if(e.message!=="401")$("mmsg").textContent=e.message}}
+async function findJobs(){$("mmsg").textContent="";
+  const q=new URLSearchParams({market:$("mmk").value,family:$("mfm").value,ai_level:$("mal").value,q:$("mq").value.trim(),
+    corrected:$("mcorr").checked,limit:MP,offset:moff});
+  try{const d=await api("/api/admin/market/jobs?"+q);mtotal=d.total;
+    const fx=(raw,v)=>raw===v?esc(v||"—"):`<b>${esc(v||"—")}</b> <s class="muted">${esc(raw||"—")}</s>`;
+    $("mlist").innerHTML=d.items.map((x,i)=>`<tr${x.excluded?' style="opacity:.5"':""}><td>${esc(x.first_seen)}</td><td>${esc(x.market)}</td><td>${esc(x.platform)}</td>
+      <td>${esc(x.title)}</td><td>${esc(x.company)}</td><td>${fx(x.family_raw,x.family)}</td><td>${fx(x.level_raw,x.level)}</td>
+      <td>${fx(x.ai_level_raw,x.ai_level)}${x.excluded?' <span class="err">已剔除</span>':""}</td><td>${x.n_skills}</td>
+      <td><button data-m="${i}">查看／更正</button></td></tr>`).join("")||none(10);
+    $("mlist").querySelectorAll("button[data-m]").forEach(b=>b.onclick=()=>jobDetail(d.items[+b.dataset.m].key));
+    $("mpage").textContent=mtotal?`${moff+1}–${Math.min(moff+MP,mtotal)} / ${mtotal}`:"";
+    $("mprev").disabled=moff===0;$("mnext").disabled=moff+MP>=mtotal}
+  catch(e){if(e.message!=="401")$("mmsg").textContent=e.message}}
+async function jobDetail(key){$("mmsg").textContent="";
+  try{const o=await api("/api/admin/market/job?"+new URLSearchParams({key}));const box=$("mdetail");const ov=o.override||{};
+    const sel=(id,arr,v)=>`<select id="${id}"><option value="">沿用判讀</option>${arr.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("")}</select>`;
+    box.innerHTML=`<b>${esc(o.title)}</b>｜${esc(o.company)}｜${esc(o.market)} ${esc(o.platform)}｜採集 ${esc(o.first_seen)}
+      ${o.url&&/^https?:/.test(o.url)?` <a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">原站</a>`:""}
+      <div class="muted">判讀：崗位族 ${esc(o.raw.family||"—")}；級別 ${esc(o.raw.level||"—")}（${esc(o.title_std||"")}，${o.years??"—"} 年）；AI 要求 ${esc(o.raw.ai_level||"—")}（${esc(o.raw.ai_model||"")} ${esc(o.raw.ai_at||"")}）</div>
+      ${o.override?`<div>現有更正：${esc(JSON.stringify({AI:ov.ai_level,崗位族:ov.family,級別:ov.level,剔除:ov.exclude}))}，原因「${esc(ov.reason)}」（${esc(ov.updated_by)} ${esc(dt(ov.updated_at))}）</div>`:""}
+      <p>更正：AI 要求 ${sel("oai",mvals.ai_level,ov.ai_level)} 崗位族 ${sel("ofm",mvals.family,ov.family)} 級別 ${sel("olv",mvals.level,ov.level)}
+      <label><input type="checkbox" id="oex" ${ov.exclude?"checked":""}>剔除（不計入任何統計）</label><br>
+      <label>原因（必填） <input id="oreason" size="40" maxlength="200"></label> <button id="osave">保存更正</button>
+      <span class="muted">全部「沿用判讀」且不剔除＝清除更正</span></p>
+      <b>招聘原句</b>（${o.quotes.length}）${o.all_hidden?` <span class="err">整個職缺已隱藏：${esc(o.all_hidden.reason)}</span>`:""}
+      <button id="qall">${o.all_hidden?"恢復整個職缺原句":"隱藏整個職缺原句"}</button>
+      <table><tbody>${o.quotes.map((q,i)=>`<tr${q.hidden?' style="opacity:.5"':""}><td>${esc(q.level)}</td><td>${esc(q.skill)}</td>
+        <td class="d">${esc(q.text)}${q.text_zh?`<br><span class="muted">${esc(q.text_zh)}</span>`:""}</td>
+        <td>${q.hidden_info?`已隱藏：${esc(q.hidden_info.reason)}`:""}</td>
+        <td><button data-q="${i}">${q.hidden_info?"恢復":"隱藏"}</button></td></tr>`).join("")||none(5)}</tbody></table>
+      <details><summary>JD 原文（前 3000 字${o.description_cut?"，已截斷":""}）</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(o.description)}</pre></details>
+      <p id="omsg" class="err"></p>`;
+    box.classList.remove("hide");
+    const post=async(path,body,msg)=>{$("omsg").textContent="";
+      try{await api(path,{method:"POST",body:JSON.stringify(body)});alert(msg);jobDetail(key);findJobs()}
+      catch(e){if(e.message!=="401")$("omsg").textContent=e.message}};
+    const rs=()=>$("oreason").value.trim();
+    $("osave").onclick=()=>post("/api/admin/market/override",{key,ai_level:$("oai").value||null,family:$("ofm").value||null,
+      level:$("olv").value||null,exclude:$("oex").checked,reason:rs()},"已保存");
+    $("qall").onclick=()=>post("/api/admin/market/quote",{key,qhash:"*",hidden:!o.all_hidden,reason:rs()},o.all_hidden?"已恢復":"已隱藏");
+    box.querySelectorAll("button[data-q]").forEach(b=>b.onclick=()=>{const q=o.quotes[+b.dataset.q];
+      post("/api/admin/market/quote",{key,qhash:q.qhash,hidden:!q.hidden_info,reason:rs()},q.hidden_info?"已恢復":"已隱藏")})}
+  catch(e){if(e.message!=="401")$("mmsg").textContent=e.message}}
+$("mgo").onclick=loadMarket;$("mdays").onchange=loadMarket;
+$("mfind").onclick=()=>{moff=0;findJobs()};$("mq").onkeydown=e=>{if(e.key==="Enter")$("mfind").click()};
+$("mprev").onclick=()=>{moff=Math.max(0,moff-MP);findJobs()};$("mnext").onclick=()=>{moff+=MP;findJobs()};
+$("ggo").onclick=loadUsage;$("gdays").onchange=loadUsage;
+$("ugo").onclick=searchUsers;$("uq").onkeydown=e=>{if(e.key==="Enter")searchUsers()};
+
+// ---- M9-6 技能樹與題庫 ----
+const pct=v=>v==null?"—":(v*100).toFixed(1)+"%";
+const lines=v=>(v||[]).join("\n");const unl=t=>t.split("\n").map(x=>x.trim()).filter(Boolean);
+async function loadCatalog(){$("kmsg").textContent="";
+  try{const d=await api("/api/admin/catalog/skills");
+    $("klist").innerHTML=d.items.map(x=>`<tr><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(x.tier_name)}</td>
+      <td>${x.status==="open"?"開放":"即將開放"}</td><td>${x.rubric_n} 條</td><td>${x.templates}</td><td>${x.approved}</td>
+      <td>${x.attempts.done}${x.attempts.pending?`（待評 ${x.attempts.pending}）`:""}</td><td>${pct(x.attempts.pass_rate)}</td>
+      <td>${x.version_no?"v"+x.version_no:"原始"}</td><td><button data-k="${esc(x.code)}">查看／修改</button></td></tr>`).join("");
+    $("klist").querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>openSkill(b.dataset.k))}
+  catch(e){if(e.message!=="401")$("kmsg").textContent=e.message}}
+function verList(vs){return vs.length?`<table><thead><tr><th>版本</th><th>時間</th><th>操作人</th><th>改了</th><th>原因</th><th></th></tr></thead><tbody>${
+  vs.map(v=>`<tr><td>v${v.version_no}</td><td>${esc(v.created_at.slice(0,16).replace("T"," "))}</td><td>${esc(v.created_by)}</td>
+  <td>${esc((v.changed||[]).join("、")||"—")}</td><td class="d">${esc(v.reason)}</td><td><button data-v="${v.id}">恢復到此版本</button></td></tr>`).join("")}</tbody></table>`
+  :`<span class="muted">還沒有後台改動（首次修改時自動保存原始內容為 v1）</span>`}
+function bindRestore(box,after){box.querySelectorAll("button[data-v]").forEach(b=>b.onclick=async()=>{
+  const why=prompt("恢復原因（2–200 字）");if(!why)return;
+  try{const r=await api(`/api/admin/catalog/versions/${b.dataset.v}/restore`,{method:"POST",body:JSON.stringify({reason:why})});
+    alert("已恢復，新版本 v"+r.version_no+(r.notes.length?"\n"+r.notes.join("\n"):""));after()}catch(e){if(e.message!=="401")alert(e.message)}})}
+async function openSkill(code){const box=$("kdetail");box.classList.remove("hide");box.innerHTML="載入中…";
+  try{const d=await api("/api/admin/catalog/skills/"+encodeURIComponent(code));const e=d.editable,ro=d.readonly;
+    const pr=await api("/api/admin/catalog/passrates?skill="+encodeURIComponent(code));
+    box.innerHTML=`<b>${esc(code)} 技能</b> <span class="muted">驗證組合 ${esc(JSON.stringify(ro.verify_combo))}（暫不可在後台改）｜等待評審 ${d.pending_reviews} 份</span>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:6px">
+    <label>名稱<br><input id="kname" style="width:95%" value="${esc(e.name)}"></label>
+    <label>狀態<br><select id="kst"><option value="open">開放</option><option value="coming_soon">即將開放</option></select></label>
+    <label>市場依據說明<br><textarea id="kjd" rows="3" style="width:95%">${esc(e.jd_basis)}</textarea></label>
+    <label>匹配關鍵詞（每行一個）<br><textarea id="kkw" rows="3" style="width:95%">${esc(lines(e.match_keywords))}</textarea></label>
+    <label>評分表（每行一條；有待評審作品時條數不能變）<br><textarea id="kru" rows="4" style="width:95%">${esc(lines(e.rubric))}</textarea></label>
+    <label>必交證據（每行一項）<br><textarea id="kev" rows="3" style="width:95%">${esc(lines(e.evidence))}</textarea></label>
+    <label>學習選題方向（每行一項）<br><textarea id="kle" rows="3" style="width:95%">${esc(lines(e.learn_topics))}</textarea></label></div>
+    <p>原因 <input id="kwhy" size="40" placeholder="2–200 字"> <button class="pri" id="ksave">保存（存新版本）</button></p>
+    <p><b>模板</b></p><table><tbody>${d.templates.map(t=>`<tr><td>${esc(t.code)}</td><td>${esc(t.kind)}／${esc(t.qtype)}</td><td>${esc(t.title)}</td>
+      <td>${t.active?"啟用":"<span class='err'>停用</span>"}</td><td><button data-t="${esc(t.code)}">修改模板</button></td></tr>`).join("")||"<tr><td class='muted'>無</td></tr>"}</tbody></table>
+    <div id="ktpl"></div>
+    <p><b>技能版本</b></p>${verList(d.versions)}
+    <p><b>各題通過率</b> <span class="muted">（通過率＝通過／已出結果；未通過含超時作廢）</span></p>
+    <table><thead><tr><th>題號</th><th>模板</th><th>狀態</th><th>變量</th><th>作答</th><th>通過</th><th>未通過</th><th>待評</th><th>通過率</th></tr></thead><tbody>${
+      pr.items.map(q=>`<tr><td>#${q.id}</td><td>${esc(q.template_code)}</td><td>${esc(q.status)}</td><td class="d">${esc(Object.values(q.variables||{}).join("／"))}</td>
+      <td>${q.done}</td><td>${q.passed}</td><td>${q.failed}</td><td>${q.pending}</td><td>${pct(q.pass_rate)}</td></tr>`).join("")||"<tr><td class='muted' colspan=9>無</td></tr>"}</tbody></table>`;
+    $("kst").value=e.status;bindRestore(box,()=>{openSkill(code);loadCatalog()});
+    box.querySelectorAll("button[data-t]").forEach(b=>b.onclick=()=>openTpl(b.dataset.t,code));
+    $("ksave").onclick=async()=>{const f={name:$("kname").value,status:$("kst").value,jd_basis:$("kjd").value,
+        match_keywords:unl($("kkw").value),rubric:unl($("kru").value),evidence:unl($("kev").value),learn_topics:unl($("kle").value)};
+      const ch={};for(const k in f)if(JSON.stringify(f[k])!==JSON.stringify(k==="name"||k==="jd_basis"?String(e[k]??"").trim():e[k]))ch[k]=f[k];
+      try{const r=await api("/api/admin/catalog/skills/"+encodeURIComponent(code),{method:"PUT",body:JSON.stringify({fields:ch,reason:$("kwhy").value})});
+        alert("已保存 v"+r.version_no+"（改了 "+r.changed.join("、")+"）"+(r.notes.length?"\n"+r.notes.join("\n"):""));openSkill(code);loadCatalog()}
+      catch(err){if(err.message!=="401")alert(err.message)}}}
+  catch(err){if(err.message!=="401")box.innerHTML=`<span class="err">${esc(err.message)}</span>`}}
+async function openTpl(code,skill){const box=$("ktpl");box.innerHTML="載入中…";
+  try{const d=await api("/api/admin/catalog/templates/"+encodeURIComponent(code));const e=d.editable;
+    box.innerHTML=`<div style="border:1px dashed #cbd5e1;padding:8px;margin:6px 0"><b>模板 ${esc(code)}</b> <span class="muted">${esc(d.readonly.kind)}／${esc(d.readonly.qtype)}</span>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px">
+    <label>標題<br><input id="ttitle" style="width:95%" value="${esc(e.title)}"></label>
+    <label>限時（秒）<br><input id="ttime" type="number" value="${e.time_limit_sec}"></label>
+    <label><input type="checkbox" id="tact" ${e.active?"checked":""}> 啟用（停用後不再抽到該模板的題）</label>
+    <label>變量（JSON：{"名稱":["取值",…]}）<br><textarea id="tvar" rows="6" style="width:95%">${esc(JSON.stringify(e.variables,null,1))}</textarea></label>
+    <label>出題要求<br><textarea id="tgen" rows="6" style="width:95%">${esc(e.gen_instructions)}</textarea></label></div>
+    <p>原因 <input id="twhy" size="40" placeholder="2–200 字"> <button class="pri" id="tsave">保存模板（存新版本）</button></p>
+    <b>模板版本</b>${verList(d.versions)}</div>`;
+    bindRestore(box,()=>openSkill(skill));
+    $("tsave").onclick=async()=>{let vars;try{vars=JSON.parse($("tvar").value)}catch(_){alert("變量不是合法 JSON");return}
+      const f={title:$("ttitle").value,time_limit_sec:parseInt($("ttime").value,10),active:$("tact").checked,variables:vars,gen_instructions:$("tgen").value};
+      const ch={};for(const k in f)if(JSON.stringify(f[k])!==JSON.stringify(e[k]))ch[k]=f[k];
+      try{const r=await api("/api/admin/catalog/templates/"+encodeURIComponent(code),{method:"PUT",body:JSON.stringify({fields:ch,reason:$("twhy").value})});
+        alert("已保存 v"+r.version_no+"（改了 "+r.changed.join("、")+"）");openSkill(skill);loadCatalog()}
+      catch(err){if(err.message!=="401")alert(err.message)}}}
+  catch(err){if(err.message!=="401")box.innerHTML=`<span class="err">${esc(err.message)}</span>`}}
+const identTxt=w=>`${esc(w.company)}${w.title?" · "+esc(w.title):""} · ${esc(w.method_name)}`;
+const grantTxt=g=>g?`${esc(g.status_name)}（${esc(g.source_name)}${g.senior?"，資深":""}）`:"未授權";
+async function loadSeeds(){$("smsg").textContent="";$("sdetail").classList.add("hide");const sk=$("ssk").value.trim();
+  try{const d=await api("/api/admin/seed-reviewers?"+new URLSearchParams({q:$("sq").value.trim(),skill:sk}));
+    $("sstagecol").textContent=sk?`${sk} 階段／授權`:"評審授權";
+    $("slist").innerHTML=d.items.map(x=>`<tr><td>${x.user_id}</td><td>${esc(x.phone_masked)}</td>
+      <td>${x.identities.map(identTxt).join("<br>")}</td>
+      <td>${sk?`${esc(x.stage_name)}；${grantTxt(x.grant)}`:(x.grants.map(g=>esc(g.skill_code)+" "+grantTxt(g)).join("<br>")||"無")}</td>
+      <td><button data-s="${x.user_id}">證明與授權</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">沒有已驗證工作身份的用戶</td></tr>`;
+    $("smore").textContent=d.more?"結果較多，只顯示前 100 個":"";
+    $("slist").querySelectorAll("button[data-s]").forEach(b=>b.onclick=()=>seedDetail(+b.dataset.s))}
+  catch(e){if(e.message!=="401")$("smsg").textContent=e.message}}
+function evTxt(w){const e=w.evidence;if(!e)return `<span class="muted">無佐證記錄</span>`;
+  if(w.method==="email")return `公司郵箱域名：<b>${esc(e.email_domain)}</b>`;
+  if(w.method==="social"){const a=e.ai_summary||{};return `${esc(e.kind_name)}；所填公司 ${esc(e.filled_company)}；AI 識別單位 ${esc((a.employers||[]).join("、")||"—")}；月份 ${esc((a.months||[]).join("、")||"—")}；
+    與所填一致：${a.company_match===true?"是":a.company_match===false?"<b class=err>否</b>":"—"}；確認人 ${esc(e.decided_by)} ${esc(dt(e.decided_at))}${e.note?"；備註 "+esc(e.note):""}；原件${e.files_deleted?"已刪":"未刪"}`}
+  if(w.method==="portfolio")return `${esc(e.platform)} 帳號 ${esc(e.account)}；<a href="${esc(e.profile_url)}" target="_blank" rel="noopener noreferrer">主頁</a>；${esc(e.how)}${e.decided_by?" "+esc(e.decided_by):""} ${esc(dt(e.decided_at))}${e.note?"；備註 "+esc(e.note):""}`;
+  return ""}
+async function seedDetail(id){const box=$("sdetail");box.classList.remove("hide");box.innerHTML="載入中…";
+  try{const d=await api("/api/admin/seed-reviewers/"+id);
+    box.innerHTML=`<b>用戶 ${d.user_id}</b>（${esc(d.phone_masked)}）${d.status==="banned"?`<b class="err">已封禁</b>`:""}
+      <p><b>已驗證工作身份與證明</b></p><table><thead><tr><th>#</th><th>身份</th><th>驗證時間</th><th>證明（原件出結論即刪，這裡是保留的摘要）</th></tr></thead><tbody>${
+      d.identities.map(w=>`<tr><td>${w.id}</td><td>${identTxt(w)}</td><td>${esc(dt(w.verified_at))}</td><td class="d">${evTxt(w)}</td></tr>`).join("")||`<tr><td colspan="4" class="muted">沒有已驗證工作身份，不能授權種子評審</td></tr>`}</tbody></table>
+      <p>技能階段：${d.stages.map(x=>esc(x.skill_code)+" "+esc(x.stage_name)).join("，")||"無"}</p>
+      <p><b>評審授權</b></p><table><thead><tr><th>技能</th><th>狀態</th><th>授權人</th><th>備註</th></tr></thead><tbody>${
+      d.grants.map(g=>`<tr><td>${esc(g.skill_code)}</td><td>${grantTxt(g)}</td><td>${esc(g.granted_by)}</td><td class="d">${esc(g.note)}</td></tr>`).join("")||`<tr><td colspan="4" class="muted">無</td></tr>`}</tbody></table>
+      ${d.identities.length&&d.status!=="banned"?`<p><b>按技能授權種子評審</b><br>
+      <label>技能 <select id="sgs">${d.skills.map(k=>`<option value="${esc(k.code)}">${esc(k.code)} ${esc(k.name)}</option>`).join("")}</select></label>
+      <label>依據 <select id="sgi">${d.identities.map(w=>`<option value="${w.id}">#${w.id} ${identTxt(w)}</option>`).join("")}</select></label><br>
+      <label>核實依據（必填，寫明看過哪些作品、為何能評該技能） <input id="sgn" size="60" maxlength="150"></label>
+      <button id="sgb">授權（待校準）</button></p><p id="sgm" class="err"></p>`:""}`;
+    if($("ssk").value.trim()&&$("sgs"))$("sgs").value=$("ssk").value.trim();
+    if($("sgb"))$("sgb").onclick=async()=>{$("sgm").textContent="";
+      try{await api(`/api/admin/seed-reviewers/${id}/grant`,{method:"POST",body:JSON.stringify({skill_code:$("sgs").value,identity_id:+$("sgi").value,note:$("sgn").value.trim()})});
+        alert("已授權，該用戶需先通過校準考核才可接單");await loadSeeds();seedDetail(id)}
+      catch(e){if(e.message!=="401")$("sgm").textContent=e.message}}}
+  catch(e){if(e.message!=="401")box.innerHTML=`<span class="err">${esc(e.message)}</span>`}}
+$("sgo").onclick=loadSeeds;
+$("kgo").onclick=loadCatalog;
+$("reload").onclick=loadTodo;
+$("fgo").onclick=()=>{off=0;loadAudit()};
+$("aprev").onclick=()=>{off=Math.max(0,off-PAGE);loadAudit()};
+$("anext").onclick=()=>{off+=PAGE;loadAudit()};
+function start(){show(true);loadTodo();loadUsage();loadMarket();loadCatalog();loadSeeds();loadAudit()}
+if(sess())start();else show(false);
+</script></body></html>

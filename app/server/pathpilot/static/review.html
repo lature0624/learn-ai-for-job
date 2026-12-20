@@ -1,0 +1,129 @@
+<!doctype html>
+<!-- M9-2：可沿用後台首頁帳號會話（pp_admin_sess）。用途：Transkill 後台作品題評審頁（M4-6b，2026-12-01）。只許本機訪問；數據接口需後台口令（只存本標籤頁 sessionStorage）。
+     操作：載入待評審 → 點一份答卷 → 看簡報／成品／過程文件／說明／AI 預檢參考 → 評分表逐條 1–4 級＋理由、成品逐項判斷、總評 → 提交。
+     通過口徑與後端 review.decide 一致：每條 ≥3 且每項成品都符合；超過評審時限的答卷標紅。 -->
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Transkill 作品題評審</title>
+<style>
+body{font:14px/1.55 system-ui,sans-serif;margin:0;color:#222;background:#f6f7f9}
+header{background:#1f2937;color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header input{padding:4px 6px}
+main{display:grid;grid-template-columns:260px 1fr 420px;gap:12px;padding:12px}
+section{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:10px;min-width:0}
+h3{margin:0 0 8px;font-size:15px}h4{margin:12px 0 4px;font-size:14px}
+.row{cursor:pointer;padding:5px 6px;border-radius:4px;border-bottom:1px solid #f3f4f6}
+.row:hover{background:#eef2ff}.row.on{background:#c7d2fe}.row.over{color:#b91c1c;font-weight:600}
+.tag{display:inline-block;font-size:11px;padding:0 5px;border-radius:3px;background:#e5e7eb;margin-left:4px}
+.tag.red{background:#fee2e2;color:#b91c1c}.tag.green{background:#dcfce7;color:#15803d}
+.media img,.media video{max-width:100%;max-height:360px;display:block;margin:4px 0;border:1px solid #e5e7eb}
+.card{border:1px solid #e5e7eb;border-radius:6px;padding:6px 8px;margin-bottom:6px}
+.crit textarea,.dv textarea,#summary{width:100%;box-sizing:border-box;min-height:44px}
+.crit select{display:block;margin:4px 0}
+button{cursor:pointer;padding:4px 10px}.pri{background:#2563eb;color:#fff;border:0;border-radius:4px;padding:6px 14px}
+.muted{color:#6b7280;font-size:12px}.err{color:#b91c1c;white-space:pre-wrap}.ok{color:#15803d}
+.ref{background:#fffbeb;border-color:#fde68a}
+pre{white-space:pre-wrap;font-size:12px;background:#f9fafb;padding:6px;margin:0}
+ul{margin:2px 0;padding-left:20px}
+</style></head><body>
+<header><b>作品題評審</b>
+<label>口令 <input id="tok" type="password" size="18"></label>
+<label>評審人 <input id="who" size="8" placeholder="姓名"></label>
+<button id="login">載入待評審</button><span id="hmsg" class="muted"></span></header>
+<main>
+<section><h3>等待評審</h3><div id="list" class="muted">輸入口令後載入</div></section>
+<section><h3 id="title">—</h3><div id="mat" class="muted">從左側選一份答卷</div></section>
+<section><h3>評審</h3><div id="form" class="muted">—</div></section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const LV={1:"1 不合格",2:"2 勉強",3:"3 合格",4:"4 優秀"};
+const S={aid:null,d:null};
+$("tok").value=sessionStorage.getItem("pp_admin_tok")||"";$("who").value=sessionStorage.getItem("pp_admin_who")||"";
+function hdr(json){const ss=sessionStorage.getItem("pp_admin_sess");const h=ss?{"X-Admin-Session":ss}:{"X-Admin-Token":$("tok").value,"X-Admin-Name":$("who").value||"reviewer"};if(json)h["Content-Type"]="application/json";return h}
+async function api(path,opt={}){const r=await fetch(path,{...opt,headers:hdr(!!opt.body)});
+  const ct=r.headers.get("content-type")||"";const d=ct.includes("json")?await r.json():null;
+  if(!r.ok)throw new Error((d&&d.detail?(typeof d.detail==="string"?d.detail:JSON.stringify(d.detail)):"HTTP "+r.status));return d}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const t=s=>s?new Date(s).toLocaleString("zh-CN",{hour12:false}):"—";
+const PC={done:"AI 預檢已完成",pending:"AI 預檢中",stuck:"AI 預檢失敗"};
+async function loadList(){
+  sessionStorage.setItem("pp_admin_tok",$("tok").value);sessionStorage.setItem("pp_admin_who",$("who").value);
+  $("hmsg").textContent="載入中…";
+  try{const d=await api("/api/admin/reviews");
+    $("list").innerHTML=d.items.length?d.items.map(x=>`<div class="row ${x.overdue?"over":""} ${x.id===S.aid?"on":""}" data-id="${x.id}">#${x.id} ${esc(x.skill_code)}
+      <span class="tag ${x.overdue?"red":""}">${x.overdue?"已超時":"已等"} ${x.hours_waiting??"—"} 小時</span><br>
+      <span class="muted">交卷 ${t(x.finished_at)} · ${PC[x.precheck]||x.precheck}</span></div>`).join(""):"沒有等待評審的答卷";
+    document.querySelectorAll(".row").forEach(e=>e.onclick=()=>openA(+e.dataset.id));
+    $("hmsg").textContent=`共 ${d.items.length} 份，超時 ${d.overdue} 份（時限 ${d.hours} 小時）`}
+  catch(e){$("hmsg").textContent="失敗："+e.message}}
+$("login").onclick=loadList;
+function media(f){if(!f.url)return`<div class="muted">${esc(f.name)}（${esc(f.ftype)}，不提供在線查看）</div>`;
+  if(f.media==="image")return`<img src="${esc(f.url)}" alt="${esc(f.name)}" loading="lazy">`;
+  if(f.media==="video")return`<video src="${esc(f.url)}" controls preload="metadata"></video>`;
+  return`<a href="${esc(f.url)}" target="_blank" rel="noopener">打開 ${esc(f.name)}</a>`}
+function fileCard(f){return`<div class="card"><b>${esc(f.name)}</b> <span class="muted">${esc(f.role)} · ${esc(f.ftype)}${f.width?` · ${f.width}×${f.height}`:""}${f.duration_sec?` · ${f.duration_sec}s`:""}</span><div class="media">${media(f)}</div></div>`}
+function list(a){return a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:'<span class="muted">—</span>'}
+async function openA(aid){S.aid=aid;document.querySelectorAll(".row").forEach(e=>e.classList.toggle("on",+e.dataset.id===aid));
+  $("mat").innerHTML="載入中…";$("form").innerHTML="";
+  let d;try{d=S.d=await api(`/api/admin/reviews/${aid}`)}catch(e){$("mat").innerHTML=`<div class="err">${esc(e.message)}</div>`;return}
+  $("title").innerHTML=`#${d.id} ${esc(d.skill_code)} · 題 ${d.question_id} ${d.overdue?'<span class="tag red">已超時</span>':""}`;
+  const b=d.brief||{},dr=d.draft||{},map=dr.deliverables||{},byId=Object.fromEntries(d.files.map(f=>[f.id,f])),used=new Set();
+  let h=`<div class="muted">開始 ${t(d.started_at)} · 交卷 ${t(d.finished_at)} · 評審截止 ${t(d.due_at)}</div>
+    ${d.live?`<h4>現場題 · 本次任務</h4><div class="card"><div><b>挑戰碼</b>：<b style="font-size:20px;letter-spacing:4px">${esc(d.live.code)}</b>（視頻開頭和結尾應出示）</div>
+      <pre>${esc(d.live.statement)}</pre><div class="muted">參數：${esc(JSON.stringify(d.live.params||{}))}</div><div>${esc(d.live.expect)}</div>
+      ${(d.live_flags||[]).length?`<div class="err"><b>疑點</b>${list(d.live_flags)}</div>`:""}</div>`:""}
+    <h4>題目</h4><div>${esc(d.stem)}</div>
+    <h4>簡報</h4><div>${["brand","audience","goal"].filter(k=>b[k]).map(k=>`<div><b>${{brand:"品牌",audience:"受眾",goal:"目標"}[k]}</b>：${esc(b[k])}</div>`).join("")}
+    <div><b>必須有</b>${list(b.must_have)}</div><div><b>不能有</b>${list(b.must_not)}</div></div>
+    <h4>成品</h4>`;
+  for(const v of d.deliverables){const ids=(map[v.no]||map[String(v.no)]||[]);ids.forEach(i=>used.add(+i));
+    h+=`<div class="card"><b>成品 ${v.no}：${esc(v.name)}</b> <span class="muted">${esc(v.media)} · ${esc(v.spec)}</span>
+      ${ids.length?ids.map(i=>byId[i]?`<div class="media">${media(byId[i])}</div>`:`<div class="err">文件 ${esc(i)} 已刪除</div>`).join(""):'<div class="err">未對應任何文件</div>'}</div>`}
+  const rest=d.files.filter(f=>!used.has(f.id));
+  h+=`<h4>過程文件及其他上傳（${rest.length}）</h4>${d.process_required.length?`<div class="muted">要求的過程材料：${d.process_required.map(esc).join("、")}</div>`:""}${rest.map(fileCard).join("")||'<span class="muted">—</span>'}
+    <h4>說明</h4><pre>${esc(dr.note)||"—"}</pre>
+    <h4>生成記錄（考生填寫）</h4><pre>${esc(dr.record)||"—"}</pre>
+    <h4>外部鏈接</h4>${dr.links&&dr.links.length?`<ul>${dr.links.map(u=>`<li>${esc(u)}</li>`).join("")}</ul>`:'<span class="muted">—</span>'}
+    <h4>題內生成（${d.generations.length}）</h4>${d.generations.map(g=>`<div class="card"><span class="muted">#${g.id} ${esc(g.kind)} · ${esc(g.status)}</span><pre>${esc(g.prompt)}</pre></div>`).join("")||'<span class="muted">—</span>'}
+    <h4>機器檢查</h4>${d.machine_check.length?`<ul>${d.machine_check.map(c=>`<li>${c.ok===false?"❌":"✅"} ${esc(c.name||c.label||c.msg||JSON.stringify(c))}${c.detail?` <span class="muted">${esc(c.detail)}</span>`:""}</li>`).join("")}</ul>`:'<span class="muted">—</span>'}`;
+  $("mat").innerHTML=h;renderForm()}
+function renderForm(){const d=S.d,p=d.precheck||{};
+  const pcC=Object.fromEntries((p.criteria||[]).map(c=>[c.no,c])),pcD=Object.fromEntries((p.deliverables||[]).map(c=>[c.no,c]));
+  let h=`<div class="card ref"><b>AI 預檢（僅供參考，不決定是否通過、不發給考生）</b> <span class="tag">${PC[p.state]||p.state}</span>
+    ${p.summary?`<div>${esc(p.summary)}</div>`:""}${p.doubts&&p.doubts.length?`<div><b>疑點</b>${list(p.doubts)}</div>`:""}</div>`;
+  if(d.review){const r=d.review;$("form").innerHTML=h+`<div class="card"><b>已評審：${d.passed?'<span class="ok">通過</span>':'<span class="err">未通過</span>'}</b>
+    <div class="muted">${esc(r.reviewer)} · ${t(r.reviewed_at)}</div>${r.criteria.map(c=>`<div>${c.no}. ${esc(c.name)}：${esc(c.level_name)}（${esc(c.reason)}）</div>`).join("")}
+    ${r.deliverables.map(v=>`<div>成品 ${v.no}：${v.ok?"符合":"不符合"} ${esc(v.reason)}</div>`).join("")}<div>總評：${esc(r.summary)}</div></div>`;return}
+  if(!d.pending_review){$("form").innerHTML=h+'<div class="muted">該答卷不在等待評審狀態</div>';return}
+  if(!d.rubric.length){$("form").innerHTML=h+'<div class="err">該技能沒有評分表，無法評審</div>';return}
+  h+=`<h4>評分表（每條 ≥3 才算通過）</h4>`+d.rubric.map((name,i)=>{const n=i+1,a=pcC[n];
+    return`<div class="card crit" data-no="${n}"><b>${n}. ${esc(name)}</b>
+      ${a?`<div class="muted">AI 參考：${esc(a.level_name||a.level)} — ${esc(a.reason)}</div>`:""}
+      <select><option value="">選擇級別</option>${[1,2,3,4].map(l=>`<option value="${l}">${LV[l]}</option>`).join("")}</select>
+      <textarea placeholder="理由（必填）" maxlength="500"></textarea></div>`}).join("");
+  if(d.deliverables.length)h+=`<h4>成品逐項判斷</h4>`+d.deliverables.map(v=>{const a=pcD[v.no];
+    return`<div class="card dv" data-no="${v.no}"><b>成品 ${v.no}：${esc(v.name)}</b>
+      ${a?`<div class="muted">AI 參考：${a.ok?"符合":"不符合"} — ${esc(a.reason)}</div>`:""}
+      <label><input type="radio" name="dv${v.no}" value="1"> 符合</label> <label><input type="radio" name="dv${v.no}" value="0"> 不符合</label>
+      <textarea placeholder="原因（不符合時必填）" maxlength="500"></textarea></div>`}).join("");
+  h+=`<h4>總評</h4><textarea id="summary" maxlength="1000" placeholder="總評（必填，會發給考生）"></textarea>
+    <div id="verdict" class="muted" style="margin:6px 0">—</div><button class="pri" id="submit">提交評審結果</button><div id="smsg"></div>`;
+  $("form").innerHTML=h;$("form").oninput=$("form").onchange=verdict;$("submit").onclick=submit}
+function collect(){return{criteria:[...document.querySelectorAll(".crit")].map(e=>({no:+e.dataset.no,level:e.querySelector("select").value?+e.querySelector("select").value:null,reason:e.querySelector("textarea").value.trim()})),
+  deliverables:[...document.querySelectorAll(".dv")].map(e=>{const r=e.querySelector("input:checked");return{no:+e.dataset.no,ok:r?r.value==="1":null,reason:e.querySelector("textarea").value.trim()}}),
+  summary:$("summary").value.trim()}}
+function verdict(){const b=collect();if(b.criteria.some(c=>!c.level)||b.deliverables.some(v=>v.ok===null)){$("verdict").textContent="未填完";return}
+  const pass=b.criteria.every(c=>c.level>=3)&&b.deliverables.every(v=>v.ok);
+  $("verdict").innerHTML=pass?'按當前填寫：<b class="ok">通過</b>':'按當前填寫：<b class="err">未通過</b>'}
+async function submit(){const b=collect();
+  if(!confirm(`確認提交 #${S.aid} 的評審結果？提交後不能修改。`))return;
+  $("submit").disabled=true;$("smsg").textContent="提交中…";
+  try{const r=await api(`/api/admin/reviews/${S.aid}`,{method:"POST",body:JSON.stringify(b)});
+    $("smsg").innerHTML=`<div class="${r.passed?"ok":"err"}">${esc(r.reason)}</div>${r.stage_change&&r.stage_change.upgraded?`<div class="ok">考生階梯：${esc(r.stage_change.before_name)} → ${esc(r.stage_change.after_name)}</div>`:""}`;
+    await loadList();await openA(S.aid)}
+  catch(e){$("smsg").innerHTML=`<div class="err">${esc(e.message)}</div>`;$("submit").disabled=false}}
+
+// M9-2（2026-12-02）：同一標籤頁已在後台首頁 /api/admin/home 登錄帳號時，改用會話、隱藏口令欄並自動載入
+if(sessionStorage.getItem("pp_admin_sess")){$("tok").parentNode.style.display="none";$("who").parentNode.style.display="none";$("hmsg").insertAdjacentHTML("beforebegin",'<a href="/api/admin/home" style="color:#bfdbfe">← 後台首頁</a>');$("login").click()}
+</script></body></html>

@@ -1,0 +1,8 @@
+name: 题目 / Question
+description: 题目有错，或想出一道新题
+labels: [题目]
+body:
+  - { type: dropdown, id: kind, attributes: { label: 类型, options: [题目有错, 不符合真实工作, 出一道新题] }, validations: { required: true } }
+  - { type: input, id: skill, attributes: { label: 技能编号或名称, placeholder: 例如 F1-1 } }
+  - { type: textarea, id: body, attributes: { label: 说明, description: 新题请写：客户要什么、给什么材料、哪三个问题必须问清 }, validations: { required: true } }
+  - { type: input, id: source, attributes: { label: 来源和许可证, description: 引用了别人的内容时必填 } }

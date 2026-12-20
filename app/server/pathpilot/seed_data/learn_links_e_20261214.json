@@ -1,0 +1,456 @@
+{
+ "generated": "2026-12-14",
+ "note": "M17-8② 路線 E 平台初始學習鏈接；B站／YouTube 公開免費視頻，按切題、播放量、時長挑選；B站條目核對過標題、簡介與分集（部分簡介為空，只核對標題），YouTube 只核對標題與頻道，沒有逐條看完；搬運、以領資料引流的不收；配電、製冷、上鎖掛牌只作識別用途",
+ "items": [
+  {
+   "skill": "E0-1",
+   "url": "https://www.bilibili.com/video/BV1EP4y1E7BC",
+   "title": "3D 动画看服务器拆装全过程",
+   "lang": "zh",
+   "duration_sec": 699,
+   "reason": "用 3D 动画演示服务器怎么拆、怎么装，没摸过真机的先看这条，认清各部件的位置。",
+   "channel": "It_server技术分享"
+  },
+  {
+   "skill": "E0-1",
+   "url": "https://www.bilibili.com/video/BV16J4m1E7xi",
+   "title": "服务器日常维护规范：更换硬盘",
+   "lang": "zh",
+   "duration_sec": 246,
+   "reason": "按维护规范演示换硬盘，4 分钟。看完可以对照自己的步骤少了哪一步。",
+   "channel": "战新云堂"
+  },
+  {
+   "skill": "E0-1",
+   "url": "https://www.bilibili.com/video/BV14r421E7m4",
+   "title": "服务器日常维护规范：更换内存",
+   "lang": "zh",
+   "duration_sec": 329,
+   "reason": "按维护规范演示换内存，和换硬盘那条是同一个系列，适合连着看。",
+   "channel": "战新云堂"
+  },
+  {
+   "skill": "E0-1",
+   "url": "https://www.bilibili.com/video/BV165L2zWEjn",
+   "title": "热插拔需要满足什么条件",
+   "lang": "zh",
+   "duration_sec": 399,
+   "reason": "专讲热插拔的前提条件：不是所有部件都能直接拔，动手前要先确认。",
+   "channel": "阵列存储专家"
+  },
+  {
+   "skill": "E0-1",
+   "url": "https://www.youtube.com/watch?v=AcCiDR5cuIk",
+   "title": "Dissecting a Server and Its Components",
+   "lang": "en",
+   "duration_sec": 989,
+   "reason": "English, 16 minutes: a data centre team takes a server apart and goes through its components.",
+   "channel": "Custodian Data Centres"
+  },
+  {
+   "skill": "E0-2",
+   "url": "https://www.bilibili.com/video/BV1Rh411W7ex",
+   "title": "机架式服务器怎么放进机柜",
+   "lang": "zh",
+   "duration_sec": 229,
+   "reason": "售后工程师演示服务器上架和注意事项，不到 4 分钟，适合第一次上架前看。",
+   "channel": "IT绿灯侠"
+  },
+  {
+   "skill": "E0-2",
+   "url": "https://www.bilibili.com/video/BV17C64BgEe6",
+   "title": "服务器导轨安装和上架",
+   "lang": "zh",
+   "duration_sec": 420,
+   "reason": "演示导轨安装和上架过程，可以和上一条对照着看。",
+   "channel": "不知名的七月"
+  },
+  {
+   "skill": "E0-2",
+   "url": "https://www.bilibili.com/video/BV1xd4y1t7gz",
+   "title": "单模光纤与多模光纤的区别",
+   "lang": "zh",
+   "duration_sec": 186,
+   "reason": "3 分钟讲清单模和多模的区别，选光纤跳线前先看这条。",
+   "channel": "ENJOYLink欢联布线专家"
+  },
+  {
+   "skill": "E0-2",
+   "url": "https://www.bilibili.com/video/BV1cJJ8zDE6e",
+   "title": "压水晶头详细教程",
+   "lang": "zh",
+   "duration_sec": 958,
+   "reason": "从头演示压网线水晶头，适合买一把压线钳跟着练。",
+   "channel": "小朱做智能"
+  },
+  {
+   "skill": "E0-2",
+   "url": "https://www.youtube.com/watch?v=lhz8cn0PEv4",
+   "title": "Cabling Basics: Patching in a Small Rack",
+   "lang": "en",
+   "duration_sec": 1097,
+   "reason": "English, 18 minutes: basic patching and cabling in a small business or home rack.",
+   "channel": "TCI Productions"
+  },
+  {
+   "skill": "E0-3",
+   "url": "https://www.bilibili.com/video/BV1B94y1f7y1",
+   "title": "服务器远程管理工具 BMC 使用讲解",
+   "lang": "zh",
+   "duration_sec": 914,
+   "reason": "从认识 BMC、配置地址讲到常见操作和故障处理，是看硬件事件前的基础。",
+   "channel": "尚诚云课堂"
+  },
+  {
+   "skill": "E0-3",
+   "url": "https://www.bilibili.com/video/BV1DY4y1W7kY",
+   "title": "IPMI 命令操作演示",
+   "lang": "zh",
+   "duration_sec": 647,
+   "reason": "厂商演示 IPMI 命令怎么用，适合学会 BMC 网页之后再看。",
+   "channel": "新华三资料速递"
+  },
+  {
+   "skill": "E0-3",
+   "url": "https://www.bilibili.com/video/BV1KHEt6qEgw",
+   "title": "Linux 命令 journalctl 怎么用",
+   "lang": "zh",
+   "duration_sec": 360,
+   "reason": "讲怎样过滤内核日志、缩小问题范围和实时查看日志，6 分钟，零基础可看。",
+   "channel": "全栈二把刀"
+  },
+  {
+   "skill": "E0-3",
+   "url": "https://www.bilibili.com/video/BV1rLN26jEU8",
+   "title": "用 smartctl 和 hdparm 检查硬盘健康",
+   "lang": "zh",
+   "duration_sec": 162,
+   "reason": "讲怎样读硬盘的自检数据，例如通电时间和重映射扇区，用来提早发现快坏的盘。",
+   "channel": "全栈二把刀"
+  },
+  {
+   "skill": "E0-3",
+   "url": "https://www.youtube.com/watch?v=0dG3vUYt7Uk",
+   "title": "journalctl Basics: Check Your Linux Logs",
+   "lang": "en",
+   "duration_sec": 1174,
+   "reason": "English, 20 minutes: journalctl basics for reading Linux logs, from Learn Linux TV.",
+   "channel": "Learn Linux TV"
+  },
+  {
+   "skill": "E0-4",
+   "url": "https://www.bilibili.com/video/BV1xu411f7UW",
+   "title": "IPv4 地址和子网掩码",
+   "lang": "zh",
+   "duration_sec": 687,
+   "reason": "讲清 IPv4 地址和子网掩码，是排查网络问题前必须懂的基础。",
+   "channel": "技术蛋老师"
+  },
+  {
+   "skill": "E0-4",
+   "url": "https://www.bilibili.com/video/BV1Yx4y147tg",
+   "title": "交换机的工作原理：二层和三层有什么不同",
+   "lang": "zh",
+   "duration_sec": 578,
+   "reason": "对比集线器、二层交换机和三层交换机，看完再学 VLAN 会容易很多。",
+   "channel": "技术蛋老师"
+  },
+  {
+   "skill": "E0-4",
+   "url": "https://www.bilibili.com/video/BV1SY4y1k7zT",
+   "title": "如何快速排除网络故障",
+   "lang": "zh",
+   "duration_sec": 508,
+   "reason": "8 分钟讲网络故障的排查思路，适合配合本技能的练习题一起看。",
+   "channel": "T-888"
+  },
+  {
+   "skill": "E0-4",
+   "url": "https://www.bilibili.com/video/BV1JM4y1h7xP",
+   "title": "网络丢包的原因和排错流程",
+   "lang": "zh",
+   "duration_sec": 1031,
+   "reason": "专讲丢包的原因和排错流程，偏进阶，有基础再看。",
+   "channel": "NET吴老师"
+  },
+  {
+   "skill": "E0-4",
+   "url": "https://www.youtube.com/watch?v=dovuPm3dGhc",
+   "title": "Network Troubleshooting Methodology",
+   "lang": "en",
+   "duration_sec": 484,
+   "reason": "English, 8 minutes: a step-by-step network troubleshooting method from the Network+ course.",
+   "channel": "Professor Messer"
+  },
+  {
+   "skill": "E0-5",
+   "url": "https://www.bilibili.com/video/BV1xwYHzTEH8",
+   "title": "安全培训：挂牌上锁",
+   "lang": "zh",
+   "duration_sec": 273,
+   "reason": "4 分多钟了解挂牌上锁是怎么回事。上锁和检修要由授权人员做，这里只要求看懂。",
+   "channel": "安全小视频公众号"
+  },
+  {
+   "skill": "E0-5",
+   "url": "https://www.bilibili.com/video/BV1XS4y1b7u2",
+   "title": "七氟丙烷气体灭火系统",
+   "lang": "zh",
+   "duration_sec": 300,
+   "reason": "机房常见的气体灭火系统，5 分钟了解它的组成，明白为什么报警后要马上撤离。",
+   "channel": "叩舍"
+  },
+  {
+   "skill": "E0-5",
+   "url": "https://www.bilibili.com/video/BV14pxX6bE37",
+   "title": "机房气体灭火：运维安全与防误喷",
+   "lang": "zh",
+   "duration_sec": 2052,
+   "reason": "讲双信号确认、30 秒倒计时、紧急启停和防误喷，较长，适合准备进机房工作的人。",
+   "channel": "DatabasePro"
+  },
+  {
+   "skill": "E0-5",
+   "url": "https://www.bilibili.com/video/BV1rz4y1N7kP",
+   "title": "数据中心紧急事件处理规范",
+   "lang": "zh",
+   "duration_sec": 1082,
+   "reason": "专讲数据中心遇到紧急事件时的处理规范，适合看完基础安全内容之后再看。",
+   "channel": "前沿蓝云"
+  },
+  {
+   "skill": "E0-5",
+   "url": "https://www.youtube.com/watch?v=o5CWnUFsevo",
+   "title": "What Is Lockout Tagout? The 4 Steps",
+   "lang": "en",
+   "duration_sec": 202,
+   "reason": "English, 3 minutes: what lockout tagout is, explained in four steps. Awareness only.",
+   "channel": "Ally Safety"
+  },
+  {
+   "skill": "E1-1",
+   "url": "https://www.bilibili.com/video/BV1EA4y1o7Q3",
+   "title": "机房日常巡检",
+   "lang": "zh",
+   "duration_sec": 236,
+   "reason": "4 分钟看一次机房日常巡检，先对值班工作有个印象。",
+   "channel": "韩式蛋炒饭的危机"
+  },
+  {
+   "skill": "E1-1",
+   "url": "https://www.bilibili.com/video/BV17ctH6FEPJ",
+   "title": "日常巡检、预防性维护和故障处理的区别",
+   "lang": "zh",
+   "duration_sec": 577,
+   "reason": "讲清巡检、维护和故障处理各管什么，帮你判断手上的事该按哪种流程走。",
+   "channel": "DatabasePro"
+  },
+  {
+   "skill": "E1-1",
+   "url": "https://www.bilibili.com/video/BV1xqi7BmEbb",
+   "title": "动环监控系统的原理和组成",
+   "lang": "zh",
+   "duration_sec": 694,
+   "reason": "讲机房动环监控由哪些部分组成，看懂告警是从哪里来的。",
+   "channel": "图解弱电"
+  },
+  {
+   "skill": "E1-1",
+   "url": "https://www.bilibili.com/video/BV1NXeFz2Epm",
+   "title": "线上故障处理流程和思路",
+   "lang": "zh",
+   "duration_sec": 519,
+   "reason": "从开发团队的角度讲线上故障的标准处理流程，可借鉴到机房值班和工单。",
+   "channel": "黄金小菜一碟"
+  },
+  {
+   "skill": "E1-1",
+   "url": "https://www.youtube.com/watch?v=wUqVtNairz4",
+   "title": "How to Define Incident Severity Levels",
+   "lang": "en",
+   "duration_sec": 368,
+   "reason": "English, 6 minutes: how to define incident severity levels for a service desk.",
+   "channel": "InvGate"
+  },
+  {
+   "skill": "E1-2",
+   "url": "https://www.bilibili.com/video/BV1XL411N7hK",
+   "title": "数据中心供电系统和服务器冗余电源",
+   "lang": "zh",
+   "duration_sec": 628,
+   "reason": "从数据中心供电讲到服务器的冗余电源设计，适合先建立整体概念。",
+   "channel": "It_server技术分享"
+  },
+  {
+   "skill": "E1-2",
+   "url": "https://www.bilibili.com/video/BV1vS411c7zi",
+   "title": "数据中心 2N 架构是什么",
+   "lang": "zh",
+   "duration_sec": 164,
+   "reason": "不到 3 分钟讲 2N 架构，帮你理解为什么要核对 A、B 两路供电。",
+   "channel": "老谢讲数据中心"
+  },
+  {
+   "skill": "E1-2",
+   "url": "https://www.bilibili.com/video/BV1Nu4y1r746",
+   "title": "不间断电源 UPS 的工作原理",
+   "lang": "zh",
+   "duration_sec": 863,
+   "reason": "讲 UPS 的工作原理。只为看懂面板和告警，不要自己拆开 UPS。",
+   "channel": "隼眼透视"
+  },
+  {
+   "skill": "E1-2",
+   "url": "https://www.bilibili.com/video/BV1fraU6nEHg",
+   "title": "市电中断时双路切换怎样工作",
+   "lang": "zh",
+   "duration_sec": 1539,
+   "reason": "讲市电、ATS、UPS、STS 和发电机的切换次序，偏进阶；切换操作由持证人员做。",
+   "channel": "DatabasePro"
+  },
+  {
+   "skill": "E1-2",
+   "url": "https://www.youtube.com/watch?v=QtOyye8fYNk",
+   "title": "Data Center Power Chain Animation",
+   "lang": "en",
+   "duration_sec": 388,
+   "reason": "English, 6 minutes: an animation of the data center power chain. Good for a first overview.",
+   "channel": "TechTrainerNJ"
+  },
+  {
+   "skill": "E1-3",
+   "url": "https://www.bilibili.com/video/BV1ia4y1Z7wu",
+   "title": "数据中心的冷通道和热通道是什么",
+   "lang": "zh",
+   "duration_sec": 192,
+   "reason": "3 分钟讲冷通道和热通道，是找热点和气流问题的基础。",
+   "channel": "新尚品邹女士"
+  },
+  {
+   "skill": "E1-3",
+   "url": "https://www.bilibili.com/video/BV1LysW6oEPR",
+   "title": "AI 机柜为什么要用液冷",
+   "lang": "zh",
+   "duration_sec": 812,
+   "reason": "3D 动画讲冷板、快接头和 CDU，英文配音、中英字幕，适合第一次接触液冷的人。",
+   "channel": "鉄饭碗"
+  },
+  {
+   "skill": "E1-3",
+   "url": "https://www.bilibili.com/video/BV1D6EY6fEeZ",
+   "title": "液冷工程实践：CDU、冷却液和漏液检测",
+   "lang": "zh",
+   "duration_sec": 1263,
+   "reason": "讲 CDU、冷却液选型、漏液检测和日常维护难点，偏进阶。",
+   "channel": "DatabasePro"
+  },
+  {
+   "skill": "E1-3",
+   "url": "https://www.bilibili.com/video/BV14K421b7Z6",
+   "title": "机房精密空调基础和常见故障",
+   "lang": "zh",
+   "duration_sec": 419,
+   "reason": "7 分钟讲精密空调的基础理论和常见故障，学会识别和上报就够，维修交给专业人员。",
+   "channel": "BayesDL"
+  },
+  {
+   "skill": "E1-3",
+   "url": "https://www.youtube.com/watch?v=vZkA0z9JRgw",
+   "title": "Data Center Cooling and Cold Aisle Containment",
+   "lang": "en",
+   "duration_sec": 625,
+   "reason": "English, 10 minutes: how data centres are cooled, including cold aisle containment.",
+   "channel": "The Engineering Mindset"
+  },
+  {
+   "skill": "E1-4",
+   "url": "https://www.bilibili.com/video/BV17iqfBWEwf",
+   "title": "逐行看懂 nvidia-smi 的结果",
+   "lang": "zh",
+   "duration_sec": 875,
+   "reason": "一行行解释 nvidia-smi 的输出，做本技能练习前先看这条。",
+   "channel": "荒野芯智观察"
+  },
+  {
+   "skill": "E1-4",
+   "url": "https://www.bilibili.com/video/BV1wu4m1N7ET",
+   "title": "GPU 服务器压力测试：gpu burn 和 cpu burn",
+   "lang": "zh",
+   "duration_sec": 943,
+   "reason": "在 A100 服务器上做压力测试，简介附有代码链接，可以照着看每一步。",
+   "channel": "五道口纳什"
+  },
+  {
+   "skill": "E1-4",
+   "url": "https://www.bilibili.com/video/BV1qMHr6eEXx",
+   "title": "GPU 掉卡和 Xid 错误怎么排查",
+   "lang": "zh",
+   "duration_sec": 284,
+   "reason": "讲 Xid 错误码怎么查、怎样分级处理，5 分钟，适合学会看日志之后再看。",
+   "channel": "内核聊内核"
+  },
+  {
+   "skill": "E1-4",
+   "url": "https://www.bilibili.com/video/BV1WokRYrEZw",
+   "title": "RDMA、RoCE 和 InfiniBand 入门",
+   "lang": "zh",
+   "duration_sec": 500,
+   "reason": "8 分钟讲 RDMA、RoCE 和 InfiniBand 的关系，帮你理解多机训练为什么离不开网络。",
+   "channel": "云计算科普研究所"
+  },
+  {
+   "skill": "E1-4",
+   "url": "https://www.youtube.com/watch?v=DHRLd9xDAbI",
+   "title": "Monitor and Manage GPUs with nvidia-smi",
+   "lang": "en",
+   "duration_sec": 716,
+   "reason": "English, 12 minutes: monitoring and managing GPUs with the nvidia-smi command.",
+   "channel": "Liv4IT"
+  },
+  {
+   "skill": "E1-5",
+   "url": "https://www.bilibili.com/video/BV17s4y1J7rG",
+   "title": "技术文档该怎么写",
+   "lang": "zh",
+   "duration_sec": 1812,
+   "reason": "阿里工程师讲技术文档的写法，写排查报告和操作手册前值得看完。",
+   "channel": "阿里技术_AlibabaTech"
+  },
+  {
+   "skill": "E1-5",
+   "url": "https://www.bilibili.com/video/BV15zm3BGEpV",
+   "title": "6 分钟学会 5why 分析法",
+   "lang": "zh",
+   "duration_sec": 364,
+   "reason": "讲怎样一路追问到根源，适合写排查报告的原因部分之前看。",
+   "channel": "莫竹卿"
+  },
+  {
+   "skill": "E1-5",
+   "url": "https://www.bilibili.com/video/BV1h3J4zbE5u",
+   "title": "根因分析的步骤和案例",
+   "lang": "zh",
+   "duration_sec": 1068,
+   "reason": "讲根因分析的关键步骤，后面有一个工厂错混料的案例，可以照着结构写自己的报告。",
+   "channel": "张永彬项目管理"
+  },
+  {
+   "skill": "E1-5",
+   "url": "https://www.bilibili.com/video/BV1hs4y1N783",
+   "title": "什么是根本原因分析（RCA）",
+   "lang": "zh",
+   "duration_sec": 184,
+   "reason": "3 分钟入门，先弄清根因分析是什么、有什么用，再看上一条的案例。",
+   "channel": "优思学苑六西格玛"
+  },
+  {
+   "skill": "E1-5",
+   "url": "https://www.youtube.com/watch?v=sRr9Zic3_T8",
+   "title": "How to Use the 5 Whys Method",
+   "lang": "en",
+   "duration_sec": 348,
+   "reason": "English, 6 minutes: how to use the 5 Whys method to get to a root cause.",
+   "channel": "Online PM Courses - Mike Clayton"
+  }
+ ]
+}

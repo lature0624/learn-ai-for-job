@@ -1,0 +1,411 @@
+{
+ "generated": "2026-12-20",
+ "note": "M17-11② 路線 G 平台初始學習鏈接；B站／YouTube 公開免費視頻，按切題、播放量、時長挑選；B站條目核對過標題、簡介與是否標記轉載（部分簡介為空，只核對標題），YouTube 只核對標題與頻道，沒有逐條看完；搬運、以領資料或加群引流的不收",
+ "items": [
+  {
+   "skill": "G0-1",
+   "url": "https://www.bilibili.com/video/BV1S34y1F7cv",
+   "title": "新用户注册流程图怎么画",
+   "lang": "zh",
+   "duration_sec": 772,
+   "reason": "跟着一个注册流程画一遍，13 分钟。画的时候留意每个分支有没有出口。",
+   "channel": "pp_cc"
+  },
+  {
+   "skill": "G0-1",
+   "url": "https://www.bilibili.com/video/BV16W4y147AC",
+   "title": "卡片分类法在信息架构中的应用",
+   "lang": "zh",
+   "duration_sec": 872,
+   "reason": "页面和菜单怎么归类，用卡片分类让用户来定。15 分钟，适合分类拿不准时看。",
+   "channel": "应谋鬼计"
+  },
+  {
+   "skill": "G0-1",
+   "url": "https://www.bilibili.com/video/BV15A411372G",
+   "title": "怎样绘制一份有效的用户体验地图",
+   "lang": "zh",
+   "duration_sec": 1215,
+   "reason": "画流程图之前先看清用户经历了哪些步骤、在哪里卡住，20 分钟。",
+   "channel": "起点学院"
+  },
+  {
+   "skill": "G0-1",
+   "url": "https://www.bilibili.com/video/BV1QYHP6QE6W",
+   "title": "页面空着，别只写「暂无数据」：空状态怎么做",
+   "lang": "zh",
+   "duration_sec": 166,
+   "reason": "不到 3 分钟。空白页要说清为什么空、这里放什么、下一步点哪。",
+   "channel": "金石未开"
+  },
+  {
+   "skill": "G0-1",
+   "url": "https://www.youtube.com/watch?v=cvYhuowazh0",
+   "title": "User Flow Diagram Basics",
+   "lang": "en",
+   "duration_sec": 622,
+   "reason": "English, 10 minutes: the basics of drawing a user flow diagram.",
+   "channel": "Jesse Showalter"
+  },
+  {
+   "skill": "G0-2",
+   "url": "https://www.bilibili.com/video/BV1oo4y1r7iY",
+   "title": "如何画好线框图",
+   "lang": "zh",
+   "duration_sec": 807,
+   "reason": "专讲线框图，13 分钟，第一次画线框图先看这条。",
+   "channel": "查尔斯AI"
+  },
+  {
+   "skill": "G0-2",
+   "url": "https://www.bilibili.com/video/BV1Gz42127pD",
+   "title": "UI 排版入门：看完就懂",
+   "lang": "zh",
+   "duration_sec": 149,
+   "reason": "两分半钟的排版短课，动手排页面前快速过一遍。",
+   "channel": "东巴文设计"
+  },
+  {
+   "skill": "G0-2",
+   "url": "https://www.bilibili.com/video/BV1764y147jr",
+   "title": "间距是怎么定出来的",
+   "lang": "zh",
+   "duration_sec": 1855,
+   "reason": "专讲界面间距怎么定，31 分钟。间距总是凭感觉的人值得看完。",
+   "channel": "新像素"
+  },
+  {
+   "skill": "G0-2",
+   "url": "https://www.bilibili.com/video/BV1fjHrefEXY",
+   "title": "响应式布局与栅格系统",
+   "lang": "zh",
+   "duration_sec": 517,
+   "reason": "手机和电脑的版式怎么转换，以及在 Figma 里怎么设栅格，9 分钟。",
+   "channel": "设计师凯文CreativeKev"
+  },
+  {
+   "skill": "G0-2",
+   "url": "https://www.youtube.com/watch?v=qpH7-KFWZRI",
+   "title": "How To Create Your First Wireframe (A UX Tutorial)",
+   "lang": "en",
+   "duration_sec": 772,
+   "reason": "English, 13 minutes: a step-by-step tutorial for your first wireframe.",
+   "channel": "CareerFoundry"
+  },
+  {
+   "skill": "G0-3",
+   "url": "https://www.bilibili.com/video/BV1oM4y1C76T",
+   "title": "Figma 组件集与变体新手教学",
+   "lang": "zh",
+   "duration_sec": 2523,
+   "reason": "从基础组件一步步做到组件集，42 分钟，建议打开 Figma 跟着做。",
+   "channel": "新像素"
+  },
+  {
+   "skill": "G0-3",
+   "url": "https://www.bilibili.com/video/BV1MYkxYvE8s",
+   "title": "Figma 组件属性详解：变体、文本、布尔、实例互换",
+   "lang": "zh",
+   "duration_sec": 1231,
+   "reason": "四种组件属性逐个讲，简介里有分段时间，可以只看需要的那段。",
+   "channel": "设计师凯文CreativeKev"
+  },
+  {
+   "skill": "G0-3",
+   "url": "https://www.bilibili.com/video/BV17cWeekEJC",
+   "title": "什么是 Design Token，怎样用 Figma 变量建立设计系统",
+   "lang": "zh",
+   "duration_sec": 738,
+   "reason": "设计变量是什么、怎么分类，再用变量做亮色和暗色切换，12 分钟。",
+   "channel": "设计师凯文CreativeKev"
+  },
+  {
+   "skill": "G0-3",
+   "url": "https://www.bilibili.com/video/BV1ZzWnegE6j",
+   "title": "在 Figma 中快速建立一个设计系统",
+   "lang": "zh",
+   "duration_sec": 1128,
+   "reason": "颜色、文字、图标、组件和命名方式都讲到，19 分钟，适合先看全貌。",
+   "channel": "设计师凯文CreativeKev"
+  },
+  {
+   "skill": "G0-3",
+   "url": "https://www.youtube.com/watch?v=aGvWDDPsjUM",
+   "title": "Figma components and variants for beginners",
+   "lang": "en",
+   "duration_sec": 727,
+   "reason": "English, 12 minutes: Figma components and variants for beginners.",
+   "channel": "Flux Academy"
+  },
+  {
+   "skill": "G0-4",
+   "url": "https://www.bilibili.com/video/BV1h5411w7kL",
+   "title": "WCAG 安全对比度科普",
+   "lang": "zh",
+   "duration_sec": 535,
+   "reason": "网页无障碍标准里的对比度要求，9 分钟，先弄懂标准再去量颜色。",
+   "channel": "新像素"
+  },
+  {
+   "skill": "G0-4",
+   "url": "https://www.bilibili.com/video/BV1DPXFYRE3m",
+   "title": "色彩对比度检测的重要性和方法",
+   "lang": "zh",
+   "duration_sec": 223,
+   "reason": "不到 4 分钟，讲怎样检测对比度，检查自己的界面时可以照着做。",
+   "channel": "视觉波VISWAVE"
+  },
+  {
+   "skill": "G0-4",
+   "url": "https://www.bilibili.com/video/BV1z4mDzCEqa",
+   "title": "用户把字调大，界面不能坏：文字可放大",
+   "lang": "zh",
+   "duration_sec": 201,
+   "reason": "3 分钟。文字放大到两倍，内容和按钮都不能丢，检查界面时常被漏掉。",
+   "channel": "金石未开"
+  },
+  {
+   "skill": "G0-4",
+   "url": "https://www.bilibili.com/video/BV1sQ4y1C7Z8",
+   "title": "Web 无障碍简介：WCAG 与 ARIA",
+   "lang": "zh",
+   "duration_sec": 4506,
+   "reason": "75 分钟的完整介绍，想弄懂读屏软件怎样认出页面内容时看。",
+   "channel": "天晴rik"
+  },
+  {
+   "skill": "G0-4",
+   "url": "https://www.youtube.com/watch?v=XKBVswDDEPY",
+   "title": "What is Touch Target Size?",
+   "lang": "en",
+   "duration_sec": 307,
+   "reason": "English, 5 minutes: what touch target size means and why it matters.",
+   "channel": "AccessibilityChecker"
+  },
+  {
+   "skill": "G1-1",
+   "url": "https://www.bilibili.com/video/BV1WB4y1g7qQ",
+   "title": "如何做用户测试和可用性测试",
+   "lang": "zh",
+   "duration_sec": 460,
+   "reason": "测试里有哪些角色、怎么准备、结束后怎么总结，8 分钟讲完整个流程。",
+   "channel": "仁乐一家"
+  },
+  {
+   "skill": "G1-1",
+   "url": "https://www.bilibili.com/video/BV1y94y1T73n",
+   "title": "用户测试到底是什么",
+   "lang": "zh",
+   "duration_sec": 1075,
+   "reason": "18 分钟讲清用户测试的含义，也是面试常问的概念。",
+   "channel": "恒恒战神"
+  },
+  {
+   "skill": "G1-1",
+   "url": "https://www.bilibili.com/video/BV1Qd4y1k7cD",
+   "title": "尼尔森十大可用性原则的应用",
+   "lang": "zh",
+   "duration_sec": 3458,
+   "reason": "走查界面时最常用的十条原则，58 分钟，可以分几次看。",
+   "channel": "应谋鬼计"
+  },
+  {
+   "skill": "G1-1",
+   "url": "https://www.bilibili.com/video/BV17Q4y1D7KD",
+   "title": "用户访谈的五个步骤",
+   "lang": "zh",
+   "duration_sec": 469,
+   "reason": "8 分钟。测试前后都要和用户谈，按五个步骤准备不容易漏。",
+   "channel": "Hanz3"
+  },
+  {
+   "skill": "G1-1",
+   "url": "https://www.youtube.com/watch?v=iyWWe_tZeEY",
+   "title": "Prioritize UX Findings by Severity",
+   "lang": "en",
+   "duration_sec": 184,
+   "reason": "English, 3 minutes: how to rank usability findings by severity.",
+   "channel": "NNgroup"
+  },
+  {
+   "skill": "G1-2",
+   "url": "https://www.bilibili.com/video/BV1CChx6oECV",
+   "title": "Figma Make 生成 App 界面案例",
+   "lang": "zh",
+   "duration_sec": 1127,
+   "reason": "跟着案例用 AI 生成一套 App 界面，19 分钟。",
+   "channel": "酸梅干超人的电话亭"
+  },
+  {
+   "skill": "G1-2",
+   "url": "https://www.bilibili.com/video/BV128Z6BTE5C",
+   "title": "Figma Make 生成原型：适用场景与提示词",
+   "lang": "zh",
+   "duration_sec": 941,
+   "reason": "除了怎么用，还讲适合什么、不适合什么，16 分钟。",
+   "channel": "不改需求"
+  },
+  {
+   "skill": "G1-2",
+   "url": "https://www.bilibili.com/video/BV1pN8J6iEg5",
+   "title": "别直接把原型图丢给 Figma Make",
+   "lang": "zh",
+   "duration_sec": 136,
+   "reason": "2 分钟。先聊清需求、写好结构文档，再让 AI 生成，最后截图评审修改。",
+   "channel": "时间跑过的天守阁"
+  },
+  {
+   "skill": "G1-2",
+   "url": "https://www.bilibili.com/video/BV1VJ411Y7TF",
+   "title": "Figma 原型基础教学",
+   "lang": "zh",
+   "duration_sec": 1816,
+   "reason": "手动把页面连成可点原型，30 分钟。录于 2019 年，界面和现在不同，思路通用。",
+   "channel": "草帽sMao"
+  },
+  {
+   "skill": "G1-2",
+   "url": "https://www.youtube.com/watch?v=L3prVyrBDmQ",
+   "title": "Figma Make Tutorial & Best Practice Guide | Figma AI 2026",
+   "lang": "en",
+   "duration_sec": 1038,
+   "reason": "English, 17 minutes: a Figma Make tutorial with best practices.",
+   "channel": "TD Sunshine"
+  },
+  {
+   "skill": "G1-3",
+   "url": "https://www.bilibili.com/video/BV1QF6EBiErM",
+   "title": "去除 AI 味：改好 AI 做的网站的 7 个方法",
+   "lang": "zh",
+   "duration_sec": 700,
+   "reason": "AI 做的页面看起来都一样时，可以从这 7 个方法里挑着用，12 分钟。",
+   "channel": "程序员鱼皮"
+  },
+  {
+   "skill": "G1-3",
+   "url": "https://www.bilibili.com/video/BV1GpEs6gEgL",
+   "title": "AI 做的界面为什么总是很丑，以及三套解决办法",
+   "lang": "zh",
+   "duration_sec": 1699,
+   "reason": "层级混乱、颜色太多、组件不统一，正是检查 AI 界面时要找的问题，28 分钟。",
+   "channel": "设计师包涵"
+  },
+  {
+   "skill": "G1-3",
+   "url": "https://www.bilibili.com/video/BV128Hr6JEkp",
+   "title": "用 AI 优化现有产品的界面和体验",
+   "lang": "zh",
+   "duration_sec": 800,
+   "reason": "从已有的产品出发做修改，13 分钟，和工作里的改稿更接近。",
+   "channel": "oil欧呦"
+  },
+  {
+   "skill": "G1-3",
+   "url": "https://www.bilibili.com/video/BV1d6UMzoEZw",
+   "title": "让 AI 生成的原型与现有产品保持一致",
+   "lang": "zh",
+   "duration_sec": 522,
+   "reason": "怎样让 AI 多次生成的页面统一样式，并做局部修改，9 分钟。",
+   "channel": "AI产品经理养成记"
+  },
+  {
+   "skill": "G1-3",
+   "url": "https://www.youtube.com/watch?v=PZ6bYA6NsKo",
+   "title": "How to Fix AI Slop in Your App Designs (My Workflow)",
+   "lang": "en",
+   "duration_sec": 2010,
+   "reason": "English, 34 minutes: a designer's workflow for fixing generic AI-made app screens.",
+   "channel": "UI Collective"
+  },
+  {
+   "skill": "G1-4",
+   "url": "https://www.bilibili.com/video/BV1JN411g7Xx",
+   "title": "切图、标注与导出一次讲清",
+   "lang": "zh",
+   "duration_sec": 775,
+   "reason": "零基础入门课，13 分钟，第一次给开发交稿前看。",
+   "channel": "酸梅干超人的电话亭"
+  },
+  {
+   "skill": "G1-4",
+   "url": "https://www.bilibili.com/video/BV1AK4y1Y7ZQ",
+   "title": "Figma 设计稿对接与切图导出",
+   "lang": "zh",
+   "duration_sec": 2406,
+   "reason": "40 分钟，讲设计稿怎样交给开发。录于 2020 年，按钮位置可能有变化。",
+   "channel": "新像素"
+  },
+  {
+   "skill": "G1-4",
+   "url": "https://www.bilibili.com/video/BV1UY41177pP",
+   "title": "设计验收怎么做：实战演示",
+   "lang": "zh",
+   "duration_sec": 918,
+   "reason": "对着做好的页面演示验收方法，15 分钟，看怎样把问题记清楚。",
+   "channel": "CE青年丨B端设计指南"
+  },
+  {
+   "skill": "G1-4",
+   "url": "https://www.bilibili.com/video/BV1MB4y1w7Jm",
+   "title": "走查文档 2.0：UI 验收经验",
+   "lang": "zh",
+   "duration_sec": 1699,
+   "reason": "验收时用的走查文档怎么写，28 分钟，可以照着做一份自己的。",
+   "channel": "新像素"
+  },
+  {
+   "skill": "G1-4",
+   "url": "https://www.youtube.com/watch?v=xCJsRuH7v9w",
+   "title": "Figma tutorial: Collaboration and handoff in Dev Mode",
+   "lang": "en",
+   "duration_sec": 392,
+   "reason": "English, 7 minutes: Figma's own guide to handing designs to developers in Dev Mode.",
+   "channel": "Figma"
+  },
+  {
+   "skill": "G1-5",
+   "url": "https://www.bilibili.com/video/BV1RY7L62Ea1",
+   "title": "作品集里的 AI 项目：从产品定义到做出来",
+   "lang": "zh",
+   "duration_sec": 805,
+   "reason": "一个 AI 小程序从产品定义、交互、界面到实现的全过程，13 分钟。",
+   "channel": "设计师贾冲"
+  },
+  {
+   "skill": "G1-5",
+   "url": "https://www.bilibili.com/video/BV13f421B7pV",
+   "title": "两套 UX 作品集项目点评",
+   "lang": "zh",
+   "duration_sec": 984,
+   "reason": "零基础学习一个月后的作品集点评，16 分钟，对照看自己还缺什么。",
+   "channel": "朝菌学园ZhaoDesign"
+  },
+  {
+   "skill": "G1-5",
+   "url": "https://www.bilibili.com/video/BV1rSdHY5ERV",
+   "title": "在面试中怎么讲好自己的项目",
+   "lang": "zh",
+   "duration_sec": 2222,
+   "reason": "37 分钟。作品做完还要讲得清楚，写说明文字前看也有帮助。",
+   "channel": "应谋鬼计"
+  },
+  {
+   "skill": "G1-5",
+   "url": "https://www.bilibili.com/video/BV1hU4y1K77W",
+   "title": "面试时该如何讲作品集里的项目",
+   "lang": "zh",
+   "duration_sec": 310,
+   "reason": "5 分钟，讲项目要说重点，适合整理 100 字说明时看。",
+   "channel": "魏老师谈设计"
+  },
+  {
+   "skill": "G1-5",
+   "url": "https://www.youtube.com/watch?v=044MI9uH1c4",
+   "title": "How to create your first UX case study (2026 beginner tutorial)",
+   "lang": "en",
+   "duration_sec": 1241,
+   "reason": "English, 21 minutes: how to create your first UX case study.",
+   "channel": "Aliena Cai"
+  }
+ ]
+}

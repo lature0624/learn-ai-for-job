@@ -1,0 +1,411 @@
+{
+ "generated": "2026-12-14",
+ "note": "M17-3b① 路線 D 平台初始學習鏈接；B站／YouTube 公開免費視頻，按播放量、時長、切題挑選；B站條目核對過標題、簡介與分集（部分簡介為空，只核對標題），YouTube 只核對標題與頻道；搬運課程、標題黨、以領資料引流的不收",
+ "items": [
+  {
+   "skill": "D0-1",
+   "url": "https://www.bilibili.com/video/BV1iweMzXEm2",
+   "title": "15 分钟弄懂提示词工程与上下文工程",
+   "lang": "zh",
+   "duration_sec": 989,
+   "reason": "把提示词工程和上下文工程放在一起讲，适合先弄清两者分别管什么，再去做规格练习。",
+   "channel": "隔壁的程序员老王"
+  },
+  {
+   "skill": "D0-1",
+   "url": "https://www.bilibili.com/video/BV1aeLqzUE6L",
+   "title": "10 分钟讲清楚 Prompt、Agent、MCP",
+   "lang": "zh",
+   "duration_sec": 699,
+   "reason": "零基础先看这条：提示词、智能体、MCP 是什么关系，后面几项技能都会用到这些词。",
+   "channel": "隔壁的程序员老王"
+  },
+  {
+   "skill": "D0-1",
+   "url": "https://www.bilibili.com/video/BV1w3GNzeEHb",
+   "title": "上下文工程：优化智能体效能的关键技术",
+   "lang": "zh",
+   "duration_sec": 1349,
+   "reason": "依据 LangChain 官方博文讲上下文工程，简介附有原文链接，可以对照着读。",
+   "channel": "沧海九粟"
+  },
+  {
+   "skill": "D0-1",
+   "url": "https://www.bilibili.com/video/BV1kNY76BEEh",
+   "title": "高质量上下文怎么组织：从稳定前缀到历史压缩",
+   "lang": "zh",
+   "duration_sec": 1507,
+   "reason": "按信息变化快慢分五层来安排上下文，也讲压缩历史时哪些内容必须留下。偏进阶，有基础再看。",
+   "channel": "AI架构师Leo"
+  },
+  {
+   "skill": "D0-1",
+   "url": "https://www.youtube.com/watch?v=vD0E3EUb8-8",
+   "title": "Context Engineering vs. Prompt Engineering",
+   "lang": "en",
+   "duration_sec": 472,
+   "reason": "English, 8 minutes: how context engineering differs from prompt engineering, from IBM Technology.",
+   "channel": "IBM Technology"
+  },
+  {
+   "skill": "D0-2",
+   "url": "https://www.bilibili.com/video/BV154426xEha",
+   "title": "用 AI 稳定交付一个产品：完整编程流程",
+   "lang": "zh",
+   "duration_sec": 1495,
+   "reason": "作者分享自己用 AI 编程交付产品的整套流程，适合对照自己的做法，看缺了哪一步。",
+   "channel": "马克的技术工作坊"
+  },
+  {
+   "skill": "D0-2",
+   "url": "https://www.bilibili.com/video/BV1cyVv6TEG6",
+   "title": "Claude Code 入门：装好之后先学的命令",
+   "lang": "zh",
+   "duration_sec": 904,
+   "reason": "按一次真实会话的顺序，讲怎么指定文件、动手前先看计划、改坏了怎么退回。简介里有第三方推广，可忽略。",
+   "channel": "五里墩茶社"
+  },
+  {
+   "skill": "D0-2",
+   "url": "https://www.bilibili.com/video/BV1UDPWzgEFH",
+   "title": "Cursor 全流程：规则、方案、编码、自动化测试",
+   "lang": "zh",
+   "duration_sec": 2064,
+   "reason": "从写规则、定方案到自动化测试，最后留了一段人工验证，正好对应「测试真实运行过」的要求。",
+   "channel": "南哥AGI研习社"
+  },
+  {
+   "skill": "D0-2",
+   "url": "https://www.bilibili.com/video/BV1mxcfzYEzx",
+   "title": "AI 写大项目总翻车？10 个避坑技巧",
+   "lang": "zh",
+   "duration_sec": 543,
+   "reason": "有多年研发经验的作者总结自己踩过的坑，讲任务顺序和提问方式怎样影响 AI 写出的代码。",
+   "channel": "爱AI的小智"
+  },
+  {
+   "skill": "D0-2",
+   "url": "https://www.youtube.com/watch?v=aVRjFZM23ak",
+   "title": "How to Test Your Code (Even When AI Writes It)",
+   "lang": "en",
+   "duration_sec": 252,
+   "reason": "English, 4 minutes: how to test code, including code written by AI. A quick primer before the review exercises.",
+   "channel": "ByteByteGo"
+  },
+  {
+   "skill": "D0-3",
+   "url": "https://www.bilibili.com/video/BV1BA411c7Sd",
+   "title": "什么是 REST API，一次讲明白",
+   "lang": "zh",
+   "duration_sec": 1542,
+   "reason": "先补 REST API 的基本概念，再去看错误码和超时的练习会轻松很多。2021 年的视频，概念没有过时。",
+   "channel": "Lellansin"
+  },
+  {
+   "skill": "D0-3",
+   "url": "https://www.bilibili.com/video/BV1hP4y177gS",
+   "title": "五分钟学会用 Postman 发接口请求",
+   "lang": "zh",
+   "duration_sec": 261,
+   "reason": "不写代码也能发出第一次接口请求，适合边看边动手试。软件界面可能和现在的版本不同。",
+   "channel": "小牛很有用"
+  },
+  {
+   "skill": "D0-3",
+   "url": "https://www.bilibili.com/video/BV1hUpGeMExA",
+   "title": "大模型怎样「自己」调用工具",
+   "lang": "zh",
+   "duration_sec": 348,
+   "reason": "六分钟讲 Function Calling 的原理：大模型和外部工具之间实际发生了什么。",
+   "channel": "AI开发者-就爱瞎鼓捣"
+  },
+  {
+   "skill": "D0-3",
+   "url": "https://www.bilibili.com/video/BV1uronYREWR",
+   "title": "MCP 基础篇：从原理到动手配置",
+   "lang": "zh",
+   "duration_sec": 1626,
+   "reason": "从安装、配置到交互流程都有演示，也讲怎么使用别人做好的 MCP 服务。演示用的是 Cline。",
+   "channel": "马克的技术工作坊"
+  },
+  {
+   "skill": "D0-3",
+   "url": "https://www.youtube.com/watch?v=7j1t3UZA1TY",
+   "title": "MCP vs API: Integrating AI Agents",
+   "lang": "en",
+   "duration_sec": 791,
+   "reason": "English: compares MCP with ordinary APIs, so you can tell when each one fits. From IBM Technology.",
+   "channel": "IBM Technology"
+  },
+  {
+   "skill": "D0-4",
+   "url": "https://www.bilibili.com/video/BV16JhwzKEWj",
+   "title": "两分钟了解什么是提示词注入攻击",
+   "lang": "zh",
+   "duration_sec": 220,
+   "reason": "很短的入门视频，先知道提示词注入是什么，再看后面讲防护的几条。",
+   "channel": "聚合数据"
+  },
+  {
+   "skill": "D0-4",
+   "url": "https://www.bilibili.com/video/BV1uZkvzzEGJ",
+   "title": "网页里藏着恶意指令，AI 会照做吗",
+   "lang": "zh",
+   "duration_sec": 363,
+   "reason": "用「联网读网页时被藏着的指令骗走密钥」这个例子讲提示词注入和防护，贴近实际工作。",
+   "channel": "王二讲Agent"
+  },
+  {
+   "skill": "D0-4",
+   "url": "https://www.bilibili.com/video/BV1DLwEeaEDa",
+   "title": "提示词注入防御的做法（谷歌官方）",
+   "lang": "zh",
+   "duration_sec": 1885,
+   "reason": "谷歌中国的分享，系统讲防御提示词注入的做法。例子用的是谷歌云的产品，思路可以通用。",
+   "channel": "Google中国"
+  },
+  {
+   "skill": "D0-4",
+   "url": "https://www.bilibili.com/video/BV1pCHC6EEN5",
+   "title": "企业数据安全合规入门（共 20 集）",
+   "lang": "zh",
+   "duration_sec": 6048,
+   "reason": "讲个人信息怎么识别、数据怎么分级、委托处理时责任怎么分，可按目录挑着看。作者注明仅供科普，不是法律意见。",
+   "channel": "南吴喃喃自语"
+  },
+  {
+   "skill": "D0-4",
+   "url": "https://www.youtube.com/watch?v=gUNXZMcd2jU",
+   "title": "OWASP's Top 10 Ways to Attack LLMs",
+   "lang": "en",
+   "duration_sec": 1512,
+   "reason": "English: walks through the OWASP top ten risks for LLM applications. Useful as a checklist. From IBM Technology.",
+   "channel": "IBM Technology"
+  },
+  {
+   "skill": "D1-1",
+   "url": "https://www.bilibili.com/video/BV19RJhzyEWN",
+   "title": "一看就懂的个人知识库架构",
+   "lang": "zh",
+   "duration_sec": 541,
+   "reason": "九分钟了解知识库问答由哪几部分组成，适合第一次接触 RAG 时看。",
+   "channel": "隔壁的程序员老王"
+  },
+  {
+   "skill": "D1-1",
+   "url": "https://www.bilibili.com/video/BV1JLN2z4EZQ",
+   "title": "RAG 工作机制：知识库背后的全流程",
+   "lang": "zh",
+   "duration_sec": 1022,
+   "reason": "讲一个知识库从资料到回答的完整流程，知道有哪些环节，检索不准时才好逐段排查。",
+   "channel": "马克的技术工作坊"
+  },
+  {
+   "skill": "D1-1",
+   "url": "https://www.bilibili.com/video/BV1dr421x7Su",
+   "title": "RAG 里的文本怎么切分",
+   "lang": "zh",
+   "duration_sec": 1640,
+   "reason": "比较按字符、递归、按语义等切分方法，切得不好是检索不准的常见原因。演示用 LangChain 代码。",
+   "channel": "果粒奶优有果粒"
+  },
+  {
+   "skill": "D1-1",
+   "url": "https://www.bilibili.com/video/BV1Ye9fYAEhz",
+   "title": "Dify 知识库的使用和参数说明",
+   "lang": "zh",
+   "duration_sec": 1037,
+   "reason": "不写代码搭知识库时参考，重点看各个参数是做什么的。Dify 更新较快，界面可能有差别。",
+   "channel": "LucasQin玩AI"
+  },
+  {
+   "skill": "D1-1",
+   "url": "https://www.youtube.com/watch?v=r0Dciuq0knU",
+   "title": "Top 3 RAG Retrieval Strategies",
+   "lang": "en",
+   "duration_sec": 509,
+   "reason": "English: sparse, dense and hybrid retrieval compared in 8 minutes. Helpful when search misses the right passage.",
+   "channel": "IBM Technology"
+  },
+  {
+   "skill": "D1-2",
+   "url": "https://www.bilibili.com/video/BV1KSKwzJEEV",
+   "title": "从零开始做一个智能体",
+   "lang": "zh",
+   "duration_sec": 2021,
+   "reason": "先讲智能体是什么、和工作流有什么区别，再一步步搭一个能看新闻、排日程的智能体。",
+   "channel": "秋芝2046"
+  },
+  {
+   "skill": "D1-2",
+   "url": "https://www.bilibili.com/video/BV1UMVKzEESL",
+   "title": "写一个 AI 智能体的最简做法",
+   "lang": "zh",
+   "duration_sec": 553,
+   "reason": "用一小段代码写出智能体，看过就明白它是怎样循环调用工具的。需要懂一点 Python。",
+   "channel": "隔壁的程序员老王"
+  },
+  {
+   "skill": "D1-2",
+   "url": "https://www.bilibili.com/video/BV1cqdPY8EzT",
+   "title": "Function Call 怎么用，和 MCP 有什么关系",
+   "lang": "zh",
+   "duration_sec": 1937,
+   "reason": "讲智能体调用工具的方法，后半段讲怎样训练模型，只想会用的话可以跳过。简介带有推广邀请码，可忽略。",
+   "channel": "袁朝发"
+  },
+  {
+   "skill": "D1-2",
+   "url": "https://www.bilibili.com/video/BV1DCrVBREA8",
+   "title": "没有评估的智能体，为什么难以规模化",
+   "lang": "zh",
+   "duration_sec": 374,
+   "reason": "解读 Anthropic 谈智能体评估的文章，提醒你做完后要用测试来验收，不能只看演示。",
+   "channel": "慢学AI"
+  },
+  {
+   "skill": "D1-2",
+   "url": "https://www.youtube.com/watch?v=D7_ipDqhtwk",
+   "title": "How We Build Effective Agents",
+   "lang": "en",
+   "duration_sec": 909,
+   "reason": "English: a conference talk by Anthropic's Barry Zhang on building agents, including when not to build one.",
+   "channel": "AI Engineer"
+  },
+  {
+   "skill": "D1-3",
+   "url": "https://www.bilibili.com/video/BV1SxEPzdECk",
+   "title": "n8n 入门：从部署到搭出第一条流程",
+   "lang": "zh",
+   "duration_sec": 4505,
+   "reason": "分九集，讲部署、触发节点、接口请求、数据处理和实战，可以跟着一步步做。",
+   "channel": "木子不写代码"
+  },
+  {
+   "skill": "D1-3",
+   "url": "https://www.bilibili.com/video/BV1xPAwzuEde",
+   "title": "一个视频了解扣子",
+   "lang": "zh",
+   "duration_sec": 1278,
+   "reason": "把扣子里的智能体、插件、知识库、工作流讲清楚，适合动手之前先看。",
+   "channel": "小由和小迪"
+  },
+  {
+   "skill": "D1-3",
+   "url": "https://www.bilibili.com/video/BV1WyY9zZE5b",
+   "title": "Dify 工作流有哪些节点",
+   "lang": "zh",
+   "duration_sec": 1451,
+   "reason": "介绍 Dify 工作流的各种节点，搭流程时不知道该用哪个节点，可以回来查。",
+   "channel": "花里胡哨的汤无际"
+  },
+  {
+   "skill": "D1-3",
+   "url": "https://www.bilibili.com/video/BV1qX51zyEAE",
+   "title": "9 分钟学会 n8n 错误处理",
+   "lang": "zh",
+   "duration_sec": 577,
+   "reason": "专讲流程出错时怎么办，对应「失败有告警」的要求。中文为翻译配音，部分说法会有点生硬。",
+   "channel": "AI技能师vanch"
+  },
+  {
+   "skill": "D1-3",
+   "url": "https://www.youtube.com/watch?v=1540pDeGZD0",
+   "title": "1 Click Human in the Loop (n8n)",
+   "lang": "en",
+   "duration_sec": 321,
+   "reason": "English, from n8n itself: adding a human review step to a workflow before it acts.",
+   "channel": "n8n"
+  },
+  {
+   "skill": "D1-4",
+   "url": "https://www.bilibili.com/video/BV1Jz421Q7Lw",
+   "title": "用 RAGAs 评估知识库问答的好坏",
+   "lang": "zh",
+   "duration_sec": 1499,
+   "reason": "讲上下文精确度、召回率、忠实度等指标，并用代码跑一遍完整评测。",
+   "channel": "果粒奶优有果粒"
+  },
+  {
+   "skill": "D1-4",
+   "url": "https://www.bilibili.com/video/BV1adYwzbEv6",
+   "title": "知识库问答怎么评估：六个指标",
+   "lang": "zh",
+   "duration_sec": 753,
+   "reason": "逐个解释六项指标分别查什么问题，适合看不懂评测结果时对照。",
+   "channel": "ShiianAI"
+  },
+  {
+   "skill": "D1-4",
+   "url": "https://www.bilibili.com/video/BV1b69gB5E3h",
+   "title": "怎样测试检索和回答两段的效果",
+   "lang": "zh",
+   "duration_sec": 743,
+   "reason": "讲检索和生成要分开测，也讲用大模型打分会有哪些偏差。以面试题的形式讲解。",
+   "channel": "AI深度幻觉"
+  },
+  {
+   "skill": "D1-4",
+   "url": "https://www.bilibili.com/video/BV1887X65EoB",
+   "title": "从零搭建智能体的自动评测",
+   "lang": "zh",
+   "duration_sec": 565,
+   "reason": "九分钟讲怎样给智能体搭一套自动评测，适合做完测试集后接着看。",
+   "channel": "AI大模型元元"
+  },
+  {
+   "skill": "D1-4",
+   "url": "https://www.youtube.com/watch?v=3rlYBCDK0K4",
+   "title": "AI Eval Concepts Explained in 15 Minutes",
+   "lang": "en",
+   "duration_sec": 864,
+   "reason": "English: a 15-minute overview of the main ideas behind AI evals, before you build your own test set.",
+   "channel": "Hamel Husain"
+  },
+  {
+   "skill": "D1-5",
+   "url": "https://www.bilibili.com/video/BV1FX536qE7J",
+   "title": "零基础做一个 AI 应用：从想法到上线",
+   "lang": "zh",
+   "duration_sec": 2788,
+   "reason": "从想法、开发计划到测试、部署和域名，完整走一遍，适合做作品前先了解全过程。",
+   "channel": "木子不写代码"
+  },
+  {
+   "skill": "D1-5",
+   "url": "https://www.bilibili.com/video/BV1T5CJY7ECQ",
+   "title": "用 Streamlit 搭一个 AI 应用",
+   "lang": "zh",
+   "duration_sec": 592,
+   "reason": "几分钟看懂怎样用 Streamlit 做出可以操作的演示页面。示例用的是亚马逊云的服务，可换成自己的模型。",
+   "channel": "技术蛋老师"
+  },
+  {
+   "skill": "D1-5",
+   "url": "https://www.bilibili.com/video/BV1rNsGesEWj",
+   "title": "发布 Dify 应用的三种方式",
+   "lang": "zh",
+   "duration_sec": 773,
+   "reason": "讲独立网页、嵌入现有网页、发布成接口三种方式，让别人真正用到你的作品。简介里有推广，可忽略。",
+   "channel": "五里墩茶社"
+  },
+  {
+   "skill": "D1-5",
+   "url": "https://www.bilibili.com/video/BV12xUmY3Ef8",
+   "title": "怎样做好一次项目复盘",
+   "lang": "zh",
+   "duration_sec": 2944,
+   "reason": "飞书项目的分享，讲怎样让复盘真正解决问题，写案例说明之前可以参考。",
+   "channel": "飞书项目"
+  },
+  {
+   "skill": "D1-5",
+   "url": "https://www.youtube.com/watch?v=rI1FcpKi0Lc",
+   "title": "How to Build an AI Project Portfolio",
+   "lang": "en",
+   "duration_sec": 692,
+   "reason": "English: how to build up a portfolio of AI projects, from beginner to advanced.",
+   "channel": "Thu Vu"
+  }
+ ]
+}

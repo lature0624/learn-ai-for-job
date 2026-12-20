@@ -1,0 +1,43 @@
+name: 检查
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: t, POSTGRES_PASSWORD: t, POSTGRES_DB: pathpilot_test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U t" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://t:t@localhost:5432/pathpilot_test
+      JWT_SECRET: ci-only-ci-only-ci-only-ci-only-32
+    defaults: { run: { working-directory: app/server } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: app/server/requirements.txt }
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk libglu1-mesa libxcursor1 libxft2 libxinerama1 bubblewrap
+      - run: pip install -r requirements.txt
+      - run: python -m pathpilot.content_io init ../../content
+      - run: python -m alembic check
+      - run: python -m pytest
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app/web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/web/package-lock.json }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: app/server/requirements.txt }
+      # 部分测试要和后端逐项对照，需要 app/server/.venv
+      - run: python -m venv .venv && .venv/bin/pip install -r requirements.txt
+        working-directory: app/server
+      - run: npm ci
+      - run: npm run build:h5
+      - run: npm test

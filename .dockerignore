@@ -1,0 +1,9 @@
+.git
+**/node_modules
+**/.venv
+**/__pycache__
+app/web/dist
+app/mobile
+app/media
+.env
+.secrets

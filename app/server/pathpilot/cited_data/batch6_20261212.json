@@ -1,0 +1,253 @@
+{
+ "batch": "m13-2g-batch6-20261212",
+ "note": "M13-2g（d）HPDv2 測試集不標每張圖的生成模型（且含 DALL·E 2 與 COCO 照片），無法按保守條件只取開源模型，本批不用 HPDv2；改從 S15 GenAI-Bench（CC BY 4.0）未用的兩側開源模型、非平局條目補 A1-3／A1-2 題量。逐張看圖核對投票。圖片原件在 cited_data/assets/genai-bench。",
+ "items": [
+  {
+   "ref": "genai-bench-ig-a13-2",
+   "template_code": "A1-3-choice-v1",
+   "variables": {
+    "主題": "對比挑選"
+   },
+   "attribution": {
+    "source": "GenAI-Bench（TIGER-Lab，GenAI-Arena 人工投票）",
+    "author": "TIGER-Lab（Dongfu Jiang, Max Ku, Tianle Li, Yuansheng Ni, Shizhuo Sun, Rongqi Fan, Wenhu Chen）",
+    "license": "CC BY 4.0",
+    "url": "https://huggingface.co/datasets/TIGER-Lab/GenAI-Bench",
+    "item": "image_generation/test 第 1110、1221、642、1178 條（提示詞、左右兩張生成圖、人工投票）",
+    "modified": "挑選 4 組改為「哪張可交付」對比題；原英文提示詞保留並附中文翻譯；人工投票改寫為選擇題參考答案，解析為平台撰寫；部分小題左右順序對調（解析中註明）；圖片縮至長邊 ≤768 像素。圖片均由開源權重模型生成（SDXL、SDXL-Lightning、PixArt-α、LCM、OpenJourney 等，權重許可為 Open RAIL++-M／CreativeML OpenRAIL-M，不限制生成內容的使用）；數據集中 SDXL-Turbo、Stable Cascade、SD3、Playground、HunyuanDiT、Kolors、FLUX.1-dev 等非商用或自定許可模型的條目一律剔除。另剔除投票與畫面明顯不符或屬審美偏好難判的條目（#651、#900、#501、#891、#1239、#696、#53、#1028、#950）"
+   },
+   "content": {
+    "stem": "每小題給出同一需求下兩張 AI 生成圖，判斷哪張可以直接交付給客戶（練習題，不計入驗證）。",
+    "items": [
+     {
+      "q": "動物插畫提示詞：A yellow colored giraffe.（一隻黃色的長頸鹿）。哪張可以直接交付？",
+      "type": "single",
+      "options": [
+       "圖 A 可交付",
+       "圖 B 可交付",
+       "兩張都不可交付"
+      ],
+      "answer": [
+       1
+      ],
+      "explain": "B 是完整、比例正常、通體黃色的長頸鹿，背景乾淨，可直接交付；A 是橙色花紋的常見長頸鹿，臉部重複變形（多出一張臉），顏色和結構都不合格。（參考答案依 GenAI-Arena 人工投票：SDXL 那張較好；圖 A＝OpenJourney，圖 B＝SDXL，條目 image_generation/test #1110（本題左右順序與原數據集對調））",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig1110-r.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig1110-l.jpg"
+       }
+      ]
+     },
+     {
+      "q": "客戶要品牌標誌，提示詞：a logo for 'Vazhi' (meaning pathway)（為「Vazhi」設計標誌，意為道路）。哪張可以直接交付？",
+      "type": "single",
+      "options": [
+       "圖 A 可交付",
+       "圖 B 可交付",
+       "兩張都不可交付"
+      ],
+      "answer": [
+       2
+      ],
+      "explain": "兩張都沒有寫出品牌名「Vazhi」：A 是繁複的裝飾紋樣，中間符號看不出含義；B 用夕陽下的道路表達了「道路」，但沒有文字，也不像可縮小使用的標誌。標誌類需求要核對品牌名、可識別性和小尺寸效果。（參考答案依 GenAI-Arena 人工投票：兩張都差；圖 A＝SDXL，圖 B＝PixArt-α，條目 image_generation/test #1221）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig1221-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig1221-r.jpg"
+       }
+      ]
+     },
+     {
+      "q": "客戶要公司標誌，提示詞：fabric manufacturing company logo（一家布料製造公司的標誌）。哪張可以直接交付？",
+      "type": "single",
+      "options": [
+       "圖 A 可交付",
+       "圖 B 可交付",
+       "兩張都不可交付"
+      ],
+      "answer": [
+       2
+      ],
+      "explain": "A 是滿版迷彩般的花紋，不是標誌；B 有標誌的形狀，但環繞的文字是無意義的亂碼。AI 生成標誌常見文字亂碼，交付前必須重做文字或改用設計軟件排字。（參考答案依 GenAI-Arena 人工投票：兩張都差；圖 A＝SDXL，圖 B＝OpenJourney，條目 image_generation/test #642）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig642-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig642-r.jpg"
+       }
+      ]
+     },
+     {
+      "q": "海報提示詞：Cosmic rocket text \"Salova\"（宇宙火箭，畫面上要有文字「Salova」）。哪張可以直接交付？",
+      "type": "single",
+      "options": [
+       "圖 A 可交付",
+       "圖 B 可交付",
+       "兩張都不可交付"
+      ],
+      "answer": [
+       2
+      ],
+      "explain": "兩張都只畫了火箭，畫面上完全沒有「Salova」字樣，漏掉了需求中的文字要素；A 的火箭還重複疊成一排。提示詞中引號內的文字是硬性要求，缺字即不合格。（參考答案依 GenAI-Arena 人工投票：兩張都差；圖 A＝LCM，圖 B＝SDXL-Lightning，條目 image_generation/test #1178）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig1178-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig1178-r.jpg"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "ref": "genai-bench-ig-a12-2",
+   "template_code": "A1-2-choice-v1",
+   "variables": {
+    "主題": "初稿挑選"
+   },
+   "attribution": {
+    "source": "GenAI-Bench（TIGER-Lab，GenAI-Arena 人工投票）",
+    "author": "TIGER-Lab（Dongfu Jiang, Max Ku, Tianle Li, Yuansheng Ni, Shizhuo Sun, Rongqi Fan, Wenhu Chen）",
+    "license": "CC BY 4.0",
+    "url": "https://huggingface.co/datasets/TIGER-Lab/GenAI-Bench",
+    "item": "image_generation/test 第 1142、770、1094、1132、1112 條（提示詞、左右兩張生成圖、人工投票）",
+    "modified": "挑選 5 組改為「哪張初稿值得精修」對比題；原英文提示詞保留並附中文翻譯；人工投票改寫為選擇題參考答案，解析為平台撰寫；部分小題左右順序對調（解析中註明）；圖片縮至長邊 ≤768 像素。圖片均由開源權重模型生成（SDXL、SDXL-Lightning、PixArt-α、LCM、OpenJourney 等，權重許可為 Open RAIL++-M／CreativeML OpenRAIL-M，不限制生成內容的使用）；數據集中 SDXL-Turbo、Stable Cascade、SD3、Playground、HunyuanDiT、Kolors、FLUX.1-dev 等非商用或自定許可模型的條目一律剔除。另剔除投票與畫面明顯不符或屬審美偏好難判的條目（#651、#900、#501、#891、#1239、#696、#53、#1028、#950）"
+   },
+   "content": {
+    "stem": "每小題給出同一需求下兩張 AI 初稿，選出更接近需求、人工修改量更少的一張（練習題，不計入驗證）。",
+    "items": [
+     {
+      "q": "需求：Neon sign saying: hello（一塊寫著「hello」的霓虹燈招牌）。兩張初稿選哪張進入人工精修，改動最少？",
+      "type": "single",
+      "options": [
+       "選圖 A 精修",
+       "選圖 B 精修",
+       "兩張都應重新生成"
+      ],
+      "answer": [
+       0
+      ],
+      "explain": "A 下方的大字「HELLO」清楚正確，只需去掉上方拼錯的那行（Helelo）即可；B 所有文字都是亂碼，無從修起。（參考答案依 GenAI-Arena 人工投票：A 較好；圖 A＝SDXL，圖 B＝LCM，條目 image_generation/test #1142）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig1142-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig1142-r.jpg"
+       }
+      ]
+     },
+     {
+      "q": "需求：A black colored banana.（一根黑色的香蕉）。兩張初稿選哪張進入人工精修，改動最少？",
+      "type": "single",
+      "options": [
+       "選圖 A 精修",
+       "選圖 B 精修",
+       "兩張都應重新生成"
+      ],
+      "answer": [
+       1
+      ],
+      "explain": "B 主體是一串黑色香蕉，只需把其中那根黃香蕉調成黑色；A 把背景做成黑白，香蕉本身仍是黃色，主體顏色完全錯了，要重做。（參考答案依 GenAI-Arena 人工投票：SDXL-Lightning 那張較好；圖 A＝SDXL，圖 B＝SDXL-Lightning，條目 image_generation/test #770（本題左右順序與原數據集對調））",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig770-r.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig770-l.jpg"
+       }
+      ]
+     },
+     {
+      "q": "需求：A blue bird and a brown bear.（一隻藍色的鳥和一隻棕熊）。兩張初稿選哪張進入人工精修，改動最少？",
+      "type": "single",
+      "options": [
+       "選圖 A 精修",
+       "選圖 B 精修",
+       "兩張都應重新生成"
+      ],
+      "answer": [
+       0
+      ],
+      "explain": "A 藍鳥和棕熊都有，只是多了一隻熊，裁掉或修掉即可；B 只有藍鳥，完全沒有熊，缺主體要重新生成。（參考答案依 GenAI-Arena 人工投票：A 較好；圖 A＝SDXL-Lightning，圖 B＝OpenJourney，條目 image_generation/test #1094）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig1094-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig1094-r.jpg"
+       }
+      ]
+     },
+     {
+      "q": "需求：A brown clock tower with a gold and black clock.（一座棕色鐘樓，鐘面為金色和黑色）。兩張初稿選哪張進入人工精修，改動最少？",
+      "type": "single",
+      "options": [
+       "選圖 A 精修",
+       "選圖 B 精修",
+       "兩張都應重新生成"
+      ],
+      "answer": [
+       1
+      ],
+      "explain": "B 是棕色磚砌鐘樓，只需把鐘面改成金黑配色；A 畫成了室內落地鐘，不是鐘樓，主體錯了。（參考答案依 GenAI-Arena 人工投票：B 較好；圖 A＝OpenJourney，圖 B＝SDXL-Lightning，條目 image_generation/test #1132）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig1132-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig1132-r.jpg"
+       }
+      ]
+     },
+     {
+      "q": "需求：A giraffe underneath a microwave.（一隻長頸鹿在微波爐下面）。兩張初稿選哪張進入人工精修，改動最少？",
+      "type": "single",
+      "options": [
+       "選圖 A 精修",
+       "選圖 B 精修",
+       "兩張都應重新生成"
+      ],
+      "answer": [
+       2
+      ],
+      "explain": "兩張都沒有做出「長頸鹿在微波爐下面」的位置關係：A 長頸鹿站在微波爐旁邊、頭伸到上方；B 長頸鹿趴在一台大型微波爐旁邊。核心的空間關係錯了，修圖很難補救，應調整提示詞重新生成。（參考答案依 GenAI-Arena 人工投票：兩張都差；圖 A＝LCM，圖 B＝SDXL-Lightning，條目 image_generation/test #1112）",
+      "images": [
+       {
+        "label": "A",
+        "file": "cited/genai-bench/ig1112-l.jpg"
+       },
+       {
+        "label": "B",
+        "file": "cited/genai-bench/ig1112-r.jpg"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
