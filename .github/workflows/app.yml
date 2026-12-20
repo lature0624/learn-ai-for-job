@@ -16,7 +16,7 @@ jobs:
       - run: npm ci --prefix app/web && npm ci --prefix app/mobile
       - run: npm run web && npx cap sync android && cd android && ./gradlew assembleDebug
         working-directory: app/mobile
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: transkill-android-debug, path: app/mobile/android/app/build/outputs/apk/debug/app-debug.apk }
   ios:
     runs-on: macos-latest
