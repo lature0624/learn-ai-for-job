@@ -388,7 +388,8 @@ def view(conn: Connection, attempt: dict) -> dict:
         from . import uploads  # 延遲導入：uploads 依賴 attempts
         from .models import Skill
 
-        c = q.content or {}
+        c = uploads.brief_content(attempt["skill_code"], q.content or {})
+        out["stem"] = c.get("stem", "")
         b = c.get("brief") or {}
         out["brief"] = {k: b.get(k) for k in ("brand", "audience", "goal", "must_have", "must_not")}
         out["process_required"] = list(c.get("process_required") or [])

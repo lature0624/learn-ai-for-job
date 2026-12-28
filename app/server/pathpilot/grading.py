@@ -39,6 +39,7 @@ from . import attempts as att
 from . import budget, mediagen, progress
 from .config import get_settings
 from .models import Question, Skill, TestAttempt, TestGeneration, TestUpload
+from . import uploads
 from .uploads import MAX_PIXELS
 
 PASS_LEVEL = 3
@@ -194,6 +195,7 @@ def build_materials(conn: Connection, a: dict, media_root: Path | None = None) -
     """組裝評分材料：{rubric, deliverables, text, images, labels}。"""
     root = media_root or mediagen.MEDIA_ROOT
     content = conn.execute(select(Question.content).where(Question.id == a["question_id"])).scalar_one() or {}
+    content = uploads.brief_content(a["skill_code"], content)
     rubric = _rubric(conn, a, content)
     brief = content.get("brief") or {}
     brief_pub = {k: brief.get(k) for k in ("brand", "audience", "goal", "must_have", "must_not") if brief.get(k)}

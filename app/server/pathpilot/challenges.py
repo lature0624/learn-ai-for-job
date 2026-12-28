@@ -20,7 +20,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.engine import Connection
 
 from . import attempts as att
-from . import points, quota
+from . import points, quota, uploads
 from .community import CommunityError
 from .models import (ChallengeEntry, MonthlyChallenge, PointsLedger, Question, QuestionTemplate, Skill,
                      TestAttempt)
@@ -198,6 +198,7 @@ def _view(conn: Connection, ch: dict, user_id: int | None, detail: bool = False)
                      "deadline_at": _iso(a["deadline_at"]) if a else None}}
     if detail and out["phase"] in ("open", "ended"):  # 簡報開始後才公開（未開始不提前外泄）
         content = conn.execute(select(Question.content).where(Question.id == ch["question_id"])).scalar() or {}
+        content = uploads.brief_content(ch["skill_code"], content)
         b = content.get("brief") or {}
         out["brief"] = {"stem": content.get("stem", ""),
                         **{k: b.get(k) for k in ("brand", "audience", "goal", "must_have", "must_not")},

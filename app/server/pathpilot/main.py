@@ -1045,6 +1045,7 @@ class DraftIn(BaseModel):
     record: str = Field("", max_length=uploads.RECORD_MAX)
     links: list[str] = Field(default_factory=list, max_length=uploads.LINKS_MAX)
     deliverables: dict[str, list[int]] = Field(default_factory=dict)
+    ai_n: int = Field(0, ge=0, le=100)  # M19-11：用了 AI 交的第幾版
 
 
 def _up_call(fn, script: str):

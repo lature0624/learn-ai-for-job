@@ -92,7 +92,7 @@ def detail(conn: Connection, code: str, region: str = "mainland", user_id: int |
 def _test_entry(conn: Connection, code: str, tier_open: bool, user_id: int | None = None) -> dict:
     """測試入口（M3-2d）：該級已開放且有「已審核＋題圖就緒＋題型已開放」的微驗證題才可用；不按用戶區分。
     M3-3：已登錄時附 quota（次數狀態）；不可開新題時 available 仍為 True，由前端按 quota.allowed 顯示原因。"""
-    from .attempts import prompt_gen_paused, skill_question_count  # 延遲導入，避免循環依賴
+    from .attempts import prompt_gen_paused, skill_qtype_count, skill_question_count  # 延遲導入，避免循環依賴
     from . import ai_logs, live_data, live_fw, live_hw, live_ops, live_sch, live_shot, live_soft, live_ui
     n = skill_question_count(conn, code) if tier_open else 0
     paused = tier_open and prompt_gen_paused(conn, code)  # 2026-12-13：文字模型欠費，寫提示詞題暫停
@@ -122,6 +122,9 @@ def _test_entry(conn: Connection, code: str, tier_open: bool, user_id: int | Non
             if code in live_ops.HANDS:  # M19-7：拍實物的三類各過一道
                 out["notice"] = ("先和你的 AI 一起做一道协作题，限时 1 小时；过了再做一道选择题，最后做一道动手题："
                                  "用自己的旧电脑或家里的小物件操作并连续录像，限时 2 小时")
+        elif skill_question_count(conn, code, hands_on=True) == n == skill_qtype_count(conn, code, "work_brief"):  # M19-11：只有 48 小時作品題的技能
+            out["note"] = "48 小时内完成，可以分多次做，内容自动保存"
+            out["notice"] = "和你的 AI 一起做一件完整的作品：AI 可以直接把文件和说明交上来，你验收后交卷"
         if user_id:
             from . import quota
             out["quota"] = quota.status(conn, user_id, code)

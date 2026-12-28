@@ -88,7 +88,7 @@ def live(conn: Connection, kind: str, oid: int) -> list[dict]:
 
 # ---------------- 一次性上傳地址 ----------------
 
-def ticket(kind: str, oid: int, user_id: int, name: str) -> str:
+def ticket(kind: str, oid: int | str, user_id: int, name: str) -> str:
     """簽一個上傳憑證：屬於哪道題、誰、文件名、過期時間、隨機碼（用過即作廢）。"""
     exp = int(att.now().timestamp()) + TICKET_MIN * 60
     nm = base64.urlsafe_b64encode(Path(name or "").name[:120].encode()).decode().rstrip("=")
@@ -102,7 +102,8 @@ def read_ticket(t: str) -> dict:
     if len(parts) != 6 or not hmac.compare_digest(_sig("mcpup:" + ".".join(parts[:5])), parts[5]):
         raise FileError(403, "上传地址无效")
     ko, uid, nonce, exp, nm = parts[:5]
-    if not (ko[:1] in ("a", "p") and ko[1:].isdigit() and uid.isdigit() and exp.isdigit()):
+    oid, _, no = ko[1:].partition("x")      # M19-11 作品題寫成 w<答題id>x<第幾項>
+    if not (ko[:1] in ("a", "p", "w") and oid.isdigit() and (no.isdigit() if ko[0] == "w" else ko[1:].isdigit()) and uid.isdigit() and exp.isdigit()):
         raise FileError(403, "上传地址无效")
     if int(exp) < att.now().timestamp():
         raise FileError(410, "上传地址已过期，请让 AI 重新调用 get_upload_url")
@@ -110,7 +111,7 @@ def read_ticket(t: str) -> dict:
         name = base64.urlsafe_b64decode(nm + "=" * (-len(nm) % 4)).decode()
     except ValueError:
         name = ""
-    return {"kind": ko[0], "oid": int(ko[1:]), "user_id": int(uid), "nonce": nonce, "name": name}
+    return {"kind": ko[0], "oid": int(oid), "no": int(no or 0), "user_id": int(uid), "nonce": nonce, "name": name}
 
 
 def upload_url(conn: Connection, kind: str, oid: int, user_id: int, name: str) -> dict:
@@ -187,6 +188,9 @@ def save(conn: Connection, kind: str, oid: int, user_id: int, name: str, fobj: B
 def from_ticket(conn: Connection, t: str, fobj: BinaryIO, media_root: Path | None = None) -> dict:
     """AI 工具用一次性地址上傳。"""
     k = read_ticket(t)
+    if k["kind"] == "w":
+        from . import work
+        return work.from_ticket(conn, k, fobj, media_root)
     return save(conn, k["kind"], k["oid"], k["user_id"], k["name"], fobj, "AI 工具", k["nonce"], media_root)
 
 

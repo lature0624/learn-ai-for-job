@@ -18,7 +18,7 @@ from .. import attempts as att
 from ..db import get_engine
 from ..mediagen import MEDIA_ROOT
 from . import files as mf
-from . import oauth, practice, tasks
+from . import oauth, practice, tasks, work
 
 router = APIRouter()
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")
@@ -38,7 +38,8 @@ TOOLS = [
                      "required": ["result"], "additionalProperties": False}, "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False}},
     {"name": "get_upload_url", "title": "拿上传地址", "description": "任务要交文件（get_task 里有 uploads）时调用：返回一个一次性上传地址，15 分钟内用 HTTP PUT 把文件原样传上去（例如 curl -T 文件 地址）。"
      "每个地址只能传一个文件；上传成功返回文件编号，交成果时把编号写进 uploads.field。不要把文件内容放进对话。",
-     "inputSchema": {"type": "object", "properties": {"name": {"type": "string", "description": "文件名，带扩展名，例如 海报.png"}}, "required": ["name"], "additionalProperties": False},
+     "inputSchema": {"type": "object", "properties": {"name": {"type": "string", "description": "文件名，带扩展名，例如 海报.png"},
+                                                      "deliverable": {"type": "integer", "description": "只有 48 小时作品任务要写：这是第几项成品，过程文件写 0"}}, "required": ["name"], "additionalProperties": False},
      "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False}}]
 
 
@@ -112,10 +113,26 @@ def _task_text(a: dict | None, v: dict, up: dict | None = None) -> str:
                        **({"time_left_min": max(0, int((a["deadline_at"] - att.now()).total_seconds() // 60))} if a else {})}, ensure_ascii=False)
 
 
+def _call_work(c, w: dict, g: dict, name: str, args: dict) -> tuple[str, bool]:
+    """48 小時作品題的工具。"""
+    try:
+        if name == "get_task":
+            return json.dumps(work.task(c, w), ensure_ascii=False), False
+        if name == "get_upload_url":
+            return json.dumps(work.upload_url(c, w, str(args.get("name") or ""), args.get("deliverable")), ensure_ascii=False), False
+        if name == "read_file":
+            return "这个任务没有材料文件，要求都在 get_task 里。", True
+        return work.submit_result(c, w["id"], g["user_id"], args.get("result"), args.get("note") or "", g["client"]), False
+    except att.TestError as e:
+        return e.msg, True
+
+
 def call_tool(g: dict, name: str, args: dict) -> tuple[str, bool]:
     """執行工具；返回（文字, 是否出錯）。"""
     with get_engine().begin() as c:
         a = tasks.current(c, g["user_id"])
+        if not a and (w := work.current(c, g["user_id"])):     # M19-11 48 小時作品題；和其他考試一樣，先於練習
+            return _call_work(c, w, g, name, args)
         p = None if a else practice.current(c, g["user_id"])
         if not a and not p:
             return "用户现在没有进行中的协作任务。请让用户先在 Transkill 网页上开始一道协作题。", True

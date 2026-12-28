@@ -90,6 +90,7 @@ def detail(conn: Connection, aid: int) -> dict:
     a = _load(conn, aid)
     res = a["result"] or {}
     content = conn.execute(select(Question.content).where(Question.id == a["question_id"])).scalar_one() or {}
+    content = uploads.brief_content(a["skill_code"], content)
     lst = uploads.listing(conn, a)
     gens = conn.execute(select(TestGeneration.id, TestGeneration.kind, TestGeneration.prompt, TestGeneration.status)
                         .where(TestGeneration.attempt_id == aid).order_by(TestGeneration.id)).all()
@@ -172,6 +173,7 @@ def submit(conn: Connection, aid: int, body: dict, reviewer: str, reviewer_type:
     if a["status"] != "submitted" or a["passed"] is not None or not res.get("pending_review"):
         raise ReviewError(409, "该答卷不在等待评审状态")
     content = conn.execute(select(Question.content).where(Question.id == a["question_id"])).scalar_one() or {}
+    content = uploads.brief_content(a["skill_code"], content)
     deliv = [{"no": i, "name": d.get("name", "")} for i, d in enumerate(content.get("deliverables") or [], 1)]
     rubric = _rubric(conn, a["skill_code"], a["question_id"])
     if not rubric:

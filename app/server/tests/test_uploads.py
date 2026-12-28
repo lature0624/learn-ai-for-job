@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import io
+import json
 import subprocess
 from datetime import timedelta
 from pathlib import Path
@@ -81,6 +82,8 @@ def env(monkeypatch, tmp_path):
     """作品題開關打開；1 道 A1-1 作品題、2 道 A1-3 微驗證（不需題圖的假題）、2 個登錄用戶。"""
     _cleanup()
     monkeypatch.setattr(main, "MEDIA_ROOT", tmp_path)
+    from pathpilot.mcp import api as mapi
+    monkeypatch.setattr(mapi, "MEDIA_ROOT", tmp_path)
     monkeypatch.setattr(main, "TEST_QUOTA", None)
     st = get_settings().model_copy(update={"TEST_WORK_OPEN": True})
     monkeypatch.setattr(att, "get_settings", lambda: st)
@@ -354,3 +357,85 @@ def test_expire_and_cleanup(env, jpg):
         assert uploads.cleanup(c, env["root"]) == {"deleted": 1}
         assert c.execute(select(TestUpload.deleted_at).where(TestUpload.attempt_id == aid)).scalar_one() is not None
     assert not (env["root"] / "uploads" / f"a{aid}").exists()
+
+
+# ---------------- M19-11 AI 工具經 MCP 交作品 ----------------
+
+def _mcp(env, who="u1"):
+    tok = client.post("/api/mcp/manual", headers=env["h"][who]).json()["token"]
+
+    def tool(fn, /, **args):
+        r = client.post("/api/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": fn, "arguments": args}},
+                        headers={"Authorization": f"Bearer {tok}"}).json()["result"]
+        t = r["content"][0]["text"]
+        return (json.loads(t) if t.startswith("{") else t), r["isError"]
+    return tool
+
+
+def _put(url, data):
+    return client.put(url[url.index("/api/"):], content=data)
+
+
+def test_mcp_work_flow(env):
+    """讀簡報 → 逐項上傳 → 交一版（不動用戶草稿）→ 用戶採用 → 交卷。"""
+    aid, tool = start(env).json()["attempt"]["id"], _mcp(env)
+    t, bad = tool("get_task")
+    assert not bad and t["type"] == "48 小时作品" and [d["no"] for d in t["deliverables"]] == [1, 2] and t["brief"]["must_not"] == ["人物"]
+    assert "为茶饮品牌" in t["request"] and t["time_left_min"] > 2800
+    for no in (None, 3, -1, True, "1"):
+        assert tool("get_upload_url", name="a.png", deliverable=no)[1]
+    draft(env, aid, note="我自己寫的說明")
+    ids = []
+    for no in (1, 2):
+        u, bad = tool("get_upload_url", name=f"封面{no}.png", deliverable=no)
+        assert not bad
+        assert _put(u["url"], PDF).status_code == 415               # 類型不對不佔用地址
+        r = _put(u["url"], PNG)
+        assert r.status_code == 201, r.text
+        ids.append(r.json()["id"])
+        assert _put(u["url"], PNG).status_code == 409               # 只能用一次
+    u, _ = tool("get_upload_url", name="过程.txt", deliverable=0)
+    assert _put(u["url"], "第一版太暗".encode()).status_code == 201
+    msg, bad = tool("submit_result", result={"note": "短", "record": ""}, note="先看看")
+    assert not bad and "第 1 版" in msg and "制作说明不到" in msg and "还没有文件" not in msg and "过程" not in msg
+    msg, bad = tool("submit_result", result={"note": "用提示詞出了四張，挑兩張改好，文字自己排。" * 2, "record": "改了三版", "links": ["https://a.cn/x"]})
+    assert not bad and "第 2 版" in msg and "还缺" not in msg
+    w = client.get(f"/api/test/attempts/{aid}/uploads?script=hans", headers=env["h"]["u1"]).json()["work"]
+    assert w["draft"]["note"] == "我自己寫的說明" and w["draft"]["deliverables"] == {}      # 沒採用前不動草稿
+    ai = w["draft_ai"]
+    assert ai["n"] == 2 and ai["deliverables"] == {"1": [ids[0]], "2": [ids[1]]} and "提示詞" in ai["note"]     # 原文不轉換
+    assert tool("get_task")[0]["versions_submitted"] == 2
+    assert len(list(env["root"].rglob("*.png"))) == 2 and client.get(w["items"][0]["url"]).content == PNG
+    assert draft(env, aid, note=ai["note"], record=ai["record"], deliverables=ai["deliverables"], ai_n=2).json()["draft"]["ai_n"] == 2
+    w = client.get(f"/api/test/attempts/{aid}/uploads", headers=env["h"]["u1"]).json()["work"]
+    assert w["draft_ai"]["n"] == 2                                 # 存草稿不會沖掉 AI 交的內容
+    r = client.post(f"/api/test/attempts/{aid}/submit-work", headers=env["h"]["u1"]).json()["attempt"]
+    assert r["status"] == "submitted" and r["result"]["passed"] is None
+    assert tool("get_task")[1] and tool("submit_result", result={"note": "x"})[1]       # 交卷後領不到
+
+
+def test_mcp_work_guard(env):
+    """格式、別人的文件、交卷後的舊地址、刪掉的文件。"""
+    aid, tool = start(env).json()["attempt"]["id"], _mcp(env)
+    assert _mcp(env, "u2")("get_task")[1]                          # 別人看不到
+    for res in ("x", {"note": 1}, {"links": "https://a"}, {"links": ["ftp://a"]}, {"files": [1]}, {"files": {"1": [999999]}}, {"files": {"9": []}}, {"note": "x" * (uploads.NOTE_MAX + 1)}):
+        assert tool("submit_result", result=res)[1], res
+    assert tool("read_file", name="a")[1]
+    u, _ = tool("get_upload_url", name="a.png", deliverable=1)
+    late, _ = tool("get_upload_url", name="b.png", deliverable=1)
+    fid = _put(u["url"], PNG).json()["id"]
+    t = u["url"].rsplit("/", 1)[1]
+    assert client.put("/api/mcp/upload/" + t.replace(f"w{aid}x1", f"w{aid}x2"), content=PNG).status_code == 403     # 改憑證無效
+    assert client.delete(f"/api/test/attempts/{aid}/uploads/{fid}", headers=env["h"]["u1"]).status_code == 200
+    assert "第 1 项" in tool("submit_result", result={"note": "y" * 30, "record": "z" * 30})[0]
+    client.post(f"/api/test/attempts/{aid}/submit-work", headers=env["h"]["u1"])
+    assert _put(late["url"], PNG).status_code == 409
+
+
+def test_no_video_for_software():
+    """純軟件的作品題不要錄像；其他題不變。"""
+    c = {"stem": "交操作錄像、流程圖", "deliverables": [{"name": "操作錄像", "media": "video", "spec": "x"}, {"name": "流程圖", "media": "image", "spec": "y"}]}
+    for s in uploads.NO_VIDEO:
+        n = uploads.brief_content(s, c)
+        assert [d["media"] for d in n["deliverables"]] == ["image", "image"] and "錄像" not in json.dumps(n, ensure_ascii=False)
+    assert c["deliverables"][0]["media"] == "video" and uploads.brief_content("C1-5", c) is c

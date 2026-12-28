@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {
   acceptExt, fmtLeft, fmtSize, precheck, usageLine, fromDraft, draftBody, checkLinks, assign, unassign, dropId,
   delivView, localCheck, isDirty, saveText, savedGenIds, genKinds,
+  aiFresh, aiSummary, useAi, overwrites, workPrompt,
 } from '../src/utils/work.js'
 import { resultView, lastAttemptText } from '../src/utils/test.js'
 
@@ -127,4 +128,24 @@ test('M4-3c 題內生成：算過程證據、已存為成品、可生成類型',
   assert.deepEqual(genKinds({ usage: { attempt: { image: { used: 0, limit: 8 }, video: { used: 0, limit: 4 } } } }).map((k) => k.kind), ['image', 'video'])
   assert.deepEqual(genKinds({ usage: { attempt: { image: { used: 0, limit: 4 }, video: { used: 0, limit: 0 } } } }).map((k) => k.name), ['图片'])
   assert.deepEqual(genKinds(null), [])
+})
+
+test('M19-11 採用 AI 交的一版', () => {
+  const w = { items: [{ id: 1 }, { id: 2 }, { id: 3 }], deliverables: [{ no: 1, name: '主图', media: 'image', spec: 'x' }], draft_ai: { n: 2, note: 'AI 说明', record: '', links: [], deliverables: { 1: [2, 9], 2: [3] } } }
+  const st = { note: '我写的', record: '我的记录', linksText: 'https://a.cn', deliv: { 1: [1], 2: [2] } }
+  assert.equal(aiFresh(w, 0), true)
+  assert.equal(aiFresh(w, 2), false)
+  assert.equal(aiFresh({}, 0), false)
+  assert.deepEqual(aiSummary(w.draft_ai), { files: 3, note: 5 })
+  const n = useAi(st, w)
+  assert.deepEqual(n.deliv, { 1: [2], 2: [3] }) // 已刪的 9 不放
+  assert.equal(n.note, 'AI 说明')
+  assert.equal(n.record, '我的记录') // AI 沒寫的保留
+  assert.equal(n.linksText, 'https://a.cn')
+  assert.equal(draftBody(n).ai_n, 2)
+  assert.equal(fromDraft(draftBody(n)).ai_n, 2)
+  assert.equal(overwrites(st, w.draft_ai), true)
+  assert.equal(overwrites({ note: '', record: '我的记录' }, w.draft_ai), false)
+  const p = workPrompt({ title: '海报', stem: '做海报', brief: { goal: '卖货', must_not: ['人物'] }, work: w, process_required: ['提示词'] })
+  assert.ok(p.includes('1. 主图（图片）：x') && p.includes('不能有：人物') && p.includes('过程证据：提示词'))
 })

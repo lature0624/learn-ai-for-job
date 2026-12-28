@@ -55,13 +55,13 @@ export function usageLine(work) {
 /** 草稿 → 前端編輯狀態 { note, record, linksText, deliv }（deliv：{"1":[id,…]}）。 */
 export function fromDraft(draft) {
   const d = draft || {}
-  return { note: d.note || '', record: d.record || '', linksText: (d.links || []).join('\n'), deliv: { ...(d.deliverables || {}) } }
+  return { note: d.note || '', record: d.record || '', linksText: (d.links || []).join('\n'), deliv: { ...(d.deliverables || {}) }, ...(d.ai_n ? { ai_n: d.ai_n } : {}) }
 }
 
 /** 編輯狀態 → 草稿接口內容（鏈接按行拆分、去空行）。 */
 export function draftBody(st) {
   const links = String(st.linksText || '').split(/\s*\n\s*/).map((x) => x.trim()).filter(Boolean)
-  return { note: st.note || '', record: st.record || '', links, deliverables: st.deliv || {} }
+  return { note: st.note || '', record: st.record || '', links, deliverables: st.deliv || {}, ...(st.ai_n ? { ai_n: st.ai_n } : {}) }
 }
 
 /** 鏈接預檢：≤ max 條、http(s) 開頭、每條 ≤300 字。返回錯誤文案或空串。 */
@@ -158,4 +158,43 @@ export function savedGenIds(work) {
 export function genKinds(gen) {
   const a = (((gen || {}).usage || {}).attempt) || {}
   return [['image', '图片'], ['video', '视频']].filter(([k]) => a[k] && a[k].limit > 0).map(([kind, name]) => ({ kind, name }))
+}
+
+// ---- M19-11 AI 經 MCP 交來的一版 ----
+
+/** AI 交了新的一版、用戶還沒採用。 */
+export const aiFresh = (work, used) => !!(work && work.draft_ai && work.draft_ai.n > (used || 0))
+
+/** 這一版有多少成品文件、說明多少字。 */
+export function aiSummary(ai) {
+  const d = ai || {}
+  return { files: Object.values(d.deliverables || {}).flat().length, note: String(d.note || '').trim().length }
+}
+
+/** 採用 AI 的一版 → 新的編輯狀態。AI 沒寫的說明、記錄、鏈接保留用戶原來的；成品逐項換，AI 沒交的那項不動；已刪的文件不放進去。 */
+export function useAi(st, work) {
+  const ai = work.draft_ai
+  const have = new Set((work.items || []).map((i) => i.id))
+  let deliv = { ...(st.deliv || {}) }
+  for (const [no, all] of Object.entries(ai.deliverables || {})) {
+    const ids = all.filter((i) => have.has(i))
+    if (!ids.length) continue
+    for (const id of ids) deliv = dropId(deliv, id)
+    deliv[no] = ids
+  }
+  return { ...st, note: ai.note || st.note, record: ai.record || st.record, linksText: (ai.links || []).length ? ai.links.join('\n') : st.linksText, deliv, ai_n: ai.n }
+}
+
+/** 採用後會蓋掉用戶自己寫的內容（要先問一句）。 */
+export const overwrites = (st, ai) => ['note', 'record'].some((k) => String(st[k] || '').trim() && ai[k] && st[k] !== ai[k])
+
+/** 沒有連接時：整段複製給任何 AI 的任務。 */
+export function workPrompt(a) {
+  const b = a.brief || {}
+  const list = (n, x) => ((x || []).length ? [`${n}：${x.join('；')}`] : [])
+  return [`任务：${a.title}`, a.stem, ...(b.goal ? [`目标：${b.goal}`] : []), ...(b.brand ? [`品牌与调性：${b.brand}`] : []), ...(b.audience ? [`目标人群：${b.audience}`] : []),
+    ...list('必须有', b.must_have), ...list('不能有', b.must_not), '要交的成品：',
+    ...((a.work && a.work.deliverables) || []).map((d) => `${d.no}. ${d.name}（${d.media === 'video' ? '视频' : '图片'}）：${d.spec}`),
+    ...list('过程证据', a.process_required),
+    '先说清你打算怎么做，再逐项做出文件给我。最后写一段制作说明和一段过程记录（关键提示词、改了几版、为什么改）。需要我本人动手、拍摄或试用的部分请告诉我，不要编造。'].join('\n')
 }

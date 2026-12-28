@@ -18,7 +18,7 @@ def t2s(s: str) -> str:
     return _ZHE.sub("着", _cc.convert(s))
 
 
-RAW_KEYS = frozenset({"draft"})  # 用戶自己寫的內容（M4-3 作品題草稿）原樣返回，不轉簡體，避免自動保存時改寫用戶原文
+RAW_KEYS = frozenset({"draft", "draft_ai"})  # 用戶自己寫的內容（M4-3 作品題草稿）原樣返回，不轉簡體，避免自動保存時改寫用戶原文
 
 
 def to_hans(obj):

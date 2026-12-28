@@ -41,8 +41,8 @@
           <text v-if="(a.brief.must_not || []).length" class="li">不能有：{{ a.brief.must_not.join('；') }}</text>
         </template>
         <text class="small ai-ok">{{ aiPolicy }}</text>
-        <text class="small">可以用题内生成，也可以用自己的 AI 工具账号完成。成品逐项上传；过程证据可上传文件、写生成记录，题内生成也算。</text>
       </view>
+      <WorkAi :a="a" :used="ws.ai_n || 0" :locked="busy || left <= 0" @use="takeAi" @work="onWork" />
       <GatewayCard :attempt-id="a.id" :status="a.status" />
 
       <view class="card">
@@ -50,10 +50,11 @@
         <view v-for="d in dv" :key="d.no" class="sub deliv">
           <view class="row"><text class="li">{{ d.no }}. {{ d.name }}（{{ d.kind }}）</text><text :class="['ok', { on: d.files.length }]">{{ d.files.length ? '✓' : '待上传' }}</text></view>
           <text class="small">{{ d.spec }}</text>
-          <view v-for="f in d.files" :key="f.id" class="file">
-            <image v-if="f.media === 'image' && f.url" class="thumb" :src="f.url" mode="aspectFill" />
-            <text class="small fname">{{ f.name }} · {{ fmtSize(f.size_bytes) }}</text>
+          <view v-for="f in d.files" :key="f.id" :class="['file', { vid: f.media === 'video' }]">
+            <image v-if="f.media === 'image' && f.url" class="thumb" :src="f.url" mode="aspectFill" @click="look(f)" />
+            <text class="small fname">{{ f.name }} · {{ f.width }}×{{ f.height }}{{ f.media === 'video' ? ` · ${Math.round(f.duration_sec)} 秒` : '' }} · {{ fmtSize(f.size_bytes) }}</text>
             <text class="del" @click="unpick(d.no, f.id)">移出</text>
+            <video v-if="f.media === 'video' && f.url" class="gimg" :src="f.url" controls />
           </view>
           <view v-if="d.options.length" class="chips">
             <view v-for="f in d.options" :key="f.id" class="chip" @click="pickFile(d.no, f.id)">用 {{ f.name }}</view>
@@ -89,7 +90,7 @@
           <text class="small fname">{{ f.name }} · {{ fmtSize(f.size_bytes) }}</text>
           <text class="del" @click="removeFile(f)">删除</text>
         </view>
-        <view :class="['btn', 'ghost', 'sm', { off: busy }]" @click="upload('process')">上传过程文件（截图、PDF、PSD、ZIP、TXT）</view>
+        <view :class="['btn', 'ghost', 'sm', { off: busy }]" @click="upload('process')">上传过程文件</view>
         <text class="small">生成记录（提示词、参数、迭代过程；没有过程文件时至少写 {{ noteMin }} 字）</text>
         <textarea v-model="ws.record" class="ta" maxlength="5000" placeholder="例如：第 1 张用 XX 工具，提示词……，参数……；第 2 版改了……因为……" />
       </view>
@@ -615,7 +616,7 @@ import {
 } from '../../utils/test.js'
 import {
   acceptExt, fmtLeft, fmtSize, precheck, usageLine, fromDraft, draftBody, checkLinks, assign, unassign, dropId,
-  delivView, localCheck, isDirty, saveText, savedGenIds, genKinds,
+  delivView, localCheck, isDirty, saveText, savedGenIds, genKinds, useAi, overwrites,
 } from '../../utils/work.js'
 import { appealError, appealView, peerPendingText } from '../../utils/review.js'
 import AiLogCard from '../../components/AiLogCard.vue'
@@ -626,6 +627,7 @@ import ExamChoice from '../../components/ExamChoice.vue'
 import SimPlayer from '../../components/SimPlayer.vue'
 import { absData, apiUrl } from '../../utils/net.js'
 import McpTask from '../../components/McpTask.vue'
+import WorkAi from '../../components/WorkAi.vue'
 import SimChecks from '../../components/SimChecks.vue'
 import ShotReveal from '../../components/ShotReveal.vue'
 import ListingReveal from '../../components/ListingReveal.vue'
@@ -992,6 +994,16 @@ async function saveDraft() {
   }
 }
 
+/** M19-11：輪詢到的文件列表和 AI 交的內容；用戶正在改的草稿在 ws 裡，不受影響。 */
+function onWork(w) { if (a.value && a.value.status === 'active' && !busy.value) a.value = { ...a.value, work: w } }
+/** 採用 AI 交的一版；會蓋掉自己寫的說明時先問。 */
+function takeAi(ai) {
+  const go = () => { ws.value = useAi(ws.value, work.value); uni.showToast({ title: '已放入，请逐项验收', icon: 'none' }) }
+  if (!overwrites(ws.value, ai)) { go(); return }
+  uni.showModal({ title: '用 AI 的这一版', content: '你写的说明和记录会换成 AI 写的，确定？', success: (x) => { if (x.confirm) go() } })
+}
+
+const look = (f) => uni.previewImage({ urls: [f.url] })
 function pickFile(no, id) { ws.value = { ...ws.value, deliv: assign(ws.value.deliv, no, id) } }
 function unpick(no, id) { ws.value = { ...ws.value, deliv: unassign(ws.value.deliv, no, id) } }
 
@@ -1428,7 +1440,7 @@ video.media, .stage video { height: 56vw; }
 .gen { padding: 8px; border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; gap: 4px; }
 .gen.on { border-color: var(--gold); background: var(--tint); }
 .file.vid { flex-wrap: wrap; }
-.file.vid .gimg { flex: 0 0 100%; }
+.file.vid .gimg { flex: 0 0 100%; pointer-events: auto; }
 .gimg { width: 100%; border-radius: 6px; -webkit-touch-callout: none; pointer-events: none; }
 .pick { font-size: 13px; color: var(--link); font-weight: 600; }
 .kv { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 1.7; }

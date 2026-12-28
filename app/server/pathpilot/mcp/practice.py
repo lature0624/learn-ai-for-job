@@ -13,7 +13,7 @@ from sqlalchemy.engine import Connection
 
 from .. import attempts as att
 from ..models import McpPractice as P
-from . import tasks
+from . import tasks, work
 from .bank import TASKS
 
 KEEP = 20       # 每人最多保留幾條記錄
@@ -48,7 +48,7 @@ def content(p: dict, conn: Connection | None = None) -> dict:
 
 def view(conn: Connection, p: dict) -> dict:
     """網頁視圖；exam＝有協作題考試正在進行，AI 工具此時領到的是考試題。"""
-    return {"id": p["id"], "skill_code": p["skill_code"], "status": p["status"], "mcp": content(p, conn), "result": p["result"], "exam": bool(p["status"] == "active" and tasks.current(conn, p["user_id"]))}
+    return {"id": p["id"], "skill_code": p["skill_code"], "status": p["status"], "mcp": content(p, conn), "result": p["result"], "exam": bool(p["status"] == "active" and (tasks.current(conn, p["user_id"]) or work.current(conn, p["user_id"])))}
 
 
 def start(conn: Connection, user_id: int, skill: str, fresh: bool = False) -> dict:

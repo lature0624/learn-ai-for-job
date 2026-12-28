@@ -120,6 +120,11 @@ def _work_attempt(conn: Connection, attempt_id: int, user_id: int, need_open: bo
     return a
 
 
+def _locked(conn: Connection, a: dict) -> dict:
+    """鎖住記錄重讀作答：網頁存草稿和 AI 經 MCP 交內容可能同時發生（M19-11）。"""
+    return {**a, "answers": conn.execute(select(TestAttempt.answers).where(TestAttempt.id == a["id"]).with_for_update()).scalar_one()}
+
+
 def _live(conn: Connection, attempt_id: int):
     return conn.execute(select(TestUpload.__table__).where(TestUpload.attempt_id == attempt_id,
                                                            TestUpload.deleted_at.is_(None))
@@ -247,7 +252,7 @@ def from_generation(conn: Connection, attempt_id: int, user_id: int, gid: int, m
 
 def delete(conn: Connection, attempt_id: int, user_id: int, upload_id: int, media_root: Path | None = None) -> None:
     """刪除自己作答中題目的一個上傳文件（交卷後不可刪）；同時從草稿的成品對應中移除。"""
-    a = _work_attempt(conn, attempt_id, user_id)
+    a = _locked(conn, _work_attempt(conn, attempt_id, user_id))
     r = conn.execute(select(TestUpload.file_rel).where(TestUpload.id == upload_id, TestUpload.attempt_id == a["id"],
                                                        TestUpload.deleted_at.is_(None))).first()
     if r is None:
@@ -272,9 +277,28 @@ def _unlink(rel: str, media_root: Path | None) -> None:
 
 # ---------------- 草稿（自動保存） ----------------
 
+# M19-11（2026-12-29）：純軟件的作品題不再要操作錄像，改交截圖（12-28 用戶同意：只有必須動手的題保留拍攝）
+NO_VIDEO = {
+    "D1-5": "2–4 張：一次正常使用、一次刁難輸入、一次出錯或轉人工，看得清輸入和結果",
+    "E1-5": "2–4 張：故障出現、查出原因、修好後驗證，看得清命令和輸出",
+    "F1-5": "1–4 張：從原始數據重跑一次，看得到步驟和報告裡的一個關鍵數字",
+    "G1-5": "2–4 張：主要流程從第一屏到最後一屏按次序拼好，加一張出錯的情況；原型有鏈接的，寫在作品鏈接裡",
+}
+
+
+def brief_content(skill_code: str, content: dict) -> dict:
+    """作品題的實際要求：軟件類的「操作錄像」換成「運行截圖」（只在讀取時換，不改題庫；成品項數和次序不變）。"""
+    dv = content.get("deliverables") or []
+    if skill_code not in NO_VIDEO or not any(d.get("name") == "操作錄像" for d in dv):
+        return content
+    return {**content, "stem": str(content.get("stem") or "").replace("操作錄像", "運行截圖"),
+            "deliverables": [{"name": "運行截圖", "media": "image", "spec": NO_VIDEO[skill_code]} if d.get("name") == "操作錄像" else d for d in dv]}
+
+
 def deliverables(conn: Connection, question_id: int) -> list[dict]:
     """題目要求的成品清單 [{no, name, media, spec}]（no 從 1 起）。"""
-    c = conn.execute(select(Question.content).where(Question.id == question_id)).scalar_one() or {}
+    r = conn.execute(select(Question.content, Question.skill_code).where(Question.id == question_id)).one()
+    c = brief_content(r.skill_code, r.content or {})
     return [{"no": i, "name": d.get("name", ""), "media": d.get("media", "image"), "spec": d.get("spec", "")}
             for i, d in enumerate(c.get("deliverables") or [], 1)]
 
@@ -299,12 +323,13 @@ def clean_draft(draft: dict, n_deliv: int, live_ids: set[int]) -> dict:
         ids = [int(x) for x in v if isinstance(x, int) and x in live_ids]
         if ids:
             dv[str(int(k))] = ids[:4]
-    return {"note": note, "record": record, "links": links, "deliverables": dv}
+    n = draft.get("ai_n")
+    return {"note": note, "record": record, "links": links, "deliverables": dv, **({"ai_n": n} if isinstance(n, int) and n > 0 else {})}  # ai_n＝用戶用了 AI 交的第幾版
 
 
 def save_draft(conn: Connection, attempt_id: int, user_id: int, draft: dict) -> dict:
     """自動保存草稿（覆蓋），記錄保存時間；返回整理後的草稿。"""
-    a = _work_attempt(conn, attempt_id, user_id)
+    a = _locked(conn, _work_attempt(conn, attempt_id, user_id))
     live = {r["id"] for r in _live(conn, a["id"])}
     d = clean_draft(draft, len(deliverables(conn, a["question_id"])), live)
     d["saved_at"] = att.now().isoformat()
@@ -392,7 +417,7 @@ def _item(r) -> dict:
 def listing(conn: Connection, a: dict) -> dict:
     """作品題的上傳文件、草稿、成品清單和限制（下發給本人）。"""
     live = _live(conn, a["id"])
-    return {"open": a["status"] == "active", "items": [_item(r) for r in live],
+    return {"open": a["status"] == "active", "items": [_item(r) for r in live], "draft_ai": (a["answers"] or {}).get("ai"),
             "draft": (a["answers"] or {}).get("draft") or {}, "deliverables": deliverables(conn, a["question_id"]),
             "limits": {"max_files": MAX_FILES, "max_total_mb": MAX_TOTAL_MB, "used_bytes": sum(r["size_bytes"] for r in live),
                        "types": {k: {"media": m, "max_mb": mb} for k, (m, mb) in TYPES.items()},
