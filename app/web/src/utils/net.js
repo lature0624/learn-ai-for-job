@@ -21,3 +21,12 @@ export function absData(v, origin = API_ORIGIN) {
 
 /** 對外分享用的網站地址。 */
 export const siteOrigin = () => API_ORIGIN || (typeof location !== 'undefined' ? location.origin : '')
+
+/** 打開站外鏈接。網頁：新窗口。App：讓主頁面跳過去，外殼會攔下並交給系統瀏覽器，App 停在原頁；在確認框之後調用 window.open 會被 iOS 當成彈窗攔掉。 */
+export function openOut(link, inApp = IN_APP, w = typeof window !== 'undefined' ? window : null) {
+  const url = apiUrl(String(link || ''))
+  const out = /^https?:\/\//.test(url)
+  if (!w || (!out && (inApp || !/^\/(?!\/)/.test(url)))) return // 只開 http／https；網頁版另收本站地址
+  if (inApp) w.location.href = url
+  else w.open(url, '_blank', 'noopener,noreferrer')
+}

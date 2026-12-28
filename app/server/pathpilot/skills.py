@@ -102,7 +102,7 @@ def _test_entry(conn: Connection, code: str, tier_open: bool, user_id: int | Non
         if paused:
             out["notice"] = "写提示词小测暂停（AI 服务恢复后自动开放）；现在开始的是作品题，48 小时内完成"
         if code in live_soft.SKILLS:  # M17-3b：兩步都過才到平台初評
-            out["notice"] = "先过一道选择题，再做上机题：当场拿到材料，用自己的电脑和工具做完并录屏，限时 2 小时"
+            out["notice"] = "先过一道选择题，再做上机题：当场拿到材料，用自己的电脑和工具做完，交文件或链接，限时 2 小时"
         if code in live_ops.SKILLS:  # M17-8 ④b：同上
             out["notice"] = live_ops.notice(code)
         if code in live_data.SKILLS:  # M17-9 ④：同上
@@ -119,6 +119,9 @@ def _test_entry(conn: Connection, code: str, tier_open: bool, user_id: int | Non
             out["notice"] = live_shot.NOTICE
         if conn.execute(select(Question.id).where(Question.skill_code == code, Question.qtype == "mcp_task", Question.status == "approved").limit(1)).first():
             out["notice"] = "先和你的 AI 一起做一道协作题，限时 1 小时；过了再做一道选择题"  # M19：有協作題的先出協作題
+            if code in live_ops.HANDS:  # M19-7：拍實物的三類各過一道
+                out["notice"] = ("先和你的 AI 一起做一道协作题，限时 1 小时；过了再做一道选择题，最后做一道动手题："
+                                 "用自己的旧电脑或家里的小物件操作并连续录像，限时 2 小时")
         if user_id:
             from . import quota
             out["quota"] = quota.status(conn, user_id, code)

@@ -6,14 +6,29 @@ from __future__ import annotations
 
 import random
 
-PICK = 3
-NO = "这个你定就好，不影响结果。"
-
-
-def _opts(rng: random.Random, xs: list) -> list:
-    xs = list(xs)
-    rng.shuffle(xs)
-    return xs
+from .bank_a import TASKS_A
+from .bank_a2 import TASKS_A2
+from .bank_a3 import TASKS_A3
+from .bank_a4 import TASKS_A4
+from .bank_c import TASKS_C
+from .bank_c2 import TASKS_C2
+from .bank_d import TASKS_D
+from .bank_d2 import TASKS_D2
+from .bank_d3 import TASKS_D3
+from .bank_d4 import TASKS_D4
+from .bank_e import TASKS_E
+from .bank_e2 import TASKS_E2
+from .bank_e3 import TASKS_E3
+from .bank_e4 import TASKS_E4
+from .bank_e5 import TASKS_E5
+from .bank_e6 import TASKS_E6
+from .bank_f import TASKS_F
+from .bank_f2 import TASKS_F2
+from .bank_f3 import TASKS_F3
+from .bank_f4 import TASKS_F4
+from .bank_g import TASKS_G
+from .bank_g2 import TASKS_G2
+from .bank_util import NO, PICK, _num, _opts  # noqa: F401  PICK 供 tasks.py 引用
 
 
 # ================ F1-1：哪個渠道該加預算 ================
@@ -181,10 +196,6 @@ def inbox(rng: random.Random) -> tuple[dict, dict]:
     return pub, truth
 
 
-def _num(x) -> bool:
-    return isinstance(x, (int, float)) and not isinstance(x, bool) and abs(x) < 1e12
-
-
 def budget_bad(pub: dict, r: dict) -> str:
     """只查格式，不說對錯。"""
     s = r.get("sales")
@@ -222,4 +233,6 @@ def inbox_checks(truth: dict, r: dict) -> list:
 
 
 TASKS = {"budget": {"skill": "F1-1", "sec": 3600, "build": budget, "bad": budget_bad, "checks": budget_checks},
-         "inbox": {"skill": "D0-1", "sec": 3600, "build": inbox, "bad": inbox_bad, "checks": inbox_checks}}
+         "inbox": {"skill": "D0-1", "sec": 3600, "build": inbox, "bad": inbox_bad, "checks": inbox_checks},
+         **TASKS_F, **TASKS_F2, **TASKS_F3, **TASKS_F4, **TASKS_D, **TASKS_D2, **TASKS_D3, **TASKS_D4, **TASKS_E, **TASKS_E2, **TASKS_E3, **TASKS_E4, **TASKS_E5, **TASKS_E6, **TASKS_A, **TASKS_A2, **TASKS_A3, **TASKS_A4, **TASKS_G, **TASKS_G2, **TASKS_C, **TASKS_C2}      # 其餘題目按路線分文件；可選 run(pub, result)＝交來時先運行一遍，結果給用戶驗收；
+# 收文件的題寫 uploads，並可用 frun(pub, result, {文件編號: 路徑})＝交來時量文件，checks 多收一個參數（這一版的 run）

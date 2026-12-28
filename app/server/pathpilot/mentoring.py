@@ -310,6 +310,19 @@ def get(conn: Connection, user_id: int, mid: int) -> dict:
     return out
 
 
+def unlock(conn: Connection, user_id: int) -> dict | None:
+    """M21：還沒有帮扶码時，離「平台验证」最近的一項技能和做到第幾步；一項都沒過時返回 step 0。已解鎖返回 None。"""
+    if verified_skills(conn, user_id):
+        return None
+    U = UserSkillStatus
+    rows = conn.execute(select(U.skill_code, U.stage, Skill.name).join(Skill, Skill.code == U.skill_code)
+                        .where(U.user_id == user_id, U.stage.in_(("passed_1", "platform_initial")))
+                        .order_by((U.stage == "platform_initial").desc(), U.passed_count.desc(), U.updated_at.desc(), U.skill_code).limit(1)).first()
+    if not rows:
+        return {"step": 0, "code": "", "name": ""}
+    return {"step": 2 if rows.stage == "platform_initial" else 1, "code": rows.skill_code, "name": rows.name}
+
+
 def mine(conn: Connection, user_id: int) -> dict:
     """我的幫扶頁：我的帮扶码（有可幫扶技能時）、我幫扶的、幫扶我的、成功數、上限。"""
     expire_pending(conn)
@@ -321,7 +334,7 @@ def mine(conn: Connection, user_id: int) -> dict:
     return {"code": my_code(conn, user_id), "mentor_skills": [{"code": c, "name": names.get(c, c)} for c in vs],
             "as_mentor": [i for i in items if i["role"] == "mentor"],
             "as_mentee": [i for i in items if i["role"] == "mentee"],
-            "success_count": success_count(conn, user_id),
+            "success_count": success_count(conn, user_id), "unlock": unlock(conn, user_id),
             "limits": {"max_active": MAX_ACTIVE_PER_MENTOR, "pending_days": PENDING_DAYS, "note_max": NOTE_MAX,
                        "msg_max": MSG_MAX, "success_points": SUCCESS_POINTS}}
 

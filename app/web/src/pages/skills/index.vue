@@ -25,6 +25,7 @@
       <view class="quick">
         <view class="qk" @click="goDaily"><image class="g-ic qi" :src="uiIcon('flame')" /><text>今日挑战</text></view>
         <view class="qk" @click="goArena"><image class="g-ic qi" :src="uiIcon('train')" /><text>训练场</text></view>
+        <view class="qk" @click="goAi"><image class="g-ic qi" :src="uiIcon('hero')" /><text>接入我的 AI</text></view>
       </view>
 
       <view v-if="error" class="box"><text>{{ error }}</text><text class="lk" @click="loadTree">重试</text></view>
@@ -149,6 +150,7 @@ function tapNode(n) {
 }
 function openSkill(code) { uni.navigateTo({ url: `/pages/skills/detail?code=${encodeURIComponent(code)}&region=${prefs.value.region}` }) }
 function goGoal() { uni.switchTab({ url: '/pages/opportunity/index' }) }
+function goAi() { uni.navigateTo({ url: '/pages/mcp/index' }) }
 function goArena() { uni.navigateTo({ url: arenaUrl() }) }
 function goDaily() { uni.navigateTo({ url: arenaUrl('daily') }) }
 

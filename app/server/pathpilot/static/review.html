@@ -70,7 +70,7 @@ async function openA(aid){S.aid=aid;document.querySelectorAll(".row").forEach(e=
   $("title").innerHTML=`#${d.id} ${esc(d.skill_code)} · 題 ${d.question_id} ${d.overdue?'<span class="tag red">已超時</span>':""}`;
   const b=d.brief||{},dr=d.draft||{},map=dr.deliverables||{},byId=Object.fromEntries(d.files.map(f=>[f.id,f])),used=new Set();
   let h=`<div class="muted">開始 ${t(d.started_at)} · 交卷 ${t(d.finished_at)} · 評審截止 ${t(d.due_at)}</div>
-    ${d.live?`<h4>現場題 · 本次任務</h4><div class="card"><div><b>挑戰碼</b>：<b style="font-size:20px;letter-spacing:4px">${esc(d.live.code)}</b>（視頻開頭和結尾應出示）</div>
+    ${d.live?`<h4>現場題 · 本次任務</h4><div class="card">${d.live.code?`<div><b>挑戰碼</b>：<b style="font-size:20px;letter-spacing:4px">${esc(d.live.code)}</b>（視頻開頭和結尾應出示）</div>`:""}
       <pre>${esc(d.live.statement)}</pre><div class="muted">參數：${esc(JSON.stringify(d.live.params||{}))}</div><div>${esc(d.live.expect)}</div>
       ${(d.live_flags||[]).length?`<div class="err"><b>疑點</b>${list(d.live_flags)}</div>`:""}</div>`:""}
     <h4>題目</h4><div>${esc(d.stem)}</div>
@@ -84,7 +84,7 @@ async function openA(aid){S.aid=aid;document.querySelectorAll(".row").forEach(e=
   h+=`<h4>過程文件及其他上傳（${rest.length}）</h4>${d.process_required.length?`<div class="muted">要求的過程材料：${d.process_required.map(esc).join("、")}</div>`:""}${rest.map(fileCard).join("")||'<span class="muted">—</span>'}
     <h4>說明</h4><pre>${esc(dr.note)||"—"}</pre>
     <h4>生成記錄（考生填寫）</h4><pre>${esc(dr.record)||"—"}</pre>
-    <h4>外部鏈接</h4>${dr.links&&dr.links.length?`<ul>${dr.links.map(u=>`<li>${esc(u)}</li>`).join("")}</ul>`:'<span class="muted">—</span>'}
+    <h4>外部鏈接</h4>${dr.links&&dr.links.length?`<ul>${dr.links.map(u=>`<li>${/^https?:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`:esc(u)}</li>`).join("")}</ul>`:'<span class="muted">—</span>'}
     <h4>題內生成（${d.generations.length}）</h4>${d.generations.map(g=>`<div class="card"><span class="muted">#${g.id} ${esc(g.kind)} · ${esc(g.status)}</span><pre>${esc(g.prompt)}</pre></div>`).join("")||'<span class="muted">—</span>'}
     <h4>機器檢查</h4>${d.machine_check.length?`<ul>${d.machine_check.map(c=>`<li>${c.ok===false?"❌":"✅"} ${esc(c.name||c.label||c.msg||JSON.stringify(c))}${c.detail?` <span class="muted">${esc(c.detail)}</span>`:""}</li>`).join("")}</ul>`:'<span class="muted">—</span>'}`;
   $("mat").innerHTML=h;renderForm()}

@@ -20,7 +20,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.engine import Connection
 
 from . import mediagen, qbank, testgen, uploads
-from .models import (AiLog, GwLog, GwSession, CalibrationExam, Feedback, ChallengeEntry, EducationRecord, IdentityEmailCode, IdentityProof, PortfolioCheck, WorkIdentity, CommunityPost, CommunityReply, CommunityReport, EmployerCheck, WylaoGrant, LearnLink, McpPractice, LinkFavorite, LinkReport, LinkView, LinkVote, PointsLedger, ProfileEntry,
+from .models import (AiLog, GwLog, GwSession, CalibrationExam, Feedback, ChallengeEntry, EducationRecord, IdentityEmailCode, IdentityProof, PortfolioCheck, WorkIdentity, CommunityPost, CommunityReply, CommunityReport, EmployerCheck, WylaoGrant, LearnLink, McpPractice, LinkFavorite, LinkReport, LinkView, LinkVote, PointsLedger, ProfileBasic, ProfileEntry,
                      ReviewAppeal, ReviewAssignment,
                      ReviewerGrant, SmsCode, TestAttempt, TestGeneration, TestUpload, User)
 
@@ -79,6 +79,7 @@ def delete_account(conn: Connection, user_id: int, media_root: Path | None = Non
         "work_identities": _count(conn, WorkIdentity, user_id),  # M8-7：工作身份與郵箱驗證碼記錄隨帳號級聯刪除
         "identity_email_codes": _count(conn, IdentityEmailCode, user_id),
         "education_records": _count(conn, EducationRecord, user_id),  # M19-12：教育背景級聯刪除，證明截圖目錄同下
+        "profile_basics": _count(conn, ProfileBasic, user_id),  # M21：基本信息級聯刪除
         "profile_entries": _count(conn, ProfileEntry, user_id),  # M19-13：工作經歷、項目級聯刪除
         "mcp_practices": _count(conn, McpPractice, user_id),  # M19-4：協作題練習級聯刪除
         "identity_proofs": _count(conn, IdentityProof, user_id),  # M8-8：社保／強積金證明記錄級聯刪除，文件見下

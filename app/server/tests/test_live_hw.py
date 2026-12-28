@@ -2,7 +2,7 @@
 import math
 import re
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from pathpilot import attempts, live_data, live_fw, live_hw, live_ops, live_soft, live_task, live_ui, skill_seed
 from pathpilot import sim_tasks as st
@@ -161,6 +161,7 @@ def test_open(monkeypatch):
     monkeypatch.setattr(attempts, "EXCLUDE_QIDS", set())  # 測的就是已上架的正式題
     with get_engine().connect() as c:
         skill_seed.seed(c)
+        c.execute(update(Question).where(Question.skill_code.in_(live_hw.SKILLS), Question.qtype == "mcp_task").values(status="rejected"))      # 有協作題時先出協作題；這裡驗沒有的情況，最後回滾
         first = live_hw.seed(c)
         assert live_hw.seed(c) == first
         st.seed(c)

@@ -14,7 +14,11 @@
         </view>
         <text class="small">可帮扶：{{ me.mentor_skills.map((s) => s.name).join('、') }}<text v-if="me.success_count"> · 已帮成 {{ me.success_count }} 人</text></text>
       </template>
-      <text v-else class="small">🔒 任一技能到「平台验证」解锁</text>
+      <template v-else-if="lock">
+        <text class="lk">🔒 {{ lock.title }}</text>
+        <view v-for="(s, i) in lock.steps" :key="i" :class="['lst', { done: s.done, now: s.now }]"><text class="ln">{{ s.done ? '✓' : i + 1 }}</text><text>{{ s.name }}</text></view>
+        <view class="g-btn" @click="goUnlock">{{ lock.label }}</view>
+      </template>
     </view>
 
     <view v-if="mentorList.length" class="bar"><text class="sub">我帮扶的</text></view>
@@ -51,10 +55,11 @@
 import { computed, ref, watch } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { call, requireLogin } from '../../utils/session.js'
-import { MENTOR_LIMITS, mentorItem, mentorUrl, normCode, validateApply } from '../../utils/mentor.js'
+import { MENTOR_LIMITS, mentorItem, mentorUrl, normCode, unlockView, validateApply } from '../../utils/mentor.js'
 
 const me = ref({ code: null, mentor_skills: [], as_mentor: [], as_mentee: [], success_count: 0 })
 const loaded = ref(false)
+const lock = computed(() => unlockView(me.value.unlock))
 const err = ref('')
 const form = ref({ code: '', note: '' })
 const pv = ref(null)
@@ -128,6 +133,12 @@ function open(m) {
   uni.navigateTo({ url: mentorUrl(m.id) })
 }
 
+/** 去解鎖：有進行中的技能就到那一關，沒有就到闖關地圖。 */
+function goUnlock() {
+  if (lock.value.code) uni.navigateTo({ url: `/pages/skills/detail?code=${encodeURIComponent(lock.value.code)}` })
+  else uni.switchTab({ url: '/pages/skills/index' })
+}
+
 onShow(() => {
   if (!requireLogin('/pages/mentor/index')) return
   load()
@@ -159,4 +170,6 @@ onShow(() => {
 .hint.err, .err-t { color: var(--bad); font-size: 13px; }
 .btn { min-height: 44px; border-radius: 10px; background: var(--gold); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 15px; }
 .btn.off { background: var(--off); }
+.lk { font-size: 15px; font-weight: 700; } .lst { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.5; color: var(--mut); } .lst.now { color: var(--text); font-weight: 700; } .lst.done { color: var(--gold); }
+.ln { width: 24px; height: 24px; line-height: 24px; border-radius: 12px; text-align: center; font-size: 13px; flex-shrink: 0; background: var(--tint); }
 </style>

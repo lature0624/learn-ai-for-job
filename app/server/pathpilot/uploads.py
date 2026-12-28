@@ -162,10 +162,19 @@ def save(conn: Connection, attempt_id: int, user_id: int, role: str, filename: s
     if ftype is None:
         raise UploadError(415, "不支持的文件类型：请上传 JPG／PNG／WEBP 图片、MP4／MOV 视频、PDF、PSD、ZIP 或 TXT")
     media, cap_mb = TYPES[ftype]
-    if role == "final" and media not in FINAL_MEDIA:
-        raise UploadError(415, "成品只能是图片或视频；工程文件和文档请作为过程文件上传")
-    if a["qtype"] == "live_task" and role == "final":  # M11-7：現場題成品只收 1 段視頻
+    soft = False
+    if a["qtype"] == "live_task":
         from . import live_task
+        content = conn.execute(select(Question.content).where(Question.id == a["question_id"])).scalar_one() or {}
+        soft = live_task.is_soft(content.get("task"))
+    if role == "final" and soft:  # 2026-12-28：上機題交圖片、PDF、視頻都可以，不限一段錄像
+        if ftype not in VIEWABLE:
+            raise UploadError(415, "成品请交图片、PDF 或视频；工程文件请放到「工程文件」")
+        if media == "video":
+            cap_mb = live_task.LIVE_VIDEO_MB
+    elif role == "final" and media not in FINAL_MEDIA:
+        raise UploadError(415, "成品只能是图片或视频；工程文件和文档请作为过程文件上传")
+    if a["qtype"] == "live_task" and role == "final" and not soft:  # M11-7：實物現場題成品只收 1 段視頻
         if media != "video":
             raise UploadError(415, "现场题的成品只能是视频；读数照片请作为过程文件上传")
         if any(r["role"] == "final" for r in live):
@@ -196,7 +205,7 @@ def save(conn: Connection, attempt_id: int, user_id: int, role: str, filename: s
         dst.unlink(missing_ok=True)
         raise
     meta = probe(dst) if media in FINAL_MEDIA else {"width": 0, "height": 0, "duration_sec": 0}
-    if role == "final":
+    if role == "final" and media in FINAL_MEDIA:
         bad = None
         if meta["width"] <= 0 or meta["height"] <= 0:
             bad = UploadError(415, "无法识别该文件，可能已损坏或不是有效的图片／视频，请重新导出后上传")

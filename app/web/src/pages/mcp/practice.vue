@@ -6,7 +6,7 @@
       <view class="top"><text class="h1">{{ p.mcp.title }}</text><text class="tag">练习</text></view>
       <view v-if="p.exam" class="err">你有一道协作题考试还没交卷，AI 现在领到的是考试题。</view>
       <template v-if="p.status === 'active'">
-        <McpTask :key="p.id" :aid="p.id" :m="p.mcp" :locked="busy" @run="run" @refresh="refresh" />
+        <McpTask :key="p.id" :aid="p.id" :m="p.mcp" :base="`mcp/practice/${p.id}`" :locked="busy" @run="run" @refresh="refresh" />
         <text class="alt" @click="swap">换一题</text>
       </template>
       <template v-else>

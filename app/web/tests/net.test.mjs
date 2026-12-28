@@ -1,7 +1,7 @@
 // App 網絡層（2026-12-20）
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { absData, apiUrl, API_ORIGIN } from '../src/utils/net.js'
+import { absData, apiUrl, API_ORIGIN, openOut } from '../src/utils/net.js'
 
 const O = 'https://x.test'
 test('網頁版：地址和數據原樣', () => {
@@ -21,4 +21,22 @@ test('頁面不直接寫 /api/ 相對地址：App 裡要經 apiUrl 補全', asyn
   const bad = readdirSync(root, { recursive: true }).filter((f) => /\.(vue|js)$/.test(f))
     .flatMap((f) => readFileSync(new URL(f, root), 'utf8').split('\n').filter((l) => /\burl: *['"`]\/api\//.test(l)).map((l) => `${f}: ${l.trim()}`))
   assert.deepEqual(bad, [])
+})
+
+test('站外鏈接：App 讓主頁面跳過去交給外殼，網頁開新窗口；不是網址的不開', () => {
+  const win = () => { const w = { location: { href: 'here' }, opened: [], open: (...a) => { w.opened.push(a) } }; return w }
+  const app = win()
+  openOut('https://example.com/demo', true, app)
+  assert.equal(app.location.href, 'https://example.com/demo')
+  assert.equal(app.opened.length, 0)
+  const web = win()
+  openOut('https://example.com/demo', false, web)
+  openOut('/api/media/1', false, web)
+  assert.deepEqual(web.opened.map((x) => x[0]), ['https://example.com/demo', '/api/media/1'])
+  assert.equal(web.location.href, 'here')
+  for (const [bad, inApp] of [['javascript:alert(1)', true], ['javascript:alert(1)', false], ['//evil.com', false], ['', true], [null, false], ['/x', true]]) {
+    const w = win()
+    openOut(bad, inApp, w)
+    assert.ok(w.location.href === 'here' && !w.opened.length, String(bad))
+  }
 })

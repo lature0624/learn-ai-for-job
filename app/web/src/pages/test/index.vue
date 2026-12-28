@@ -136,9 +136,9 @@
       <view class="card">
         <text class="h1">{{ a.title }}</text>
         <CitedSource :a="a.attribution" />
-        <text class="small">请在限时内{{ lv.soft ? '在自己的工具里做完并录屏' : '现场完成并录像' }}。</text>
-        <view class="code-box">
-          <text class="small">本次挑战码（{{ lv.soft ? '打在记事本上，录像开头和结尾各停 2 秒' : '手写在纸上，开头和结尾对着镜头出示' }}）</text>
+        <text class="small">请在限时内{{ lv.soft ? '在自己的工具里做完，交文件或链接，不用录屏' : '现场完成并录像' }}。</text>
+        <view v-if="!lv.soft" class="code-box">
+          <text class="small">本次挑战码（手写在纸上，开头和结尾对着镜头出示）</text>
           <text class="live-code">{{ lv.code }}</text>
         </view>
         <text class="h2">本次任务</text>
@@ -149,11 +149,24 @@
       <GatewayCard :attempt-id="a.id" :status="a.status" />
 
       <view class="card">
-        <text class="h2">录像要求</text>
+        <text class="h2">{{ lv.soft ? '怎么交' : '录像要求' }}</text>
         <text v-for="(x, i) in lv.rules || []" :key="i" class="li">{{ i + 1 }}. {{ x }}</text>
       </view>
 
-      <view class="card">
+      <view v-if="lv.soft" class="card">
+        <text class="h2">成品文件或链接</text>
+        <view v-for="f in liveVids" :key="f.id" class="file">
+          <image v-if="f.media === 'image' && f.url" class="thumb" :src="f.url" mode="aspectFill" />
+          <text class="small fname">{{ f.name }} · {{ fmtSize(f.size_bytes) }}</text>
+          <text class="del" @click="removeFile(f)">删除</text>
+        </view>
+        <text v-if="upPct >= 0" class="small">正在上传 {{ upPct }}%…</text>
+        <view :class="['btn', 'ghost', 'sm', { off: busy || left <= 0 }]" @click="upload('final')">上传图片、PDF 或视频</view>
+        <text class="small">或贴链接，每行一条（先设成任何人可以查看）</text>
+        <textarea v-model="ws.linksText" class="ta short" maxlength="1600" placeholder="https://…" />
+        <text v-if="linkErr" class="small err-t">{{ linkErr }}</text>
+      </view>
+      <view v-else class="card">
         <text class="h2">现场视频（1 段）</text>
         <view v-for="f in liveVids" :key="f.id" class="file vid">
           <video v-if="f.url" class="gimg" :src="f.url" controls :show-fullscreen-btn="false" />
@@ -165,16 +178,16 @@
       </view>
 
       <view class="card">
-        <text class="h2">{{ lv.soft ? '运行结果' : '读数与测试结果' }}</text>
+        <text class="h2">{{ lv.soft ? '结果和说明' : '读数与测试结果' }}</text>
         <textarea v-model="ws.note" class="ta short" maxlength="3000" :placeholder="lv.note_hint || '填写读数或测试结果'" />
-        <text class="small">需与视频里的{{ lv.soft ? '结果' : '读数' }}一致；自动保存。</text>
-        <text class="small">{{ lv.soft ? '运行结果截图' : '读数特写照片' }}（选填，作为过程文件）</text>
+        <text class="small">需与{{ lv.soft ? '交的文件' : '视频里的读数' }}一致；自动保存。</text>
+        <text class="small">{{ lv.soft ? '工程文件，例如 ZIP、PSD' : '读数特写照片' }}（选填，作为过程文件）</text>
         <view v-for="f in procFiles" :key="f.id" class="file">
           <image v-if="f.media === 'image' && f.url" class="thumb" :src="f.url" mode="aspectFill" />
           <text class="small fname">{{ f.name }} · {{ fmtSize(f.size_bytes) }}</text>
           <text class="del" @click="removeFile(f)">删除</text>
         </view>
-        <view :class="['btn', 'ghost', 'sm', { off: busy || left <= 0 }]" @click="upload('process')">上传{{ lv.soft ? '截图' : '照片' }}</view>
+        <view :class="['btn', 'ghost', 'sm', { off: busy || left <= 0 }]" @click="upload('process')">上传{{ lv.soft ? '工程文件' : '照片' }}</view>
       </view>
 
       <view v-if="(a.rubric || []).length" class="card">
@@ -368,7 +381,7 @@
     <template v-else-if="a.status === 'active' && a.qtype === 'mcp_task' && a.mcp">
       <view class="scene">
         <view class="hud"><text class="prog">{{ a.mcp.title }}</text><text :class="['hclock', { warn: left <= 300 }]">⏱ {{ clock }}</text></view>
-        <McpTask :key="a.id" :aid="a.id" :m="a.mcp" :locked="busy || left <= 0" @run="mcpRun" @refresh="refresh" />
+        <McpTask :key="a.id" :aid="a.id" :m="a.mcp" :base="`test/attempts/${a.id}/mcp`" :locked="busy || left <= 0" @run="mcpRun" @refresh="refresh" />
         <text v-if="error" class="ss serr">{{ error }}</text>
         <text :class="['ss', 'give', { off: busy }]" @click="finishEarly">放弃并交卷</text>
       </view>
@@ -573,7 +586,7 @@
         <text v-if="hw.file" class="small">提交的文件：{{ hw.file.name }} · {{ hwFmtBytes(hw.file.size) }}</text>
       </view>
       <view v-if="a.qtype === 'live_task' && lv && a.status !== 'active'" class="card">
-        <text class="h2">本次任务（挑战码 {{ lv.code }}）</text>
+        <text class="h2">本次任务<text v-if="lv.code">（挑战码 {{ lv.code }}）</text></text>
         <text class="small pre">{{ lv.statement }}</text>
         <text v-if="work && work.draft && work.draft.note" class="small">{{ lv.soft ? '填写的结果' : '填写的读数' }}：{{ work.draft.note }}</text>
       </view>
@@ -646,7 +659,7 @@ import { loadSfx, playFx } from '../../utils/sfx.js'
 import { AL_POLICY_FALLBACK, needsAiLog } from '../../utils/ailog.js'
 import { utf8Bytes, checkCode, initialCode, sampleView, runButton, draftText, DRAFT_SAVE_MS } from '../../utils/firmware.js'
 import { precheckFile, fileLine, submitConfirm, gradingText, fmtBytes as hwFmtBytes, DEFAULT_MAX_BYTES } from '../../utils/hwfile.js'
-import { precheckVideo, liveVideos, videoLine as liveVideoLine, liveCheck, liveSubmitConfirm, VIDEO_EXT } from '../../utils/livetask.js'
+import { precheckVideo, liveVideos, videoLine as liveVideoLine, liveCheck, liveSubmitConfirm, precheckDeliverable, VIDEO_EXT, FILE_EXT } from '../../utils/livetask.js'
 
 const skill = ref('')
 const region = ref('mainland')
@@ -705,7 +718,7 @@ const longClock = computed(() => fmtLeft(left.value))
 const lv = computed(() => (a.value && a.value.live) || null)
 const isLive = computed(() => !!a.value && a.value.qtype === 'live_task')
 const liveVids = computed(() => liveVideos(work.value))
-const lvCheck = computed(() => liveCheck(work.value, ws.value.note, lv.value))
+const lvCheck = computed(() => liveCheck(work.value, ws.value.note, lv.value, ws.value.linksText))
 
 // M17-12 選擇題：先確認規則，再逐題提交；失敗時重新讀取（服務端會處理已超時的題）
 const chAgree = ref(false)
@@ -991,14 +1004,15 @@ function copyTask() {
 /** 選文件 → 預檢 → 上傳；成品上傳成功後自動放入第 no 項。 */
 function upload(role, no, media) {
   if (busy.value || left.value <= 0) return
-  const liveFinal = isLive.value && role === 'final' // M11-7b：現場題成品只收 1 段視頻，上限按 live.max_mb
-  const ext = liveFinal ? VIDEO_EXT : role === 'final' && media ? acceptExt('final').filter((e) => (media === 'video') === ['.mp4', '.mov'].includes(e)) : acceptExt(role)
+  const softFinal = isLive.value && role === 'final' && lv.value.soft // 2026-12-28：上機題交圖片、PDF、視頻
+  const liveFinal = isLive.value && role === 'final' && !softFinal // M11-7b：現場題成品只收 1 段視頻，上限按 live.max_mb
+  const ext = softFinal ? FILE_EXT : liveFinal ? VIDEO_EXT : role === 'final' && media ? acceptExt('final').filter((e) => (media === 'video') === ['.mp4', '.mov'].includes(e)) : acceptExt(role)
   uni.chooseFile({
     count: 1, type: 'all', extension: ext,
     success: (res) => {
       const f = res.tempFiles && res.tempFiles[0]
       if (!f) return
-      const chk = liveFinal ? precheckVideo(f, lv.value, work.value) : precheck(f, role, work.value)
+      const chk = softFinal ? precheckDeliverable(f, lv.value, work.value) : liveFinal ? precheckVideo(f, lv.value, work.value) : precheck(f, role, work.value)
       if (!chk.ok) { error.value = chk.msg; return }
       error.value = ''
       busy.value = true

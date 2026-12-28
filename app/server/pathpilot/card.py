@@ -48,8 +48,13 @@ def reverify(stage: str, stage_at: datetime | None, now: datetime | None = None)
             "text": "已超过 12 个月，建议重新做一题确认（不会撤销现有状态）" if (now or _now()) >= due_at else None}
 
 
-def next_step(stage: str, counts: dict[str, int], combo: list, peer_pending: dict | None = None, hands_lack: int = 0) -> str:
-    """下一步建議（純函數）：按當前階段和驗證組合給一句話。"""
+def next_step(stage: str, counts: dict[str, int], combo: list, peer_pending: dict | None = None, hands_lack: int = 0,
+              triad: list[str] | None = None) -> str:
+    """下一步建議（純函數）：按當前階段和驗證組合給一句話；triad＝三類各過一道時還沒過的題型（M19-7）。"""
+    if stage == "passed_1" and triad:
+        from .progress import TRIAD_NAME
+
+        return "再通过" + "、".join(f"1 道{TRIAD_NAME[t]}" for t in triad) + "即可到「平台初评」"
     if stage == "not_started":
         first = (combo or [{"kind": "micro"}])[0].get("kind", "micro")
         return f"先完成 1 道{KIND_NAME.get(first, '微验证')}题，开始积累这项技能的证明"
@@ -182,7 +187,8 @@ def mine(conn: Connection, user_id: int) -> dict:
                               "last_passed": a["last_passed_review"]},
             "market": {"region": region, "jd_count": basis[s.route].get(s.code, 0), "jd_total": basis[s.route].get("_total", 0)},
             "next": rc["text"] if rc else next_step(stage, counts, s.verify_combo, pp,
-                                                    progress.hands_on_lack(conn, user_id, s.code) if stage == "passed_1" else 0),
+                                                    progress.hands_on_lack(conn, user_id, s.code) if stage == "passed_1" else 0,
+                                                    progress.triad_lack(conn, user_id, s.code) if stage == "passed_1" else None),
             "peer_pending": pp,
             "reverify": reverify(stage, honors.proof_at(r.stage_at if r else None, last_pass.get(s.code)) if r else None, now),
             "works": a["works"],

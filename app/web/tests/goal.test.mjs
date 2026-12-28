@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { GOAL_KEY, goalPlace, goalRegion, goalText, helpTitle, loadGoal, normGoal, outcome, passShareText, questMap, salaryCard, saveGoal, sortCards } from '../src/utils/goal.js'
+import { distance, GOAL_KEY, goalPlace, goalRegion, goalText, helpTitle, loadGoal, normGoal, outcome, passShareText, questMap, salaryCard, saveGoal, sortCards } from '../src/utils/goal.js'
 import { routeIcon, skillIcon, uiIcon } from '../src/utils/icons.js'
 import { postUrl } from '../src/utils/community.js'
 import { ROUTES } from '../src/utils/opp.js'
@@ -74,7 +74,7 @@ test('考後：通過列收穫；沒過先肯定再指出最多兩處；待評�
   assert.equal(outcome({ pending: true }), null)
   const ok = outcome({ passed: true }, { gain: 1, before: 0, pct: 11, left: 8, next: { label: '第 2 关' } }, { stage: { up: true, text: '状态升级：未开始 → 已过 1 题' } })
   assert.equal(ok.kind, 'pass')
-  assert.deepEqual(ok.loot.map((x) => x.icon), ['peak', 'trophy', 'map'])
+  assert.deepEqual(ok.loot.map((x) => x.icon), ['peak', 'trophy']) // 還差多少由 distance 顯示
   assert.equal(ok.loot[1].sub, '未开始 → 已过 1 题')
   const bad = outcome({ passed: false, checks: [{ ok: true, name: 'a' }, { ok: true, name: 'b' }, { ok: false, name: 'c', msg: 'why' }] }, null, null)
   assert.deepEqual([bad.kind, bad.title, bad.good, bad.weak], ['fail', '只差 1 处就过关', 2, [{ name: 'c', tip: 'why' }]])
@@ -116,4 +116,16 @@ test('圖標：每項技能、路線和界面圖標都有文件', () => {
   ROUTES.forEach((r) => has(routeIcon(r.id)))
   for (const n of ['peak', 'map', 'camp', 'hero', 'coin', 'lock', 'train', 'learn', 'exam', 'trophy', 'retry', 'flame']) has(uiIcon(n))
   has('/static/icon/hero-peak.jpg'); assert.equal(skillIcon('??'), uiIcon('map'))
+})
+
+test('M20 考後離目標多遠：過或不過都給；沒有上次、沒有招聘數就不顯示', () => {
+  const step = (i) => ({ code: `C${i}`, name: `技能${i}`, sub: '还差 小测 1 题' })
+  const d = { skill_code: 'C1', region_name: '香港', tree: { tiers: [{ skills: [{ code: 'C1', name: '版式', jd_count: 12 }] }] }, steps: [1, 2, 3, 4, 5].map(step), compare: { before: 50, now: 75, fixed: ['对齐'] } }
+  const j = { goalName: '我的目标', before: 10, pct: 20, left: 8, steps: d.steps }
+  const v = distance(d, j)
+  assert.deepEqual([v.left, v.next.length, v.more, v.grow, v.up, v.fixed, v.value], ['还差 8 题', 3, 2, '比上次多 25 分（50 → 75）', true, ['对齐'], '香港 · 12 份招聘'])
+  assert.equal(distance({ ...d, compare: { before: 80, now: 60, fixed: [] } }, j).grow, '上次 80 分，这次 60 分')
+  const n = distance({ ...d, compare: null, tree: { tiers: [{ skills: [{ code: 'C1', name: '版式', jd_count: 0 }] }] }, steps: [] }, { ...j, left: 0, steps: [] })
+  assert.deepEqual([n.left, n.grow, n.value, n.more], ['全部完成', '', '', 0])
+  assert.equal(distance(null, j), null)
 })

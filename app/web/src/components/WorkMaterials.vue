@@ -6,7 +6,7 @@
     <!-- M11-7（b）實物現場題：本次任務、挑戰碼、參數、讀數參考、元數據疑點（只給評審員） -->
     <view v-if="lv" class="card">
       <text class="h2">现场题 · 本次任务</text>
-      <view class="kv"><text>挑战码（视频开头和结尾应出示）</text><text class="code">{{ lv.code }}</text></view>
+      <view v-if="lv.code" class="kv"><text>挑战码（视频开头和结尾应出示）</text><text class="code">{{ lv.code }}</text></view>
       <text class="stem pre">{{ lv.statement }}</text>
       <view v-for="p in lv.params" :key="'pa' + p.name" class="kv"><text>{{ p.name }}</text><text class="val">{{ p.value }}</text></view>
       <text v-if="lv.expect" class="small">{{ lv.expect }}</text>
@@ -51,14 +51,15 @@
           <view v-if="markable" class="link" @click="markVideo(f)">在此时间圈点（{{ (times[f.id] || 0).toFixed(1) }} 秒）</view>
           <text v-for="m in marksOf(marks, f.id)" :key="'vm' + m.idx" class="small">圈点 {{ m.idx }}：{{ m.t }} 秒</text>
         </template>
+        <view v-else-if="f.url" class="link" @click="openUrl(f.url)">打开文件</view>
         <text v-else class="small">该类型文件不提供在线查看</text>
       </view>
     </view>
     <view v-if="d.draft && (d.draft.note || d.draft.record || (d.draft.links || []).length)" class="card">
-      <text class="h2">{{ lv ? '考生填写的读数／测试结果' : '制作说明' }}</text>
+      <text class="h2">{{ lv ? '考生填写的结果和说明' : '制作说明' }}</text>
       <text v-if="d.draft.note" class="stem">{{ d.draft.note }}</text>
       <text v-if="d.draft.record" class="stem">{{ d.draft.record }}</text>
-      <text v-for="(l, i) in d.draft.links || []" :key="'l' + i" class="li">{{ l }}</text>
+      <text v-for="(l, i) in d.draft.links || []" :key="'l' + i" class="link" @click="openUrl(l)">{{ l }}</text>
     </view>
     <view v-if="(d.generations || []).length" class="card">
       <text class="h2">题内生成记录（{{ d.generations.length }}）</text>
@@ -68,6 +69,7 @@
 </template>
 
 <script setup>
+import { openOut } from '../utils/net.js'
 import { computed, reactive } from 'vue'
 import { marksOf, markStyle, materialDeliv } from '../utils/review.js'
 import { reviewerLiveView } from '../utils/livetask.js'
@@ -87,6 +89,14 @@ function tapImage(f, e) {
     const rel = toRel(pt, rect)
     if (rel) emit('mark', { fileId: f.id, rel, t: null })
   }).exec()
+}
+
+/** 打開 PDF 或考生交的鏈接（只開 http／https，新窗口不帶來源）。 */
+function openUrl(u) {
+  const url = String(u || '')
+  if (!/^(https?:\/\/|\/)/.test(url)) return
+  if (typeof window !== 'undefined' && window.open) openOut(url)
+  else uni.setClipboardData({ data: url })
 }
 
 function onTime(id, e) {

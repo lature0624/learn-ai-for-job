@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from pathpilot import attempts, exam_seed, honors, live_soft, live_task, leaderboard, main, practice, skill_seed, skills
 from pathpilot.db import get_engine
@@ -12,6 +12,8 @@ from pathpilot.models import Question, QuestionTemplate
 
 client = TestClient(main.app)
 D = skill_seed.SKILLS_D
+
+COOP = ("D0-1", "D0-2", "D0-3", "D0-4", "D1-1", "D1-2", "D1-3", "D1-4")        # 已有協作題的技能（M19-6 每批加）
 
 
 @pytest.fixture(autouse=True)
@@ -47,12 +49,12 @@ def test_formal_exam_open(monkeypatch):
             if s["code"] == "D1-5":
                 assert [(r.qtype, r.status) for r in rows] == [("work_brief", "approved")]
                 continue
-            assert sorted((r.qtype, r.status) for r in rows) == [("choice", "approved")] * 6 + [("live_task", "approved")] * 3 + [("mcp_task", "approved")] * (3 if s["code"] == "D0-1" else 0), s["code"]
+            assert sorted((r.qtype, r.status) for r in rows) == [("choice", "approved")] * 6 + [("live_task", "approved")] * 3 + [("mcp_task", "approved")] * (3 if s["code"] in COOP else 0), s["code"]
             assert {r.time_limit_sec for r in rows if r.qtype == "live_task"} == {7200}
-            assert attempts.skill_question_count(c, s["code"], hands_on=True) == (6 if s["code"] == "D0-1" else 3)
+            assert attempts.skill_question_count(c, s["code"], hands_on=True) == (6 if s["code"] in COOP else 3)
             assert {x["kind"]: x["count"] for x in s["verify_combo"]} == {"micro": 1, "work": 1}
-    d = client.get("/api/skills/D1-2", params={"script": "hans"}).json()
-    assert d["test"]["available"] is True and "录屏" in d["test"]["notice"] and "电脑" in d["verify"]["kit"]
+    d = client.get("/api/skills/D1-4", params={"script": "hans"}).json()
+    assert d["test"]["available"] is True and "协作题" in d["test"]["notice"] and "电脑" in d["verify"]["kit"]
 
 
 def test_choice_before_live(monkeypatch):
@@ -66,9 +68,10 @@ def test_choice_before_live(monkeypatch):
     monkeypatch.setattr(attempts, "EXCLUDE_QIDS", set())  # 測的就是已上架的正式題
     with get_engine().connect() as c:
         uid = c.execute(User.__table__.insert().values(phone="+8619900003790").returning(User.id)).scalar_one()
+        c.execute(update(Question).where(Question.skill_code == "G0-2", Question.qtype == "mcp_task").values(status="rejected"))      # 有協作題時先出協作題；這裡驗沒有的情況，最後回滾
         for i in range(8):
             sp = c.begin_nested()
-            a, _ = attempts.start(c, uid, "D0-2", rng=random.Random(i))
+            a, _ = attempts.start(c, uid, "G0-2", rng=random.Random(i))
             assert a["qtype"] == "choice"
             sp.rollback()
         c.rollback()
@@ -97,7 +100,7 @@ def test_soft_tasks_render():
         assert len(seen) >= 36, key  # 知識庫題的數字組合較少，偶有重複；挑戰碼仍按作答不同
         assert t2s(s) == s and t2s(e) == e and all(t2s(x) == x for x in t.rubric), key
     ins = live_task.instance({"id": 5}, live_task.content_for("d11_1"))
-    assert ins["soft"] and "录屏" in ins["rules"][1]
+    assert ins["soft"] and "不用录屏" in ins["rules"][0]
     assert not live_task.instance({"id": 5}, live_task.content_for("led_gpio_current"))["soft"]
 
 

@@ -13,6 +13,8 @@
 #   - 作品求點評暫只支持文字（圖片附件另做）；不展示作者身份，只標「我」和「楼主」。
 # M8-4（2026-12-02）：帖子可屬於學習小組（group_id），組內帖子只當前組員可見、可回覆、可舉報，不進公開列表和常見問題；
 #   技能取小組的技能；審核流程與公開帖子相同。
+# M21（2026-12-28，用戶：作品可發佈供他人品評）：kind=work 由 profile.publish 從「我的作品」發佈，不能直接發帖；帶鏈接，默認不署名，
+#   點評就是回覆；審核期間作品被改過，那次審核結論作廢，重新審。
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
@@ -27,7 +29,7 @@ from .links import ad_flags
 from .models import CommunityPost, CommunityReply, CommunityReport, Skill
 
 KINDS = ("qa", "share", "critique")
-KIND_NAMES = {"qa": "技能问答", "share": "提示词／参数／模板分享", "critique": "练习作品求点评"}
+KIND_NAMES = {"qa": "技能问答", "share": "提示词／参数／模板分享", "critique": "练习作品求点评", "work": "作品"}
 TITLE_MIN, TITLE_MAX = 4, 60
 BODY_MIN, BODY_MAX = 10, 2000
 REPLY_MIN, REPLY_MAX = 2, 1000
@@ -49,6 +51,7 @@ MOD_SYSTEM = """你是職業技能學習社群的內容預審員。社群只討�
 - illegal：違法違規、政治敏感、詐騙、侵犯他人隱私；
 - leak：泄露或索要平台測試的題目、答案、評分標準以求作弊；
 - off_topic：與技能學習完全無關（閒聊灌水、無意義字符）。
+用戶展示自己的作品（標題、說明、作品鏈接、署名）供人點評屬正常；鏈接域名明顯是賭博、色情、釣魚或推廣購買的不可發佈。
 討論提示詞、參數、工具用法、作品優缺點、求職經驗都屬正常。拿不準時判可發佈（後續有舉報和人工處理）。
 只輸出 JSON：{"ok": true 或 false, "category": "代碼或 none", "reason": "一句話理由（簡體中文，30 字內）"}"""
 
@@ -176,7 +179,8 @@ def _post_out(p, user_id: int | None, replies_n: int = 0, reported: bool = False
             "kind_name": KIND_NAMES[p["kind"]], "title": p["title"], "body": p["body"],
             "status": p["status"], "status_name": STATUS_NAMES.get(p["status"], p["status"]),
             "is_faq": bool(p["is_faq"]), "created_at": p["created_at"].isoformat(), "replies": replies_n,
-            "mine": user_id is not None and p["user_id"] == user_id, "reported": reported, "group_id": p["group_id"]}
+            "mine": user_id is not None and p["user_id"] == user_id, "reported": reported, "group_id": p["group_id"],
+            "url": p["url"], "author": p["author"]}
 
 
 def _visible(model, user_id: int | None):
@@ -205,7 +209,7 @@ def list_posts(conn: Connection, user_id: int | None, skill_code: str | None = N
                mine: bool = False, page: int = 1, group_id: int | None = None) -> dict:
     """帖子列表（新帖在前）：可按技能、類型篩選；mine 只看自己的（含審核中）；group_id 看小組內帖子（須是組員）。
     公開列表和 mine 都不含小組帖子。"""
-    if kind is not None and kind not in KINDS:
+    if kind is not None and kind not in KIND_NAMES:
         raise CommunityError(400, "bad_kind", "帖子类型不正确")
     if skill_code:
         _skill(conn, skill_code)
@@ -233,7 +237,7 @@ def list_posts(conn: Connection, user_id: int | None, skill_code: str | None = N
     cnt, rep = _reply_counts(conn, ids), _my_reports(conn, user_id, "post", ids)
     return {"items": [_post_out(r, user_id, cnt.get(r["id"], 0), r["id"] in rep, r["skill_name"]) for r in rows],
             "page": page, "page_size": PAGE_SIZE, "total": int(total),
-            "kinds": [{"code": k, "name": KIND_NAMES[k]} for k in KINDS]}
+            "kinds": [{"code": k, "name": n} for k, n in KIND_NAMES.items()]}
 
 
 def get_post(conn: Connection, user_id: int | None, post_id: int) -> dict:
@@ -319,7 +323,8 @@ def _material(conn: Connection, target: str, row) -> str:
     """送預審的文字：帖子＝技能＋類型＋標題＋正文；回覆＝所屬帖子標題＋回覆。"""
     if target == "post":
         sk = conn.execute(select(Skill.name).where(Skill.code == row["skill_code"])).scalar() or row["skill_code"]
-        return f"技能：{sk}\n類型：{KIND_NAMES[row['kind']]}\n標題：{row['title']}\n正文：{row['body']}"
+        extra = f"\n作品鏈接：{row['url']}\n署名：{row['author'] or '無'}" if row["kind"] == "work" else ""
+        return f"技能：{sk}\n類型：{KIND_NAMES[row['kind']]}\n標題：{row['title']}\n正文：{row['body']}{extra}"
     pt = conn.execute(select(CommunityPost.title).where(CommunityPost.id == row["post_id"])).scalar() or ""
     return f"所回覆帖子標題：{pt}\n回覆：{row['body']}"
 
@@ -364,7 +369,11 @@ def moderate_one(conn: Connection, target: str, target_id: int, judge: Moderator
     vals = {"ai_check": {"ok": ok, "category": v.get("category", "none"), "reason": v.get("reason", ""),
                          "model": v.get("model", ""), "at": now().isoformat()},
             "status": "active" if ok else "hidden", "hide_reason": "" if ok else "ai"}
-    conn.execute(update(model).where(model.id == target_id).values(**vals))
+    same = [model.id == target_id, model.status == "pending"]
+    if target == "post":  # 審核期間作者改過作品：這次結論不算，留在 pending 重審
+        same += [getattr(CommunityPost, k) == row[k] for k in ("title", "body", "url", "skill_code")]
+    if not conn.execute(update(model).where(*same).values(**vals)).rowcount:
+        return "skipped"
     return "ok" if ok else "flagged"
 
 
@@ -417,6 +426,8 @@ def admin_list(conn: Connection, status: str = "pending", limit: int = 100) -> d
                   "hide_reason": r["hide_reason"], "ai_check": r["ai_check"], "reports": reps.get(r["id"], []),
                   "created_at": r["created_at"].isoformat()}
             if target == "post":
+                if r["url"]:
+                    it["body"] += f"\n作品链接：{r['url']}" + (f"\n署名：{r['author']}" if r["author"] else "")
                 it |= {"skill_code": r["skill_code"], "kind": r["kind"], "title": r["title"], "is_faq": r["is_faq"],
                        "group_id": r["group_id"]}
             else:

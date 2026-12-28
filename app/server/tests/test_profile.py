@@ -8,9 +8,9 @@ from types import SimpleNamespace as NS
 
 from sqlalchemy import insert, select, update
 
-from pathpilot import account, card, identity, profile
+from pathpilot import account, card, identity, journey, profile
 from pathpilot.db import get_engine
-from pathpilot.models import EducationRecord, ProfileEntry, WorkIdentity
+from pathpilot.models import EducationRecord, ProfileEntry, Question, TestAttempt, UserSkillStatus, WorkIdentity
 from test_education import EDU, Q, _add, client, env  # noqa: F401  共用登錄夾具
 
 CUR = identity.now().astimezone(identity.BJ).strftime("%Y-%m")
@@ -38,7 +38,8 @@ def _ident(uid, **kw):
 def test_form_limits_ownership(env) -> None:  # noqa: F811
     h, h2 = env["h"]["u1"], env["h"]["u2"]
     assert client.get("/api/profile").status_code == 401
-    assert client.get("/api/profile" + Q, headers=h).json() == {"work": [], "project": [], "education": [], "employer_visible": False, "max": 10}
+    d = client.get("/api/profile" + Q, headers=h).json()
+    assert {k: v for k, v in d.items() if k not in ("basic", "steps", "seeking")} == {"portfolio": [], "work": [], "project": [], "education": [], "skills": [], "employer_visible": False, "max": 10}
     for base, bad, code in ((WORK, {"kind": "x"}, "bad_kind"), (WORK, {"name": "甲"}, "bad_name"), (WORK, {"role": " "}, "bad_role"),
                             (WORK, {"role": "字" * 31}, "bad_role"), (WORK, {"summary": "字" * 301}, "bad_summary"),
                             (WORK, {"start_ym": "2020-13"}, "bad_time"), (WORK, {"start_ym": "2999-01"}, "bad_time"),
@@ -107,3 +108,47 @@ def test_employer_switch_and_delete(env) -> None:  # noqa: F811
     with get_engine().begin() as c:
         assert account.delete_account(c, uid, env["root"])["profile_entries"] == 2
         assert not c.execute(select(ProfileEntry.id).where(ProfileEntry.user_id == uid)).first()
+
+
+def test_portfolio(env) -> None:  # noqa: F811
+    """M20 作品：鏈接必填、不問時間；技能要存在；默認不公開，打開開關後分享頁才有，標「本人填写」；本人過過題的技能可選。"""
+    h, uid = env["h"]["u1"], env["uid"]["u1"]
+    work = {"kind": "portfolio", "name": "门店海报", "url": "https://example.com/p", "summary": "我定的版式", "skill_code": "A0-2"}
+    for bad, code in (({"url": ""}, "bad_url"), ({"url": "javascript:alert(1)"}, "bad_url"), ({"name": "字"}, "bad_name"), ({"skill_code": "Z9-9"}, "bad_skill"), ({"summary": "加微信 abc12345"}, "ad")):
+        r = _post(h, work | bad)
+        assert r.status_code == 400 and r.json()["detail"]["code"] == code, (bad, r.text)
+    x = _ok(h, work)
+    assert (x["url"], x["start_ym"], x["status_name"]) == (work["url"], CUR, "本人填写") and x["skill_name"]
+    with get_engine().begin() as c:
+        c.execute(update(ProfileEntry).where(ProfileEntry.id == x["id"]).values(start_ym="2026-01", end_ym="2026-01"))
+        c.execute(insert(UserSkillStatus).values(user_id=uid, skill_code="A0-2", stage="passed_1", passed_count=1))
+    r = client.put(f"/api/profile/entries/{x['id']}" + Q, json=work | {"name": "新海报", "skill_code": ""}, headers=h).json()["item"]
+    assert (r["name"], r["start_ym"], r["skill_name"]) == ("新海报", "2026-01", "")      # 修改不動添加的月份
+    assert client.put(f"/api/profile/entries/{x['id']}" + Q, json=work, headers=env["h"]["u2"]).status_code == 404
+    assert [s["code"] for s in client.get("/api/profile" + Q, headers=h).json()["skills"]] == ["A0-2"]
+    with get_engine().connect() as c:
+        assert profile.for_employer(c, uid) is None
+    client.put("/api/profile/visibility" + Q, json={"employer_visible": True}, headers=h)
+    with get_engine().connect() as c:
+        d = profile.for_employer(c, uid)["portfolio"]
+    assert [(p["name"], p["status"]) for p in d] == [("新海报", "self")] and "id" not in d[0]
+
+
+def test_compare(env) -> None:  # noqa: F811
+    """M20 和上次比：同技能同題型、已交卷的上一次；放棄、超時、沒有上一次時不比。"""
+    uid = env["uid"]["u1"]
+    ck = lambda *v: {"score": round(100 * sum(v) / len(v)), "checks": [{"name": n, "ok": bool(x)} for n, x in zip("甲乙丙丁", v)]}  # noqa: E731
+    with get_engine().connect() as c:
+        qid, code, kind = c.execute(select(Question.id, Question.skill_code, Question.kind).where(Question.qtype == "mcp_task").limit(1)).one()
+        t = identity.now()
+
+        def go(res, status="submitted", qtype="mcp_task"):
+            i = c.execute(insert(TestAttempt).values(user_id=uid, skill_code=code, question_id=qid, kind=kind, qtype=qtype, status=status, started_at=t, deadline_at=t, time_limit_sec=60, result=res).returning(TestAttempt.id)).scalar_one()
+            return journey.compare(c, {"id": i, "status": status, "skill_code": code, "qtype": qtype}, uid)
+        assert go(ck(1, 0, 0, 1)) is None
+        assert go({"right": 3, "total": 5, "score": .6}, qtype="choice") is None
+        assert go(ck(1, 1, 0, 1)) == {"before": 50, "now": 75, "fixed": ["乙"]}
+        assert go({"right": 4, "total": 5, "score": .8}, qtype="choice") == {"before": 60, "now": 80, "fixed": []}
+        assert go(None, status="expired") is None and go(ck(1, 1, 1, 0)) == {"before": 75, "now": 75, "fixed": ["丙"]}
+        assert go({"score": 0, "checks": []}) is None and go(ck(1, 1, 1, 1)) is None
+        c.rollback()

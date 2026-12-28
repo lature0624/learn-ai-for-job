@@ -8,6 +8,7 @@
 </template>
 
 <script setup>
+import { openOut } from '../utils/net.js'
 import { computed } from 'vue'
 import { citedView } from '../utils/cited.js'
 
@@ -17,7 +18,7 @@ const v = computed(() => citedView(props.a))
 /** 打開原文鏈接（只允許 https）。 */
 function open() {
   // #ifdef H5
-  window.open(v.value.url, '_blank', 'noopener')
+  openOut(v.value.url)
   // #endif
   // #ifndef H5
   uni.setClipboardData({ data: v.value.url, success: () => uni.showToast({ title: '已复制原文链接', icon: 'none' }) })

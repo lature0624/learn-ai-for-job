@@ -38,6 +38,7 @@
 </template>
 
 <script setup>
+import { openOut } from '../../utils/net.js'
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { call } from '../../utils/session.js'
@@ -66,7 +67,7 @@ function previewImg() {
 }
 
 function openOb3() {
-  if (typeof window !== 'undefined') window.open(v.value.ob3, '_blank', 'noopener')
+  openOut(v.value.ob3)
 }
 </script>
 

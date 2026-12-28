@@ -4,6 +4,17 @@ export const MENTOR_LIMITS = { codeLen: 8, noteMax: 200, msgMax: 500, maxActive:
 
 const len = (s) => [...String(s || '').trim()].length
 
+/** M21 解鎖帮扶码的三步和下一步按鈕（u 為接口的 unlock；step＝已完成幾步）。 */
+export function unlockView(u) {
+  if (!u) return null
+  const names = ['通过第 1 道题', '再过 1 道不同的题，到「平台初评」', '交一件作品，评审通过']
+  return {
+    title: u.name ? `最接近解锁：${u.name}` : '任选一项技能，走完三步就解锁',
+    steps: names.map((name, i) => ({ name, done: i < u.step, now: i === u.step })),
+    label: ['去闯第一关', '去过下一道题', '去交作品'][u.step] || '继续闯关', code: u.code || '',
+  }
+}
+
 /** 帮扶码規整：去空白、轉大寫；長度不對返回空串。 */
 export function normCode(s) {
   const c = String(s || '').replace(/\s+/g, '').toUpperCase()

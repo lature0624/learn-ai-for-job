@@ -20,11 +20,13 @@ from sqlalchemy import select
 
 from pathpilot import attempts, exam_seed, honors, leaderboard, live_ops, live_task, main, practice, skill_seed, skills
 from pathpilot.db import get_engine
+from pathpilot.mcp import tasks as mcp_tasks
 from pathpilot.models import Question, QuestionTemplate
 from pathpilot.route_titles import ROUTE_TITLE_RE
 
 client = TestClient(main.app)
 E = skill_seed.SKILLS_E
+COOP = ("E0-1", "E0-2", "E0-3", "E0-4", "E0-5", "E1-1", "E1-2", "E1-3", "E1-4")        # 已有協作題的技能（M19-7 每批加）
 
 
 @pytest.fixture(autouse=True)
@@ -33,6 +35,7 @@ def _seed():
         skill_seed.seed(c)
         exam_seed.seed(c)
         live_ops.seed(c)
+        mcp_tasks.seed(c)       # 協作題上架（冪等）；測試庫抄自正式庫時新題可能還沒入庫
     skills.clear_cache()
 
 
@@ -65,32 +68,81 @@ def test_formal_exam_open(monkeypatch):
             if s["code"] == "E1-5":
                 assert got == [("work_brief", "approved")]
                 continue
-            assert got == [("choice", "approved")] * 6 + [("live_task", "approved")] * 3, s["code"]
+            assert got == [("choice", "approved")] * 6 + [("live_task", "approved")] * 3 + [("mcp_task", "approved")] * (3 if s["code"] in COOP else 0), s["code"]
             assert {r.time_limit_sec for r in rows if r.qtype == "live_task"} == {7200}
-            assert attempts.skill_question_count(c, s["code"], hands_on=True) == 3
+            assert attempts.skill_question_count(c, s["code"], hands_on=True) == (6 if s["code"] in COOP else 3)
             assert {x["kind"]: x["count"] for x in s["verify_combo"]} == {"micro": 1, "work": 1}
     for s in E:
         d = client.get(f"/api/skills/{s['code']}", params={"script": "hans"}).json()
         assert d["test"]["available"] is True and "需自备" in d["verify"]["kit"], s["code"]
         if s["code"] != "E1-5":
             n = d["test"]["notice"]
-            assert ("动手题" in n) == (s["code"] in live_ops.HANDS) and "只证明基本" in n
+            assert "协作题" in n if s["code"] in COOP else ("动手题" in n) == (s["code"] in live_ops.HANDS) and "只证明基本" in n
             assert s["needs_desktop"] == (s["code"] in live_ops.SCREEN), s["code"]
 
 
 def test_choice_before_live(monkeypatch):
-    """還沒過選擇題時只抽選擇題。"""
+    """動手題排在最後：拍實物的技能什麼都沒過時只抽協作題，不抽動手題（M19-7 起路線 E 每項都有協作題）。"""
     from pathpilot.models import User
 
     _open(monkeypatch)
     with get_engine().connect() as c:
         uid = c.execute(User.__table__.insert().values(phone="+8619900003791").returning(User.id)).scalar_one()
-        for i in range(8):
-            sp = c.begin_nested()
-            a, _ = attempts.start(c, uid, "E0-1", rng=random.Random(i))
-            assert a["qtype"] == "choice"
-            sp.rollback()
+        for k in live_ops.HANDS:
+            for i in range(4):
+                sp = c.begin_nested()
+                a, _ = attempts.start(c, uid, k, rng=random.Random(i))
+                assert a["qtype"] == "mcp_task", k
+                sp.rollback()
         c.rollback()
+
+
+def test_triad_rule(monkeypatch):
+    """M19-7：拍實物的技能（5 項都已有協作題），協作題→選擇題→動手題依次出，三類各過一道才到平台初評；錄屏的技能不受影響。"""
+    from datetime import datetime, timezone
+
+    from pathpilot import card, journey, progress
+    from pathpilot.models import TestAttempt, User
+
+    _open(monkeypatch)
+    assert progress.triad_skills() == set(live_ops.HANDS)
+    with get_engine().connect() as c:
+        uid = c.execute(User.__table__.insert().values(phone="+8619900003792").returning(User.id)).scalar_one()
+        mq = c.execute(select(Question.id).where(Question.skill_code == "E1-3", Question.qtype == "mcp_task",
+                                                 Question.status == "approved").limit(1)).scalar_one()
+        assert all(progress.triad_lack(c, uid, k) == ["mcp_task", "live_task", "choice"] for k in live_ops.HANDS)   # 5 項都有自己的協作題，規則生效
+        assert progress.triad_lack(c, uid, "E0-3") == []
+
+        def first(i=0):
+            sp = c.begin_nested()
+            a, _ = attempts.start(c, uid, "E1-3", rng=random.Random(i))
+            sp.rollback()
+            return a["qtype"]
+
+        def passed(qtype):
+            qid = mq if qtype == "mcp_task" else c.execute(select(Question.id).where(
+                Question.skill_code == "E1-3", Question.qtype == qtype, Question.status == "approved").limit(1)).scalar_one()
+            kind = "micro" if qtype == "choice" else "work"
+            t = datetime.now(timezone.utc)
+            c.execute(TestAttempt.__table__.insert().values(
+                user_id=uid, question_id=qid, skill_code="E1-3", kind=kind, qtype=qtype, status="submitted", passed=True,
+                time_limit_sec=60, started_at=t, deadline_at=t, finished_at=t, n_items=0, current_item=1, answers={}))
+            return progress.recompute(c, uid, "E1-3")["after"]
+
+        assert {first(i) for i in range(6)} == {"mcp_task"}
+        assert passed("mcp_task") == "passed_1"
+        assert {first(i) for i in range(6)} == {"choice"}
+        assert progress.triad_lack(c, uid, "E1-3") == ["live_task", "choice"]
+        assert passed("choice") == "passed_1"          # 舊規則下這裡已到平台初評
+        assert {first(i) for i in range(6)} == {"live_task"}
+        assert progress.hands_on_lack(c, uid, "E1-3") == 1
+        assert card.next_step("passed_1", {"micro": 1, "work": 1}, [], triad=["live_task"]) == "再通过1 道动手题即可到「平台初评」"
+        assert journey.remaining({"micro": 1, "work": 2}, {"micro": 1, "work": 1}, "passed_1", 1, triad=True) == {"micro": 0, "work": 1}
+        assert journey.remaining({"micro": 1, "work": 2}, {}, "not_started", 3, triad=True) == {"micro": 1, "work": 2}
+        assert passed("live_task") == "platform_initial"
+        c.rollback()
+    d = client.get("/api/skills/E1-3", params={"script": "hans"}).json()
+    assert "协作题" in d["test"]["notice"]
 
 
 # ---------------- 現場題（live_ops） ----------------
@@ -121,7 +173,7 @@ def test_ops_render():
             assert "{" not in (s.replace("${f", "") + e), key   # 只有磁盤題的命令本來就有大括號
         assert t2s(s) == s and t2s(e) == e and all(t2s(x) == x for x in (*t.rubric, t.note_hint)), key
         ins = live_task.instance({"id": 5}, live_task.content_for(key))
-        assert ins["soft"] == t.soft and ("录屏" in "".join(ins["rules"])) == t.soft
+        assert ins["soft"] == t.soft and ("不用录屏" in "".join(ins["rules"])) == t.soft
         assert ("不带电拆装" in "".join(ins["rules"])) == (not t.soft)
     assert all(t2s(x) == x for x in (*live_ops.HAND_RULES, *live_ops.SCREEN_RULES, *map(live_ops.notice, live_ops.SKILLS)))
 

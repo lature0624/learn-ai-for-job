@@ -1,10 +1,18 @@
-<!-- 用途：M19「连接我的 AI」（2026-12-20）：複製 MCP 地址；已連接的工具和斷開；不支持網頁授權的工具用連接碼。平台不收模型密鑰。 -->
+<!-- 用途：M19「连接我的 AI」（2026-12-20）：複製 MCP 地址；已連接的工具和斷開；不支持網頁授權的工具用連接碼。平台不收模型密鑰。
+     M21（2026-12-28）：用戶找不到入口，改名「接入我的大模型」並寫成四步；「我的」和「闯关」都有入口。 -->
 <template>
   <view class="page">
-    <text class="h1">用你自己的 AI 闯关</text>
-    <text class="p">在你的 AI 工具里添加这个 MCP 地址，按提示点「同意」。我们不会要你的模型密钥。</text>
+    <text class="h1">接入我的大模型</text>
+    <text class="p">用支持远程 MCP 的 AI 工具连接。我们不会要你的模型密钥。</text>
+    <text class="st">1. 复制这个地址</text>
     <view class="url">{{ url || '…' }}</view>
     <view :class="['g-btn', { off: !url }]" @click="copy(url)">复制地址</view>
+    <text class="st">2. 在 AI 工具的 MCP 或「连接器」设置里，新增一个，粘贴地址</text>
+    <text class="st">3. 弹出授权页时点「同意」，回到这里能看到已连接</text>
+    <text class="st">4. 在「闯关」里开始一道协作题，再把这句话发给你的 AI</text>
+    <view class="url">{{ ASK_AI }}</view>
+    <view class="btn" @click="copy(ASK_AI)">复制这句话</view>
+    <text v-if="grants.length" class="nm">已连接</text>
     <text v-if="err" class="err">{{ err }}</text>
 
     <view v-for="g in grants" :key="g.id" class="item">
@@ -29,7 +37,7 @@
 import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { call, requireLogin } from '../../utils/session.js'
-import { config } from '../../utils/mcp.js'
+import { ASK_AI, config } from '../../utils/mcp.js'
 
 const url = ref('')
 const grants = ref([])
@@ -59,7 +67,7 @@ onShow(() => { if (requireLogin('/pages/mcp/index')) load() })
 .page { min-height: 100vh; box-sizing: border-box; padding: 20px 16px 40px; background: var(--bg); color: var(--text); display: flex; flex-direction: column; gap: 14px; }
 .h1 { font-size: 26px; font-weight: 900; } .p { font-size: 15px; line-height: 1.6; color: var(--mut); }
 .url { padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); font-family: monospace; font-size: 14px; word-break: break-all; } .pre { white-space: pre-wrap; font-size: 12px; line-height: 1.6; }
-.off { opacity: .5; } .err { color: #ffb199; font-size: 14px; }
+.st { font-size: 15px; line-height: 1.6; font-weight: 700; } .off { opacity: .5; } .err { color: #ffb199; font-size: 14px; }
 .item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--panel); } .ib { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .nm { font-size: 16px; font-weight: 700; } .sm { font-size: 13px; color: var(--mut); } .act { min-height: 44px; line-height: 44px; padding: 0 8px; color: var(--link); }
 .alt { min-height: 44px; line-height: 44px; color: var(--link); font-size: 14px; } .btn { min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: var(--tint); font-weight: 700; }
 </style>

@@ -778,6 +778,10 @@ class CommunityPost(Base):
     ai_check: Mapped[object | None] = mapped_column(JSONB)  # 預審 {ok, category, reason, model, at, tries, by}
     # M8-4：學習小組內帖子（只組員可見，不進公開列表）；NULL＝公開社群帖子
     group_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("study_groups.id", ondelete="CASCADE"), index=True)
+    # M21：kind=work 是從「我的作品」發佈的，entry_id 指向那件作品（刪作品時帖子和點評一併刪除）；author 為本人選擇署的暱稱，空＝不署名
+    entry_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("profile_entries.id", ondelete="CASCADE"), unique=True)
+    url: Mapped[str] = mapped_column(String(300), default="", server_default="")
+    author: Mapped[str] = mapped_column(String(20), default="", server_default="")
     is_faq: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     faq_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
@@ -945,8 +949,21 @@ class EducationRecord(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
+class ProfileBasic(Base):
+    """M21 個人資料的基本信息（2026-12-28，第一期面向學生）：全部選填；seeking 為 profile.SEEKING 的代碼，空＝沒填。"""
+
+    __tablename__ = "profile_basics"
+
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    nickname: Mapped[str] = mapped_column(String(20), default="", server_default="")
+    city: Mapped[str] = mapped_column(String(20), default="", server_default="")
+    seeking: Mapped[str] = mapped_column(String(12), default="", server_default="")
+    intro: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
 class ProfileEntry(Base):
-    """M19-13 個人資料的一條工作經歷或項目（2026-12-20）：kind work／project；name 公司或項目名；
+    """M19-13 個人資料的一條工作經歷或項目（2026-12-20）：kind work／project／portfolio（M20 作品，url 必填，skill_code 選填）；name 公司、項目或作品名；
     start_ym、end_ym 為 YYYY-MM，end_ym 空＝至今。是否驗證過由 profile.proof_of 現算，不存。"""
 
     __tablename__ = "profile_entries"
@@ -960,6 +977,7 @@ class ProfileEntry(Base):
     end_ym: Mapped[str] = mapped_column(String(7), default="", server_default="")
     summary: Mapped[str] = mapped_column(String(300), default="", server_default="")
     url: Mapped[str] = mapped_column(String(300), default="", server_default="")
+    skill_code: Mapped[str] = mapped_column(String(16), default="", server_default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -1443,3 +1461,28 @@ class McpPractice(Base):
     result: Mapped[object | None] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class McpFile(Base):
+    """M19-8（2026-12-21）協作題交的文件：AI 工具用一次性地址上傳（ticket＝憑證隨機碼，唯一）或用戶在網頁上傳；
+    屬於一道考試（attempt_id）或一次練習（practice_id）。文件存 media/uploads/mcp/，刪除只標 deleted_at 並刪文件。"""
+
+    __tablename__ = "mcp_files"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    attempt_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("test_attempts.id", ondelete="CASCADE"), index=True)
+    practice_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("mcp_practices.id", ondelete="CASCADE"), index=True)
+    ticket: Mapped[str | None] = mapped_column(String(32), unique=True)
+    via: Mapped[str] = mapped_column(String(60), default="", server_default="")
+    orig_name: Mapped[str] = mapped_column(String(120), default="", server_default="")
+    ftype: Mapped[str] = mapped_column(String(8))
+    media: Mapped[str] = mapped_column(String(8))
+    file_rel: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    size_bytes: Mapped[int] = mapped_column(BigInteger, default=0)
+    sha256: Mapped[str] = mapped_column(String(64), default="")
+    width: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    height: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    duration_sec: Mapped[float] = mapped_column(Float, default=0, server_default="0")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

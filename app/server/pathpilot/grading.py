@@ -280,6 +280,39 @@ def live_frames(src: Path, duration: float, n: int) -> list[bytes]:
     return frames
 
 
+def pdf_pages(path: Path, n: int) -> list[bytes]:
+    """PDF 前 n 頁轉成 JPEG（給模型看）；打不開返回空。"""
+    with tempfile.TemporaryDirectory() as d:
+        try:
+            subprocess.run(["pdftoppm", "-jpeg", "-scale-to", "1280", "-f", "1", "-l", str(n), str(path), f"{d}/p"],
+                           capture_output=True, timeout=60, check=True)
+        except (subprocess.SubprocessError, OSError):
+            return []
+        return [p.read_bytes() for p in sorted(Path(d).glob("p*.jpg"))[:n]]
+
+
+def _file_materials(files, draft: dict, root: Path, lines: list, images: list, labels: list) -> None:
+    """2026-12-28 上機題：成品圖片、PDF 頁面、視頻幀按上傳次序給模型；鏈接只列出，不抓取。"""
+    finals = [f for f in files if f["role"] == "final" and f["file_rel"]]
+    for i, f in enumerate(finals):
+        room = MAX_IMAGES - len(images) - (len(finals) - i - 1)  # 後面每個文件至少留一張
+        p, name = root / f["file_rel"], f["orig_name"][:30]
+        if room < 1 or not p.is_file():
+            continue
+        if f["ftype"] == "pdf":
+            got = pdf_pages(p, min(room, 8))
+        elif f["media"] == "video":
+            got = live_frames(p, f["duration_sec"] or 0, min(room, 6))
+        else:
+            got = [image_jpeg(p)]
+        for k, b in enumerate(got, 1):
+            images.append(b)
+            labels.append(f"成品「{name}」" + (f"第{k}页" if f["ftype"] == "pdf" else f"第{k}帧" if f["media"] == "video" else ""))
+    lines.append("成品文件：" + ("、".join(f["orig_name"][:60] for f in finals) or "无"))
+    if draft.get("links"):
+        lines.append("考生交的链接（未打开）：" + _wrap(" ".join(draft["links"]), 1600))
+
+
 def _live_materials(conn: Connection, a: dict, content: dict, rubric: list[str], root: Path) -> dict:
     """M11-7 現場題的 AI 初判材料。"""
     from . import live_task
@@ -290,7 +323,10 @@ def _live_materials(conn: Connection, a: dict, content: dict, rubric: list[str],
     images: list[bytes] = []
     labels: list[str] = []
     lines = [live_task.precheck_text(a, content, draft.get("note") or "")]
-    vid = next((f for f in files if f["role"] == "final" and f["media"] == "video" and f["file_rel"]), None)
+    soft = live_task.is_soft(content.get("task"))
+    if soft:
+        _file_materials(files, draft, root, lines, images, labels)
+    vid = None if soft else next((f for f in files if f["role"] == "final" and f["media"] == "video" and f["file_rel"]), None)
     if vid:
         lines.append(f"现场视频：{vid['width']}×{vid['height']}，{(vid['duration_sec'] or 0):.1f} 秒")
         p = root / vid["file_rel"]

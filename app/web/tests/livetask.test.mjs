@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  fmtDur, precheckVideo, videoLine, liveCheck, liveSubmitConfirm, paramRows, reviewerLiveView, liveVideos,
+  fmtDur, precheckVideo, videoLine, liveCheck, liveSubmitConfirm, paramRows, reviewerLiveView, liveVideos, precheckDeliverable,
 } from '../src/utils/livetask.js'
 
 const LV = { code: 'AC7X', statement: '…', min_sec: 60, max_sec: 600, max_mb: 95, note_hint: '电流读数' }
@@ -46,8 +46,19 @@ test('交卷前檢查與後端同口徑：1 段視頻、時長、讀數', () => 
   assert.equal(liveVideos({ items: [vid(), vid({ id: 3, role: 'process' })] }).length, 1)
 })
 
-test('上機題（路線 D）檢查項不寫「讀數」', () => {
-  assert.equal(liveCheck({ items: [vid()] }, '完成', { ...LV, soft: true }).checks[2].name, '填写了运行结果')
+test('上機題：交文件或鏈接＋說明，不要求視頻和時長', () => {
+  const S = { ...LV, soft: true, code: '' }
+  const note = '四个人的结果都写在图旁边'
+  assert.equal(liveCheck({ items: [vid({ media: 'image', name: 'a.png' })] }, note, S).ok, true)
+  assert.equal(liveCheck({ items: [] }, note, S, 'https://a.b/c').ok, true)
+  assert.equal(liveCheck({ items: [] }, note, S, ' ').ok, false)
+  assert.equal(liveCheck({ items: [vid()] }, '完成', S).ok, false)
+  assert.equal(precheckDeliverable({ name: 'a.PDF', size: 9e6 }, S, null).ok, true)
+  assert.equal(precheckDeliverable({ name: 'a.mp4', size: 90e6 }, S, null).ok, true)
+  assert.match(precheckDeliverable({ name: 'a.pdf', size: 11e6 }, S, null).msg, /上限 10MB/)
+  assert.equal(precheckDeliverable({ name: 'a.zip', size: 1 }, S, null).ok, false)
+  const page = readFileSync(new URL('../src/pages/test/index.vue', import.meta.url), 'utf8')
+  assert.ok(!page.includes('记事本') && page.includes('v-if="!lv.soft" class="code-box"'))
 })
 
 test('交卷確認文案', () => {

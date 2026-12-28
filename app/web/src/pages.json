@@ -33,7 +33,7 @@
     {
       "path": "pages/mcp/index",
       "style": {
-        "navigationBarTitleText": "连接我的 AI"
+        "navigationBarTitleText": "接入我的 AI"
       }
     },
     {

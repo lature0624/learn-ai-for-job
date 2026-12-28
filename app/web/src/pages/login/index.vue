@@ -30,7 +30,7 @@
 </template>
 
 <script setup>
-import { API_ORIGIN, IN_APP } from '../../utils/net.js'
+import { API_ORIGIN, IN_APP, openOut } from '../../utils/net.js'
 import { computed, onUnmounted, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { LEGAL_URLS, LOGIN_REGIONS as REGIONS, consentError, loginBody, multiAccountHint, normalizePhone, sendBtnText, validCode } from '../../utils/auth.js'
@@ -116,7 +116,7 @@ async function doLogin() {
 /** 打開用戶協議／隱私政策靜態頁（M10-0）。 */
 function openLegal(kind) {
   // #ifdef H5
-  if (IN_APP) window.open(`${API_ORIGIN}/${LEGAL_URLS[kind].slice(2)}`, '_blank') // App：用系統瀏覽器打開
+  if (IN_APP) openOut(`${API_ORIGIN}/${LEGAL_URLS[kind].slice(2)}`) // App：用系統瀏覽器打開
   else window.location.href = LEGAL_URLS[kind]
   // #endif
 }

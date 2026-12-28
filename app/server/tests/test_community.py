@@ -94,7 +94,7 @@ def test_pending_until_ai_then_visible(env, monkeypatch):
     d = get(env, pid).json()
     assert d["post"]["status"] == "active" and "user_id" not in d["post"] and not d["post"]["mine"]
     lst = client.get(f"/api/community/posts?skill={SK}&kind=qa").json()
-    assert pid in [x["id"] for x in lst["items"]] and len(lst["kinds"]) == 3
+    assert pid in [x["id"] for x in lst["items"]] and len(lst["kinds"]) == 4
 
 
 def test_ai_flag_fail_and_budget(env, monkeypatch):

@@ -151,6 +151,17 @@ def skill_question_count(conn: Connection, skill_code: str, hands_on: bool = Fal
     return int(conn.execute(q).scalar_one())
 
 
+def skill_qtype_count(conn: Connection, skill_code: str, qtype: str) -> int:
+    """該技能某題型可下發的題目數（不按用戶過濾；M19-7 三類各過一道用）。"""
+    q = (select(func.count(Question.id)).join(QuestionTemplate, QuestionTemplate.code == Question.template_code)
+         .where(Question.skill_code == skill_code, Question.status == "approved", Question.qtype == qtype,
+                Question.kind.in_(open_kinds()), Question.qtype.in_(supported_qtypes()), QuestionTemplate.active.is_(True),
+                (QuestionTemplate.needs_media.is_(False)) | (Question.media_status == "ready"), _servable()))
+    if EXCLUDE_QIDS:
+        q = q.where(Question.id.not_in(EXCLUDE_QIDS))
+    return int(conn.execute(q).scalar_one())
+
+
 def expire_stale(conn: Connection, user_id: int | None = None) -> int:
     """把超過截止＋寬限仍在作答中的記錄標為 expired（作廢、未通過）；平台欠費造成的標為 void（不計次）；返回條數。"""
     t = now()
@@ -175,6 +186,13 @@ def _actives(conn: Connection, user_id: int) -> list[dict]:
     rows = conn.execute(select(TestAttempt.__table__).where(TestAttempt.user_id == user_id, TestAttempt.status == "active")
                         .order_by(TestAttempt.id.desc())).mappings().all()
     return [dict(r) for r in rows]
+
+
+def progress_triad() -> set[str]:
+    """三類各過一道的技能（見 progress.triad_skills）。"""
+    from .progress import triad_skills  # 延遲導入，避免循環
+
+    return triad_skills()
 
 
 def start(conn: Connection, user_id: int, skill_code: str, rng: random.Random | None = None,
@@ -225,6 +243,12 @@ def start(conn: Connection, user_id: int, skill_code: str, rng: random.Random | 
     mcps = list(conn.execute(select(Question.id).where(Question.id.in_(cands), Question.qtype == "mcp_task")).scalars())
     # 已過協作題、還沒過基礎題的，下一道先出基礎題（平台初評要兩類各一道，不能等 3 道協作題都做完）
     if mcps and ch and set(conn.execute(select(TestAttempt.kind).where(TestAttempt.user_id == user_id, TestAttempt.skill_code == skill_code, TestAttempt.passed.is_(True))).scalars()) == {"work"}:
+        plain |= set(mcps)
+        mcps = []
+    # M19-7：三類各過一道的技能，協作題過了就不再出協作題，選擇題過了接著出動手題
+    if mcps and skill_code in progress_triad() and conn.execute(select(TestAttempt.id).where(
+            TestAttempt.user_id == user_id, TestAttempt.skill_code == skill_code, TestAttempt.qtype == "mcp_task",
+            TestAttempt.passed.is_(True)).limit(1)).first():
         plain |= set(mcps)
         mcps = []
     # M16-4：兩者都有的技能（B0-4）操作題和看圖題一起抽，看圖題不會被操作題擠掉

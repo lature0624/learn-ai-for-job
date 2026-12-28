@@ -36,14 +36,45 @@ HANDS_ON_MIN = 3  # 該技能至少有幾道非選擇題正式題，「必須動
 
 
 def hands_on_lack(conn: Connection, user_id: int, skill_code: str) -> int:
-    """M17-12（2026-12-13 用戶同意）：選擇題只證明「懂」，到平台初評須另過 1 道非選擇題。還差返回 1，不差或要求未生效返回 0。"""
+    """M17-12（2026-12-13 用戶同意）：選擇題只證明「懂」，到平台初評須另過 1 道非選擇題。還差返回 1，不差或要求未生效返回 0。
+    M19-7：三類各過一道的技能返回還差的題型數。"""
     from . import attempts  # 延遲導入，避免循環
 
+    t = triad_lack(conn, user_id, skill_code)
+    if t:
+        return len(t)
     if conn.execute(select(TestAttempt.id).where(
             TestAttempt.user_id == user_id, TestAttempt.skill_code == skill_code, TestAttempt.status == "submitted",
             TestAttempt.passed.is_(True), TestAttempt.qtype != "choice").limit(1)).first():
         return 0
     return int(attempts.skill_question_count(conn, skill_code, hands_on=True) >= HANDS_ON_MIN)
+
+
+# M19-7（2026-12-21）：拍實物的技能三類題各過一道才到平台初評（協作題和動手題都算 work，不另分會讓動手題被跳過）
+TRIAD = ("mcp_task", "live_task", "choice")
+TRIAD_NAME = {"mcp_task": "协作题", "live_task": "动手题", "choice": "选择题"}
+
+
+def triad_skills() -> set[str]:
+    """要三類各過一道的技能：路線 E 拍實物的 5 項（路線 C 改造時加進來）。"""
+    from .live_ops import HANDS  # 延遲導入
+
+    return set(HANDS)
+
+
+def triad_lack(conn: Connection, user_id: int, skill_code: str) -> list[str]:
+    """還沒通過的題型（按 TRIAD 順序）；不在名單或可下發題型不足兩類時返回空表。"""
+    if skill_code not in triad_skills():
+        return []
+    from . import attempts  # 延遲導入，避免循環
+
+    have = [t for t in TRIAD if attempts.skill_qtype_count(conn, skill_code, t)]
+    if len(have) < 2:
+        return []
+    passed = set(conn.execute(select(TestAttempt.qtype).where(
+        TestAttempt.user_id == user_id, TestAttempt.skill_code == skill_code, TestAttempt.status == "submitted",
+        TestAttempt.passed.is_(True))).scalars())
+    return [t for t in have if t not in passed]
 
 
 def platform_stage(counts: dict[str, int], combo: list, lack: int = 0) -> str:

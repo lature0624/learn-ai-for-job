@@ -16,6 +16,8 @@
 #       2026-12-14（M17-8 ④b）：路線 E 的現場題在 live_ops.OPS，同樣共用；錄法、限時由 LiveTask 的 soft／rules／limit_sec 定。
 #       2026-12-19（M17-9 ④）：路線 F 的上機題在 live_data.DATA，同上。
 #       2026-12-20（M17-11 ④）：路線 G 的上機題在 live_ui.UI，同上；C0-3 在 live_fw.FW，C0-2、C0-4 在 live_hw.HW，C0-1 在 live_sch.SCH，B1-4 在 live_shot.SHOT（M17-12d／e）。
+#       2026-12-28（用戶同意）：上機題（is_soft）取消挑戰碼和強制錄屏，改交成品文件（圖片／PDF／視頻）或鏈接＋簡短說明；
+#          實物題（拍實物、焊接、接線）照舊連續拍攝。已入庫題目的評審表和成品清單用 refresh_soft 更新。
 from __future__ import annotations
 
 import hashlib
@@ -40,6 +42,7 @@ MIN_SEC = 60                    # 視頻最短 60 秒（太短不足以看清連
 MAX_SEC = 600                   # 最長 10 分鐘（控制評審負擔和文件大小）
 LIVE_VIDEO_MB = 95              # Cloudflare 單請求上限 100MB，留餘量
 LIVE_FRAMES = 12                # AI 初判抽幀數（含首尾）
+SOFT_NOTE_MIN = 10              # 上機題：結果和說明最少字數
 NOTE_MIN = 2                    # 讀數／說明最少字數（只要求填了）
 CODE_ALPHABET = "ACDEFHJKMNPRTUVWXY34679"  # 去掉易混字符（0/O、1/I/L、2/Z、5/S、8/B）
 EARLY_TOL_SEC = 120             # 視頻創建時間早於開題超過此值才列疑點（手機時鐘誤差）
@@ -178,10 +181,14 @@ def template_code(task_key: str, prefix: str = "LIVE") -> str:
 def content_for(key: str) -> dict:
     """題目 content（不含本次參數；參數按作答 id 現場派生）。"""
     t, soft = get_task(key), is_soft(key)
+    if soft:
+        return {"task": key, "live": True, "stem": t.title, "rubric": list(t.rubric),
+                "deliverables": [{"name": "成品文件或链接", "media": "file", "spec": "图片、PDF、视频或能直接打开的链接，至少一样"}],
+                "process_required": ["选填：工程文件（ZIP、PSD）"]}
     return {"task": key, "live": True, "stem": t.title, "rubric": list(t.rubric),
             "deliverables": [{"name": "现场连续录像", "media": "video",
                               "spec": f"一段连续视频 {MIN_SEC}–{MAX_SEC} 秒，开头和结尾出示挑战码"}],
-            "process_required": ["选填：运行结果截图" if soft else "选填：读数特写照片"]}
+            "process_required": ["选填：读数特写照片"]}
 
 
 def seed_questions(conn: Connection, skill_code: str, actor: str = "system", tasks: list[str] | None = None,
@@ -208,6 +215,23 @@ def seed_questions(conn: Connection, skill_code: str, actor: str = "system", tas
             audit(conn, actor, "live.seed", f"q{qid}", {"task": key, "skill": skill_code})
         ids.append(qid)
     return ids
+
+
+def refresh_soft(conn: Connection, actor: str = "system") -> int:
+    """把已入庫上機題的評審表、成品清單更新為現在的定義（冪等）；返回更新的題數。"""
+    from .qbank import audit
+
+    n = 0
+    for r in conn.execute(select(Question.id, Question.content).where(Question.qtype == QTYPE).order_by(Question.id)).all():
+        key = (r.content or {}).get("task")
+        if get_task(key) is None or not is_soft(key):
+            continue
+        new = {**r.content, **content_for(key)}
+        if new != r.content:
+            conn.execute(Question.__table__.update().where(Question.id == r.id).values(content=new))
+            audit(conn, actor, "live.refresh", f"q{r.id}", {"task": key})
+            n += 1
+    return n
 
 
 # ---------------- 本次參數與挑戰碼 ----------------
@@ -238,13 +262,13 @@ def instance(attempt: dict, content: dict) -> dict:
         raise ValueError("题目配置错误")
     t = get_task(key)
     p = t.make_params(attempt_seed(attempt["id"]))
-    return {"task": key, "params": p, "statement": t.statement(p), "code": challenge_code(attempt["id"]), "soft": is_soft(key),
+    return {"task": key, "params": p, "statement": t.statement(p), "code": "" if is_soft(key) else challenge_code(attempt["id"]), "soft": is_soft(key),
             "rules": list(t.rules) or recording_rules(is_soft(key)), "note_hint": t.note_hint, "expect": t.expect(p),
             "min_sec": MIN_SEC, "max_sec": MAX_SEC, "max_mb": LIVE_VIDEO_MB}
 
 
 def recording_rules(soft: bool = False) -> list[str]:
-    """錄像要求（作答頁顯示）；soft＝路線 D 上機題。"""
+    """交卷要求（作答頁顯示）；soft＝上機題。"""
     if soft:
         from .live_soft import RULES
 
@@ -291,17 +315,26 @@ def creation_time(path: Path) -> datetime | None:
     return None
 
 
+def _soft_check(a: dict, files: list[dict]) -> dict:
+    """上機題：至少一個成品文件或鏈接，並寫了結果說明。"""
+    draft = (a["answers"] or {}).get("draft") or {}
+    checks = [{"name": "交了成品文件或链接", "ok": any(f["role"] == "final" for f in files) or bool(draft.get("links"))},
+              {"name": f"写了结果和说明（不少于 {SOFT_NOTE_MIN} 字）", "ok": len((draft.get("note") or "").strip()) >= SOFT_NOTE_MIN}]
+    return {"ok": all(c["ok"] for c in checks), "checks": checks, "flags": []}
+
+
 def machine_check(conn: Connection, a: dict, files: list[dict], media_root: Path) -> dict:
     """現場題機器檢查：恰好 1 段成品視頻、時長合規、填了讀數／說明；元數據疑點只記錄。返回 {ok, checks, flags}。"""
+    if is_soft(((conn.execute(select(Question.content).where(Question.id == a["question_id"])).scalar()) or {}).get("task")):
+        return _soft_check(a, files)
     vids = [f for f in files if f["role"] == "final" and f["media"] == "video"]
     finals = [f for f in files if f["role"] == "final"]
     draft = (a["answers"] or {}).get("draft") or {}
-    soft = is_soft(((conn.execute(select(Question.content).where(Question.id == a["question_id"])).scalar()) or {}).get("task"))
     one = len(vids) == 1 and len(finals) == 1
     dur = float(vids[0]["duration_sec"] or 0) if one else 0.0
     checks = [{"name": "只上传了 1 段现场视频作为成品", "ok": one},
               {"name": f"视频时长在 {MIN_SEC}–{MAX_SEC} 秒之间", "ok": one and MIN_SEC <= dur <= MAX_SEC},
-              {"name": "填写了运行结果" if soft else "填写了读数或测试结果", "ok": len((draft.get("note") or "").strip()) >= NOTE_MIN}]
+              {"name": "填写了读数或测试结果", "ok": len((draft.get("note") or "").strip()) >= NOTE_MIN}]
     flags = []
     if one and vids[0].get("file_rel"):
         ct = creation_time(media_root / vids[0]["file_rel"])
@@ -318,18 +351,19 @@ PRECHECK_HINT = ("这是一道实物现场题：考生拿到随机任务后，�
                  "看不清或帧里没出现的，如实写看不清，并列入疑点，不要猜测。")
 
 
-PRECHECK_HINT_SOFT = ("这是一道现场上机题：考生拿到随机材料后，在自己的工具里当场跑一遍并连续录屏。图片是从这段视频均匀抽取的帧（第 1 帧接近开头，"
-                      "最后一帧接近结尾）。请特别核实：开头和结尾的帧里是否能看到挑战码 {code}；画面里的材料是否就是本次任务的材料；"
-                      "结果是否当场运行得到，并与参考答案和考生填写一致；画面里有没有露出密钥或密码。"
-                      "看不清或帧里没出现的，如实写看不清，并列入疑点，不要猜测。")
+PRECHECK_HINT_SOFT = ("这是一道上机题：考生拿到随机材料后，在自己的工具里做完，交成品文件或链接。图片是成品图、PDF 页面或视频抽取的帧。"
+                      "请核实：用的是不是本次任务的材料；关键步骤有没有截图、算式或文件可以核对；结果是否与参考答案和考生填写一致；"
+                      "有没有露出密钥或密码。你打不开链接：只交了链接时，写明需要评审员打开核对，不要猜测里面的内容。"
+                      "看不清或没出现的，如实写看不清，并列入疑点。")
 
 
 def precheck_text(attempt: dict, content: dict, note: str) -> str:
     """給 AI 初判的題面文字（考生填寫包在 <<< >>> 中）。"""
     ins = instance(attempt, content)
-    return "\n".join([f"题目：{content.get('stem', '')}", f"本次任务：{ins['statement']}", f"本次挑战码：{ins['code']}",
-                      ins["expect"], "考生填写的读数／测试结果：<<<" + (note or "").strip()[:500] + ">>>",
-                      (PRECHECK_HINT_SOFT if ins["soft"] else PRECHECK_HINT).format(code=ins["code"])])
+    code = [] if ins["soft"] else [f"本次挑战码：{ins['code']}"]
+    return "\n".join([f"题目：{content.get('stem', '')}", f"本次任务：{ins['statement']}", *code,
+                      ins["expect"], "考生填写的读数／测试结果：<<<" + (note or "").strip()[:1500 if ins["soft"] else 500] + ">>>",
+                      PRECHECK_HINT_SOFT if ins["soft"] else PRECHECK_HINT.format(code=ins["code"])])
 
 
 if __name__ == "__main__":  # 命令行：python -m pathpilot.live_task seed --skill <代碼> [--task 鍵 ...]
@@ -338,9 +372,12 @@ if __name__ == "__main__":  # 命令行：python -m pathpilot.live_task seed --s
     from .db import get_engine
 
     ap = argparse.ArgumentParser(description="實物現場題建題（pending，待後台審核）")
-    ap.add_argument("cmd", choices=["seed"])
-    ap.add_argument("--skill", required=True)
+    ap.add_argument("cmd", choices=["seed", "refresh"])
+    ap.add_argument("--skill")
     ap.add_argument("--task", action="append", choices=list(TASKS))
     args = ap.parse_args()
     with get_engine().begin() as c:
-        print(seed_questions(c, args.skill, actor="cli", tasks=args.task))
+        if args.cmd == "refresh":
+            print(refresh_soft(c, actor="cli"))
+        else:
+            print(seed_questions(c, args.skill or ap.error("需要 --skill"), actor="cli", tasks=args.task))

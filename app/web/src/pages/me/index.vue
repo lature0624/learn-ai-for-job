@@ -43,8 +43,9 @@
     </view>
     <view v-else-if="user" class="goal"><view class="g-btn" @click="goGoal">选我的目标</view></view>
 
-    <view v-if="user" class="ai" @click="go('/pages/mcp/index')"><image class="g-ic ci" :src="uiIcon('train')" /><text class="at">连接我的 AI</text><text class="ago">›</text></view>
+    <view class="ai" @click="go('/pages/mcp/index')"><image class="g-ic ci" :src="uiIcon('train')" /><view class="ab"><text class="at">接入我的大模型（MCP）</text><text class="as">{{ linked ? `已连接 ${linked} 个 AI 工具` : '用你自己的 AI 领题、交成果' }}</text></view><text class="ago">›</text></view>
     <view v-if="user" class="ai edu" @click="go('/pages/profile/index')"><image class="g-ic ci" :src="uiIcon('learn')" /><text class="at">个人资料</text><text class="ago">›</text></view>
+    <view v-if="user" class="ai" @click="go('/pages/profile/index?only=portfolio')"><image class="g-ic ci" :src="uiIcon('trophy')" /><text class="at">我的作品</text><text class="ago">›</text></view>
 
     <view v-if="user" class="grid">
       <view v-for="m in MENU" :key="m.url" class="cell" @click="go(m.url)"><image class="g-ic ci" :src="uiIcon(m.icon)" /><text class="cn">{{ m.name }}</text></view>
@@ -76,6 +77,7 @@ const badges = ref([]) // M8-10 身份展示：評審員、幫扶成功、已驗
 const effort = ref(null)
 const honors = ref(null)
 const journey = ref(null)
+const linked = ref(0) // 已連接的 AI 工具數（MCP）
 const goal = ref(null)
 const route = ref('')
 const region = ref('mainland')
@@ -126,19 +128,21 @@ onShow(async () => {
     p = r && r.prefs ? savePrefs(store, r.prefs) : null
     readGoal(p)
   }
-  const [b, h, e, j] = await Promise.all([get('me/badges?script=hans'), get('me/honors?script=hans'), get('me/effort?script=hans'),
-    route.value ? get(`me/journey?route=${route.value}&region=${region.value}&script=hans`) : null])
+  const [b, h, e, j, m] = await Promise.all([get('me/badges?script=hans'), get('me/honors?script=hans'), get('me/effort?script=hans'),
+    route.value ? get(`me/journey?route=${route.value}&region=${region.value}&script=hans`) : null, get('mcp/grants')])
   if (my !== seq) return // 等待途中已退出或重新進入
   badges.value = badgeLines(b)
   honors.value = h
   effort.value = e
   journey.value = j
+  linked.value = ((m && m.grants) || []).length
 })
 
 function clear() {
   user.value = null
   badges.value = []
   effort.value = honors.value = journey.value = null
+  linked.value = 0
 }
 function go(url) { uni.navigateTo({ url }) }
 function goQuest() { uni.switchTab({ url: '/pages/skills/index' }) }
@@ -155,7 +159,7 @@ async function logout() {
 </script>
 
 <style scoped>
-.ai { margin: 12px 16px 0; min-height: 60px; padding: 6px 14px; display: flex; align-items: center; gap: 12px; border-radius: 18px; border: 2px solid var(--gold); background: var(--gold-soft); } .at { flex: 1; font-size: 17px; font-weight: 800; color: var(--gold); } .ago { font-size: 22px; color: var(--gold); }
+.ai { margin: 12px 16px 0; min-height: 60px; padding: 6px 14px; display: flex; align-items: center; gap: 12px; border-radius: 18px; border: 2px solid var(--gold); background: var(--gold-soft); } .at { flex: 1; font-size: 17px; font-weight: 800; color: var(--gold); } .ago { font-size: 22px; color: var(--gold); } .ab { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .as { font-size: 13px; color: var(--mut); }
 .page { min-height: 100vh; background: radial-gradient(circle at 50% 0, #24356b, #0b1226 520px); color: var(--text); padding: 1px 0 32px; box-sizing: border-box; }
 .hero, .goal, .set { margin: 14px 16px 0; padding: 16px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
 .hero { border-color: var(--gold-edge); } .out { align-items: center; padding: 32px 16px; } .w { width: 240px; max-width: 100%; }

@@ -8,6 +8,9 @@ export const KINDS = [
   { value: 'critique', name: '练习作品求点评' },
 ]
 
+/** 列表篩選多一類「作品」：由「我的作品」發佈，不能在發帖頁選。 */
+export const FEED_KINDS = [{ value: 'work', name: '作品' }, ...KINDS]
+
 /** 舉報原因（與後端 REPORT_REASONS 一致）。 */
 export const REPORT_REASONS = [
   { value: 'ad', name: '广告或引流' },
@@ -64,17 +67,20 @@ export function excerpt(text, n = 80) {
 export function postItem(p) {
   return {
     id: p.id, title: p.title, excerpt: excerpt(p.body),
-    meta: `${p.skill_name || p.skill_code} · ${p.kind_name} · ${fmtBeijing(p.created_at)}`,
+    meta: [p.author, p.skill_name || p.skill_code, p.kind_name, fmtBeijing(p.created_at)].filter(Boolean).join(' · '), unit: p.kind === 'work' ? '点评' : '回复',
     replies: p.replies || 0, isFaq: !!p.is_faq, mine: !!p.mine, note: statusNote(p.status),
   }
 }
+
+/** 鏈接的域名；不是 http(s) 網址返回空，不顯示。 */
+export const hostOf = (u) => (/^https?:\/\/([^/?#]+)/i.exec(u || '') || [])[1] || ''
 
 /** 詳情頁：{ post, replies, canReply }；回覆附時間、樓主標記、狀態提示。 */
 export function detailView(d) {
   if (!d || !d.post) return null
   const p = d.post
   return {
-    post: { ...p, when: fmtBeijing(p.created_at), note: statusNote(p.status) },
+    post: { ...p, when: fmtBeijing(p.created_at), note: statusNote(p.status), unit: p.kind === 'work' ? '点评' : '回复', host: hostOf(p.url) },
     replies: (d.replies || []).map((r) => ({ ...r, when: fmtBeijing(r.created_at), note: statusNote(r.status) })),
     canReply: !!d.can_reply,
   }

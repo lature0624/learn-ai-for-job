@@ -2778,10 +2778,11 @@ class ProfileIn(BaseModel):
     kind: str = Field(..., max_length=12)
     name: str = Field(..., max_length=200)
     role: str = Field("", max_length=200)
-    start_ym: str = Field(..., max_length=7)
+    start_ym: str = Field("", max_length=7)
     end_ym: str = Field("", max_length=7)
     summary: str = Field("", max_length=1000)
     url: str = Field("", max_length=600)
+    skill_code: str = Field("", max_length=16)  # M20 作品對應的技能
 
 
 @app.get("/api/profile")
@@ -2803,9 +2804,47 @@ def profile_add(body: ProfileIn, script: str = ScriptQ, user=Depends(auth.curren
 
 
 @app.put("/api/profile/entries/{pid}")
-def profile_edit(pid: int, body: ProfileIn, script: str = ScriptQ, user=Depends(auth.current_user)) -> dict:
-    """修改一條。"""
-    return _com_call(lambda c: profile.save(c, user.id, body.model_dump(), pid), script)
+def profile_edit(pid: int, body: ProfileIn, bg: BackgroundTasks, script: str = ScriptQ, user=Depends(auth.current_user)) -> dict:
+    """修改一條；已發佈的作品改了內容要重新審核。"""
+    out = _com_call(lambda c: profile.save(c, user.id, body.model_dump(), pid), script)
+    if out.get("recheck"):
+        bg.add_task(community.moderate_bg, "post", out["recheck"])
+    return out
+
+
+class BasicIn(BaseModel):
+    """基本信息，全部選填。"""
+
+    nickname: str = Field("", max_length=100)
+    city: str = Field("", max_length=100)
+    seeking: str = Field("", max_length=12)
+    intro: str = Field("", max_length=1000)
+
+
+@app.put("/api/profile/basic")
+def profile_basic(body: BasicIn, script: str = ScriptQ, user=Depends(auth.current_user)) -> dict:
+    """保存基本信息。"""
+    return _com_call(lambda c: profile.save_basic(c, user.id, body.model_dump()), script)
+
+
+class PublishIn(BaseModel):
+    """發佈作品；sign 為真時署暱稱，默認不署名。"""
+
+    sign: bool = False
+
+
+@app.post("/api/profile/entries/{pid}/publish")
+def profile_publish(pid: int, body: PublishIn, bg: BackgroundTasks, script: str = ScriptQ, user=Depends(auth.current_user)) -> dict:
+    """把作品發佈到伙伴頁供人點評；先審後公開。"""
+    out = _com_call(lambda c: profile.publish(c, user.id, pid, body.sign), script)
+    bg.add_task(community.moderate_bg, "post", out["post"]["id"])
+    return out
+
+
+@app.delete("/api/profile/entries/{pid}/publish")
+def profile_unpublish(pid: int, script: str = ScriptQ, user=Depends(auth.current_user)) -> dict:
+    """取消發佈，點評一併刪除。"""
+    return _com_call(lambda c: profile.unpublish(c, user.id, pid), script)
 
 
 @app.delete("/api/profile/entries/{pid}")

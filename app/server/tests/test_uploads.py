@@ -85,6 +85,8 @@ def env(monkeypatch, tmp_path):
     st = get_settings().model_copy(update={"TEST_WORK_OPEN": True})
     monkeypatch.setattr(att, "get_settings", lambda: st)
     with get_engine().begin() as c:
+        coop = set(c.execute(select(Question.id).where(Question.qtype == "mcp_task", Question.skill_code == "A1-1")).scalars())
+        monkeypatch.setattr(att, "EXCLUDE_QIDS", att.EXCLUDE_QIDS | coop)      # M19-9 起 A1-1 有協作題，會先出；這裡只測作品題
         c.execute(QuestionTemplate.__table__.insert().values(
             code=TPL, skill_code="A1-1", kind="work", qtype="work_brief", title="作品測試", time_limit_sec=48 * 3600,
             variables={}, gen_instructions="t", needs_media=False, active=True))

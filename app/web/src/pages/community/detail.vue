@@ -9,18 +9,19 @@
           <text class="title">{{ v.post.title }}</text>
           <text v-if="v.post.is_faq" class="tag">常见问题</text>
         </view>
-        <text class="meta">{{ v.post.skill_name || v.post.skill_code }} · {{ v.post.kind_name }} · {{ v.post.when }}</text>
+        <text class="meta">{{ v.post.author ? v.post.author + ' · ' : '' }}{{ v.post.skill_name || v.post.skill_code }} · {{ v.post.kind_name }} · {{ v.post.when }}</text>
         <text v-if="v.post.note" class="warn">{{ v.post.note }}</text>
         <text class="body">{{ v.post.body }}</text>
+        <view v-if="v.post.host" class="btn" @click="openWork">打开作品 · {{ v.post.host }}</view>
         <view class="act">
-          <text v-if="v.post.mine" class="op" @click="delPost">删除</text>
+          <text v-if="v.post.mine" class="op" @click="delPost">{{ v.post.kind === 'work' ? '取消发布' : '删除' }}</text>
           <text v-else-if="v.post.status === 'active'" class="op" @click="report('post', v.post)">{{ v.post.reported ? '已举报' : '举报' }}</text>
         </view>
       </view>
 
-      <text class="h2">回复（{{ v.post.replies }}）</text>
+      <text class="h2">{{ v.post.unit }}（{{ v.post.replies }}）</text>
       <view v-for="r in v.replies" :key="r.id" class="reply">
-        <text class="meta">{{ r.is_op ? '楼主 · ' : '' }}{{ r.mine ? '我 · ' : '' }}{{ r.when }}</text>
+        <text class="meta">{{ r.is_op ? (v.post.kind === 'work' ? '作者 · ' : '楼主 · ') : '' }}{{ r.mine ? '我 · ' : '' }}{{ r.when }}</text>
         <text v-if="r.note" class="warn">{{ r.note }}</text>
         <text class="body">{{ r.body }}</text>
         <view class="act">
@@ -28,19 +29,20 @@
           <text v-else-if="r.status === 'active'" class="op" @click="report('reply', r)">{{ r.reported ? '已举报' : '举报' }}</text>
         </view>
       </view>
-      <text v-if="!v.replies.length" class="hint">还没有回复</text>
+      <text v-if="!v.replies.length" class="hint">还没有{{ v.post.unit }}</text>
 
       <view v-if="v.canReply" class="card">
-        <textarea v-model="text" class="ta" :placeholder="`写回复（${LIMITS.replyMin}–${LIMITS.replyMax} 字，先审核再公开）`" :maxlength="LIMITS.replyMax" />
+        <textarea v-model="text" class="ta" :placeholder="`${v.post.kind === 'work' ? '哪里做得好、哪里可以更好' : '写回复'}（${LIMITS.replyMin}–${LIMITS.replyMax} 字，先审核再公开）`" :maxlength="LIMITS.replyMax" />
         <text v-if="replyErr" class="err-t">{{ replyErr }}</text>
-        <view :class="['btn', { off: busy }]" @click="sendReply">{{ busy ? '提交中…' : '回复' }}</view>
+        <view :class="['btn', { off: busy }]" @click="sendReply">{{ busy ? '提交中…' : v.post.unit }}</view>
       </view>
-      <view v-else-if="!logged && v.post.status === 'active'" class="btn-o" @click="goLogin">登录后回复</view>
+      <view v-else-if="!logged && v.post.status === 'active'" class="btn-o" @click="goLogin">登录后{{ v.post.unit }}</view>
     </template>
   </view>
 </template>
 
 <script setup>
+import { openOut } from '../../utils/net.js'
 import { ref } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
 import { call, requireLogin, session } from '../../utils/session.js'
@@ -62,6 +64,7 @@ async function load() {
   try {
     v.value = detailView(await call('GET', `community/posts/${id.value}?script=hans`))
     err.value = ''
+    uni.setNavigationBarTitle({ title: v.value.post.kind === 'work' ? '作品' : '帖子' })
   } catch (e) {
     v.value = null
     err.value = e.message
@@ -106,12 +109,26 @@ function report(target, x) {
   })
 }
 
+/** 作品是站外鏈接，打開前先讓用戶看清域名。 */
+function openWork() {
+  const { url, host } = v.value.post
+  uni.showModal({ title: '打开站外链接', content: `${host} 不是本平台的网站，请勿输入密码或付款。`, confirmText: '打开', success: (r) => {
+    if (!r.confirm) return
+    // #ifdef H5
+    openOut(url)
+    // #endif
+    // #ifndef H5
+    uni.setClipboardData({ data: url })
+    // #endif
+  } })
+}
+
 /** 二次確認後執行刪除。 */
 function confirmDo(content, fn) {
   uni.showModal({ title: '确认删除', content, success: (r) => r.confirm && fn() })
 }
 function delPost() {
-  confirmDo('删除后帖子和其下回复都不再显示，不能恢复。', async () => {
+  confirmDo(v.value.post.kind === 'work' ? '取消发布后，别人的点评会一起删除，不能恢复。' : '删除后帖子和其下回复都不再显示，不能恢复。', async () => {
     try {
       await call('DELETE', `community/posts/${id.value}?script=hans`)
       toast('已删除')

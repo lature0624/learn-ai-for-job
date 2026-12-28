@@ -120,8 +120,7 @@ export function outcome(r, j, report, choice) {
     const loot = []
     if (j && j.gain > 0) loot.push({ icon: 'peak', text: `向目标前进 ${j.gain} 步`, sub: `${j.before}% → ${j.pct}%` })
     if (report && report.stage && report.stage.up) loot.push({ icon: 'trophy', text: '技能升级', sub: report.stage.text.replace(/^状态升级：/, '') })
-    if (j && j.left > 0) loot.push({ icon: 'map', text: `离终点还有 ${j.left} 步`, sub: '' })
-    else if (j) loot.push({ icon: 'trophy', text: '整条路线通关', sub: '' })
+    if (j && !j.left) loot.push({ icon: 'trophy', text: '整条路线通关', sub: '' })
     return { kind: 'pass', title: '过关！', loot }
   }
   const list = r.expired ? [] : parts(r, choice)
@@ -137,6 +136,21 @@ export function outcome(r, j, report, choice) {
     kind: 'fail', title, good, all,
     goodNames: r.choice || r.firmware ? [] : list.filter((c) => c.ok).map((c) => clip(c.name, 24)).slice(0, 3),
     weak: (weak.length ? weak : ((report && report.weak) || []).map((w) => ({ name: w.name, tip: w.text }))).slice(0, 2),
+  }
+}
+
+/** M20（2026-12-28，用戶：每次考完都要看到離目標多遠、自己的進步和價值）：過或不過都顯示。d 為 journey 接口數據，j 為 journeyView 結果。沒有數據的行不出現。 */
+export function distance(d, j) {
+  if (!d || !j) return null
+  const c = d.compare
+  const cur = d.tree.tiers.flatMap((t) => t.skills).find((s) => s.code === d.skill_code)
+  const jobs = cur ? cur.jd_count : 0
+  return {
+    name: j.goalName, before: j.before, pct: j.pct, left: j.left ? `还差 ${j.left} 题` : '全部完成',
+    next: j.steps.slice(0, 3).map((s) => ({ code: s.code, name: s.name, sub: s.sub })), more: Math.max(0, d.steps.length - 3),
+    grow: !c ? '' : c.now > c.before ? `比上次多 ${c.now - c.before} 分（${c.before} → ${c.now}）` : c.now === c.before ? `和上次一样，${c.now} 分` : `上次 ${c.before} 分，这次 ${c.now} 分`,
+    up: !!c && c.now > c.before, fixed: c ? c.fixed.slice(0, 3).map((x) => clip(x, 24)) : [],
+    value: jobs ? `${d.region_name} · ${jobs} 份招聘` : '',
   }
 }
 

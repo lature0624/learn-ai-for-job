@@ -77,7 +77,7 @@
 </template>
 
 <script setup>
-import { IN_APP } from '../../utils/net.js'
+import { IN_APP, openOut } from '../../utils/net.js'
 import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import LoadFail from '../../components/LoadFail.vue'
@@ -179,7 +179,7 @@ function setFmt(f) {
 function saveImage() {
   const s = sheet.value
   if (!s) return
-  if (IN_APP) return window.open(s.img, '_blank') // App 內不能直接下載，用系統瀏覽器打開保存
+  if (IN_APP) return openOut(s.img) // App 內不能直接下載，用系統瀏覽器打開保存
   if (typeof document !== 'undefined') {
     const a = document.createElement('a')
     a.href = s.img

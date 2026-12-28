@@ -65,3 +65,12 @@ test('技能選項與常見問題', () => {
   assert.deepEqual(faqView({ items: [{ id: 1, title: 't', body: 'b' }] }), [{ id: 1, title: 't', body: 'b' }])
   assert.deepEqual(faqView(null), [])
 })
+
+test('M21 作品帖：只在篩選出現，不能直接發；鏈接只認 http(s)', async () => {
+  const { FEED_KINDS, hostOf } = await import('../src/utils/community.js')
+  assert.equal(FEED_KINDS[0].value, 'work')
+  assert.equal(validatePost({ skill_code: 'A1-3', kind: 'work', title: '直接发作品', body: '不经过我的作品发布' }).ok, false)
+  const it = postItem({ id: 1, title: 'x', body: 'y', kind: 'work', kind_name: '作品', skill_name: 'S', author: '小林', created_at: '2026-12-28T00:00:00Z' })
+  assert.ok(it.meta.startsWith('小林 · S · 作品') && it.unit === '点评')
+  assert.deepEqual([hostOf('https://a.example.com/x'), hostOf('javascript:alert(1)'), hostOf('')], ['a.example.com', '', ''])
+})

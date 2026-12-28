@@ -52,10 +52,10 @@ def _save(conn: Connection, aid: int, ans: dict) -> None:
     conn.execute(update(TestAttempt).where(TestAttempt.id == aid).values(answers=ans))
 
 
-def public(key: str, pub: dict, truth: dict, ans: dict) -> dict:
-    """作答頁內容：老闆的話、可問的問題和已得到的答覆、材料、交付格式；交過成果後才下發驗收部分。"""
+def public(key: str, pub: dict, truth: dict, ans: dict, up: dict | None = None) -> dict:
+    """作答頁內容：老闆的話、可問的問題和已得到的答覆、材料、交付格式；交過成果後才下發驗收部分。up＝交文件部分（M19-8，題目收文件時）。"""
     subs = ans.get("subs") or []
-    out = {"task": key, "pick": PICK, "subs_max": SUBS_MAX, **{k: pub[k] for k in ("title", "who", "brief", "ask", "fields", "example")},
+    out = {"task": key, "pick": PICK, "subs_max": SUBS_MAX, "uploads": up, **{k: pub[k] for k in ("title", "who", "brief", "ask", "fields", "example")},
            "asked": replies(pub, truth, ans.get("asked") or []), "files": pub["files"] if ans.get("asked") else {}, "n_subs": len(subs), "last": subs[-1] if subs else None, "final": ans.get("final")}
     if subs:
         out |= {"review": pub["review"], "decide": pub["decide"]}
@@ -71,8 +71,8 @@ def add_ask(pub: dict, ans: dict, ids: list) -> dict:
     return {**ans, "asked": ids}
 
 
-def add_result(key: str, pub: dict, ans: dict, result, note: str, via: str) -> dict:
-    """檢查格式並加一版成果；返回新的作答。"""
+def add_result(key: str, pub: dict, ans: dict, result, note: str, via: str, live: list | None = None) -> dict:
+    """檢查格式並加一版成果；返回新的作答。live＝本題已上傳的文件（題目收文件時核對 result 裡的編號）。"""
     if not ans.get("asked"):
         raise att.TestError(409, "请先在 Transkill 网页上向客户问清需求，再交成果")
     subs = list(ans.get("subs") or [])
@@ -80,11 +80,18 @@ def add_result(key: str, pub: dict, ans: dict, result, note: str, via: str) -> d
         raise att.TestError(409, f"最多交 {SUBS_MAX} 版，请在网页上用最后一版完成验收")
     if not isinstance(result, dict) or len(json.dumps(result, ensure_ascii=False)) > RESULT_MAX:
         raise att.TestError(400, "成果要是一个 JSON 对象，并且不要太长")
+    from .files import check_refs
+    used = check_refs(key, result, live or [])
     bad = TASKS[key]["bad"](pub, result)
     if bad:
         raise att.TestError(400, "格式不对：" + bad)
     keep = {f["id"]: result[f["id"]] for f in pub["fields"]}
-    subs.append({"at": att.now().isoformat(timespec="seconds"), "via": via[:60], "result": keep, "note": str(note or "")[:NOTE_MAX]})
+    if "frun" in TASKS[key]:         # M19-9 收文件的題：交來時量文件（尺寸、背景、顏色等），判分用量出的數
+        from .files import path_of
+        rows = {r["id"]: r for r in live or []}
+        run = TASKS[key]["frun"](pub, keep, {u["id"]: path_of(rows[u["id"]]["file_rel"]) for u in used})
+    subs.append({"at": att.now().isoformat(timespec="seconds"), "via": via[:60], "result": keep, "note": str(note or "")[:NOTE_MAX], **({"files": used} if used else {}),
+                 **({"run": TASKS[key]["run"](pub, keep)} if "run" in TASKS[key] else {}), **({"run": run} if "frun" in TASKS[key] else {})})
     return {**ans, "subs": subs}
 
 
@@ -105,8 +112,9 @@ def replies(pub: dict, truth: dict, asked: list) -> list:
 
 def view_extra(conn: Connection, a: dict) -> dict:
     """正式作答頁的內容。"""
+    from .files import listing
     key = _key(conn, a)
-    return public(key, *build(key, a["id"]), a["answers"] or {})
+    return public(key, *build(key, a["id"]), a["answers"] or {}, listing(conn, "a", a["id"], key))
 
 
 def ask(conn: Connection, aid: int, user_id: int, ids: list) -> dict:
@@ -118,8 +126,9 @@ def ask(conn: Connection, aid: int, user_id: int, ids: list) -> dict:
 
 def submit_result(conn: Connection, aid: int, user_id: int, result, note: str, via: str) -> int:
     """② 交一版成果；只查格式。返回第幾版。"""
+    from .files import live
     _, key, ans = _open(conn, aid, user_id)
-    ans = add_result(key, build(key, aid)[0], ans, result, note, via)
+    ans = add_result(key, build(key, aid)[0], ans, result, note, via, live(conn, "a", aid))
     _save(conn, aid, ans)
     return len(ans["subs"])
 
@@ -131,7 +140,7 @@ def grade(key: str, pub: dict, truth: dict, ans: dict) -> dict:
     wrong = [f"「{x['text'].rstrip('。')}」其实{'是对的' if truth['review'][x['id']] else '不对'}" for x in pub["review"] if (final.get("review") or {}).get(x["id"]) is not truth["review"][x["id"]]]
     names = {o["id"]: o["name"] for o in pub["decide"]["opts"]}
     checks = [{"name": "需求问到点上", "ok": not missed, "msg": "没问到：" + "；".join(missed) if missed else "影响结果的三件事都问清了"},
-              *TASKS[key]["checks"](truth, ans["subs"][-1]["result"]),
+              *TASKS[key]["checks"](truth, ans["subs"][-1]["result"], *((ans["subs"][-1].get("run") or {},) if "frun" in TASKS[key] else ())),
               {"name": "看出初稿的错", "ok": not wrong, "hard": True, "msg": "；".join(wrong) if wrong else "五条都判断对了"},
               {"name": "拿对主意", "ok": final.get("decision") == truth["decide"], "hard": True, "msg": f"应选「{names[truth['decide']]}」。{truth['why']['decide']}"}]
     return {"passed": all(c["ok"] for c in checks if c.get("hard")), "score": round(100 * sum(c["ok"] for c in checks) / len(checks)), "checks": checks}

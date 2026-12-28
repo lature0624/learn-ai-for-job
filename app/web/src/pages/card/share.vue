@@ -25,7 +25,7 @@
         <text class="h3">{{ s.name }}</text>
         <view v-for="(x, i) in s.items" :key="i" class="pe">
           <view class="kv"><text class="li b pt">{{ x.title }}</text><text :class="['tagx', { gold: x.verified }]">{{ x.tag }}</text></view>
-          <text class="small">{{ x.meta }}</text>
+          <text v-if="x.meta" class="small">{{ x.meta }}</text>
           <text v-if="x.summary" class="small sm2">{{ x.summary }}</text>
           <text v-if="x.url" class="link" @click="openFile(x)">{{ x.host }}</text>
         </view>
@@ -69,6 +69,7 @@
 </template>
 
 <script setup>
+import { openOut } from '../../utils/net.js'
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { call } from '../../utils/session.js'
@@ -100,7 +101,7 @@ function preview(r, f) {
 }
 
 function openFile(f) {
-  if (typeof window !== 'undefined') window.open(f.url, '_blank', 'noopener')
+  openOut(f.url)
 }
 </script>
 

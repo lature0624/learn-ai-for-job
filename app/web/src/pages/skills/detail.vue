@@ -186,6 +186,7 @@
 </template>
 
 <script setup>
+import { openOut } from '../../utils/net.js'
 import { ref, computed, watch } from 'vue'
 import { fmtBeijing } from '../../utils/test.js'
 import { onLoad, onShow } from '@dcloudio/uni-app'
@@ -306,7 +307,7 @@ async function loadLinks() {
 /** 點開鏈接：先在新窗口打開（同步，避免被攔截），再記看過。 */
 function openLink(l) {
   // #ifdef H5
-  window.open(l.url, '_blank', 'noopener')
+  openOut(l.url)
   // #endif
   // #ifndef H5
   uni.setClipboardData({ data: l.url })

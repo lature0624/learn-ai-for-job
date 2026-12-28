@@ -40,14 +40,15 @@ def get(conn: Connection, pid: int, user_id: int, lock: bool = False) -> dict:
     return dict(r)
 
 
-def content(p: dict) -> dict:
-    """題目內容（同正式題的下發規則）。"""
-    return tasks.public(p["task"], *build(p["task"], p["id"]), p["answers"] or {})
+def content(p: dict, conn: Connection | None = None) -> dict:
+    """題目內容（同正式題的下發規則）；給 conn 時帶上交文件部分。"""
+    from .files import listing
+    return tasks.public(p["task"], *build(p["task"], p["id"]), p["answers"] or {}, listing(conn, "p", p["id"], p["task"]) if conn is not None else None)
 
 
 def view(conn: Connection, p: dict) -> dict:
     """網頁視圖；exam＝有協作題考試正在進行，AI 工具此時領到的是考試題。"""
-    return {"id": p["id"], "skill_code": p["skill_code"], "status": p["status"], "mcp": content(p), "result": p["result"], "exam": bool(p["status"] == "active" and tasks.current(conn, p["user_id"]))}
+    return {"id": p["id"], "skill_code": p["skill_code"], "status": p["status"], "mcp": content(p, conn), "result": p["result"], "exam": bool(p["status"] == "active" and tasks.current(conn, p["user_id"]))}
 
 
 def start(conn: Connection, user_id: int, skill: str, fresh: bool = False) -> dict:
@@ -101,8 +102,9 @@ def ask(conn: Connection, pid: int, user_id: int, ids: list) -> dict:
 
 def submit_result(conn: Connection, pid: int, user_id: int, result, note: str, via: str) -> int:
     """② 交一版成果；返回第幾版。"""
+    from .files import live
     p, pub, _ = _open(conn, pid, user_id)
-    ans = tasks.add_result(p["task"], pub, p["answers"] or {}, result, note, via)
+    ans = tasks.add_result(p["task"], pub, p["answers"] or {}, result, note, via, live(conn, "p", pid))
     _save(conn, pid, answers=ans)
     return len(ans["subs"])
 

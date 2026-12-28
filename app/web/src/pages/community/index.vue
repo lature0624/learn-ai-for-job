@@ -25,6 +25,10 @@
       <view class="qk" @click="goLogged('/pages/groups/index')"><image class="g-ic qi" :src="uiIcon('camp')" /><text>{{ groups.length ? '小组' : '组队闯关' }}</text></view>
       <view class="qk" @click="goLogged('/pages/mentor/index')"><image class="g-ic qi" :src="uiIcon('hero')" /><text>一对一帮扶</text></view>
     </view>
+    <view class="duo">
+      <view class="qk" @click="setTab(tab === 'work' ? '' : 'work')"><image class="g-ic qi" :src="uiIcon('trophy')" /><text>{{ tab === 'work' ? '看全部帖子' : '看大家的作品' }}</text></view>
+      <view class="qk" @click="goLogged('/pages/profile/index?only=portfolio')"><image class="g-ic qi" :src="uiIcon('train')" /><text>发布我的作品</text></view>
+    </view>
 
     <template v-if="items.length || tab || skillIdx">
       <view class="head">
@@ -37,10 +41,10 @@
       <view v-for="p in items" :key="p.id" class="post" @click="nav(detailUrl(p.id))">
         <view class="row"><text class="title">{{ p.title }}</text><text v-if="p.isFaq" class="tag">常见问题</text></view>
         <text class="ex">{{ p.excerpt }}</text>
-        <text class="sub">{{ p.meta }} · 回复 {{ p.replies }}</text>
+        <text class="sub">{{ p.meta }} · {{ p.unit }} {{ p.replies }}</text>
         <text v-if="p.note" class="warn">{{ p.note }}</text>
       </view>
-      <text v-if="!loading && !items.length && !err" class="hint">{{ tab === 'mine' ? '你还没有发过帖子' : '还没有帖子' }}</text>
+      <text v-if="!loading && !items.length && !err" class="hint">{{ tab === 'mine' ? '你还没有发过帖子' : tab === 'work' ? '还没有作品，来发布第一件' : '还没有帖子' }}</text>
       <view v-if="more" class="more" @click="loadMore">{{ loading ? '加载中…' : '加载更多' }}</view>
     </template>
     <view v-if="err" class="hint err"><text>{{ err }}</text><text class="pick" @click="load(1)"> 重试</text></view>
@@ -52,7 +56,7 @@ import { computed, ref } from 'vue'
 import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import { ROUTES, loadPrefs, treeView } from '../../utils/skills.js'
 import { call, requireLogin, session, store } from '../../utils/session.js'
-import { KINDS, detailUrl, hasMore, listQuery, postItem, postUrl, skillOptions } from '../../utils/community.js'
+import { FEED_KINDS, KINDS, detailUrl, hasMore, listQuery, postItem, postUrl, skillOptions } from '../../utils/community.js'
 import { challengeItem, challengeUrl } from '../../utils/challenge.js'
 import { groupItem, groupUrl } from '../../utils/groups.js'
 import { feedQuery, feedTabs, pickChallenge } from '../../utils/hero.js'
@@ -71,7 +75,7 @@ const page = ref(1)
 const more = ref(false)
 const loading = ref(false)
 const err = ref('')
-const tabs = computed(() => feedTabs(KINDS, cur.value))
+const tabs = computed(() => feedTabs(FEED_KINDS, cur.value))
 const skillCode = () => (skills.value[skillIdx.value] || {}).value || ''
 const trees = {}
 let seq = 0
@@ -157,7 +161,7 @@ function askHelp() { goLogged(postUrl(cur.value ? cur.value.code : '', 'qa')) }
 /** 發帖：帶上當前篩選的技能和類型。 */
 function newPost() {
   const f = feedQuery(tab.value, skillCode(), cur.value, 1)
-  goLogged(postUrl(f.skill, f.kind))
+  goLogged(postUrl(f.skill, KINDS.some((k) => k.value === f.kind) ? f.kind : ''))
 }
 
 onShow(() => {

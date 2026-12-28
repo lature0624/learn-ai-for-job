@@ -160,6 +160,7 @@ def test_draw_order(monkeypatch):
     monkeypatch.setattr(attempts, "EXCLUDE_QIDS", set())
     with get_engine().connect() as c:
         skill_seed.seed(c)
+        c.execute(update(Question).where(Question.skill_code == "C0-1", Question.qtype == "mcp_task").values(status="rejected"))      # 有協作題時先出協作題；這裡驗沒有的情況，最後回滾
         live_sch.seed(c)
         st.seed(c)
         uid = c.execute(insert(User).values(phone="+8619900001799", status="active").returning(User.id)).scalar_one()

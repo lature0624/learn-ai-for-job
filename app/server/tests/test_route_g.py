@@ -9,10 +9,11 @@ import statistics
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from pathpilot import attempts, exam_seed, honors, leaderboard, live_data, live_ops, live_soft, live_task, live_ui, main, practice, skill_seed, skills
 from pathpilot.db import get_engine
+from pathpilot.mcp import tasks as mcp_tasks
 from pathpilot.models import Question, QuestionTemplate, User
 from pathpilot.route_titles import ROUTE_TITLE_RE
 
@@ -26,6 +27,7 @@ def _seed():
         skill_seed.seed(c)
         exam_seed.seed(c)
         live_ui.seed(c)
+        mcp_tasks.seed(c)       # 協作題上架（冪等）
     skills.clear_cache()
 
 
@@ -54,7 +56,7 @@ def _open(monkeypatch):
 
 
 def test_formal_exam_open(monkeypatch):
-    """每項 6 卷選擇題＋3 道上機題、G1-5 一道作品題都已上架，各過一道才到平台初評；機會頁接口可用。"""
+    """每項 6 卷選擇題＋3 道上機題＋3 道協作題（M19-9）、G1-5 一道作品題都已上架，各過一道才到平台初評；機會頁接口可用。"""
     _open(monkeypatch)
     with get_engine().connect() as c:
         for s in G:
@@ -65,14 +67,14 @@ def test_formal_exam_open(monkeypatch):
             if s["code"] == "G1-5":
                 assert got == [("work_brief", "approved")]
                 continue
-            assert got == [("choice", "approved")] * 6 + [("live_task", "approved")] * 3, s["code"]
+            assert got == [("choice", "approved")] * 6 + [("live_task", "approved")] * 3 + [("mcp_task", "approved")] * 3, s["code"]
             assert {r.time_limit_sec for r in rows if r.qtype == "live_task"} == {7200}
-            assert attempts.skill_question_count(c, s["code"], hands_on=True) == 3
+            assert attempts.skill_question_count(c, s["code"], hands_on=True) == 6
             assert {x["kind"]: x["count"] for x in s["verify_combo"]} == {"micro": 1, "work": 1}
     for s in G:
         d = client.get(f"/api/skills/{s['code']}", params={"script": "hans"}).json()
         assert d["test"]["available"] is True and "需自备" in d["verify"]["kit"] and s["needs_desktop"], s["code"]
-        assert s["code"] == "G1-5" or "再做上机题" in d["test"]["notice"]
+        assert s["code"] == "G1-5" or "协作题" in d["test"]["notice"]
     assert client.get("/api/opp/ladder", params={"route": "G"}).status_code == 200
 
 
@@ -81,6 +83,7 @@ def test_choice_before_live(monkeypatch):
     _open(monkeypatch)
     with get_engine().connect() as c:
         uid = c.execute(User.__table__.insert().values(phone="+8619900003793").returning(User.id)).scalar_one()
+        c.execute(update(Question).where(Question.skill_code == "G0-2", Question.qtype == "mcp_task").values(status="rejected"))      # 有協作題時先出協作題；這裡驗沒有的情況，最後回滾
         for i in range(8):
             sp = c.begin_nested()
             a, _ = attempts.start(c, uid, "G0-2", rng=random.Random(i))
@@ -212,7 +215,7 @@ def test_live_render():
         assert all(t2s(x) == x for x in (*t.rubric, t.note_hint, t.title)), key
         assert len({s for s, _ in _st(key)}) > 290, key   # 每次材料不同
         ins = live_task.instance({"id": 5}, live_task.content_for(key))
-        assert ins["soft"] and "录屏" in "".join(ins["rules"])
+        assert ins["soft"] and "不用录屏" in "".join(ins["rules"])
     assert all(t2s(x) == x for x in (*live_ui.UI_RULES, live_ui.NOTICE))
 
 

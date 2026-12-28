@@ -4,6 +4,9 @@
 // 不依賴 uni／Vue，便於 node:test 單測。後端對應 pathpilot/live_task.py、uploads.py。
 
 export const VIDEO_EXT = ['.mp4', '.mov']
+// 2026-12-28：上機題（live.soft）不再錄屏，交圖片／PDF／視頻或鏈接＋說明
+export const FILE_EXT = ['.jpg', '.jpeg', '.png', '.webp', '.pdf', '.mp4', '.mov']
+export const SOFT_NOTE_MIN = 10 // 與後端 live_task.SOFT_NOTE_MIN 一致
 export const NOTE_MIN = 2 // 與後端 live_task.NOTE_MIN 一致
 
 /** 參數 key → 中文名（評審員看本次參數用）；未知 key 原樣顯示。 */
@@ -45,6 +48,22 @@ export function precheckVideo(file, live, work) {
   return { ok: true, msg: '' }
 }
 
+/** 上機題成品上傳前預檢：圖片、PDF、視頻；大小按接口 limits，視頻按 live.max_mb。 */
+export function precheckDeliverable(file, live, work) {
+  if (!file) return { ok: false, msg: '没有选中文件' }
+  const name = String(file.name || file.path || '').toLowerCase()
+  const ext = FILE_EXT.find((e) => name.endsWith(e))
+  if (!ext) return { ok: false, msg: '请上传图片（JPG／PNG／WEBP）、PDF 或视频（MP4／MOV）' }
+  const lim = (work && work.limits) || {}
+  if (((work && work.items) || []).length >= (lim.max_files || 20)) return { ok: false, msg: `每题最多上传 ${lim.max_files || 20} 个文件，请先删除不需要的` }
+  const size = Number(file.size) || 0
+  if (size <= 0) return { ok: false, msg: '文件是空的' }
+  const max = VIDEO_EXT.includes(ext) ? (live && live.max_mb) || 95 : 10
+  if (size > max * 1_000_000) return { ok: false, msg: `文件太大（${mb(size)}，上限 ${max}MB）` }
+  if ((lim.used_bytes || 0) + size > (lim.max_total_mb || 200) * 1_000_000) return { ok: false, msg: `每题上传合计不能超过 ${lim.max_total_mb || 200}MB` }
+  return { ok: true, msg: '' }
+}
+
 /** 已上傳視頻說明行：文件名、大小、時長（超出範圍時提示）。 */
 export function videoLine(f, live) {
   if (!f) return ''
@@ -58,8 +77,15 @@ export function videoLine(f, live) {
 }
 
 /** 交卷前本地檢查（與後端機器檢查同口徑）：{ ok, checks:[{name, ok}] }。 */
-export function liveCheck(work, note, live) {
+export function liveCheck(work, note, live, linksText = '') {
   const vids = liveVideos(work)
+  if (live && live.soft) {
+    const checks = [
+      { name: '交了成品文件或链接', ok: vids.length > 0 || !!String(linksText || '').trim() },
+      { name: `写了结果和说明（不少于 ${SOFT_NOTE_MIN} 字）`, ok: String(note || '').trim().length >= SOFT_NOTE_MIN },
+    ]
+    return { ok: checks.every((c) => c.ok), checks }
+  }
   const one = vids.length === 1 && vids[0].media === 'video'
   const lo = (live && live.min_sec) || 60
   const hi = (live && live.max_sec) || 600
@@ -67,7 +93,7 @@ export function liveCheck(work, note, live) {
   const checks = [
     { name: '已上传 1 段现场视频', ok: one },
     { name: `视频时长 ${fmtDur(lo)}–${fmtDur(hi)}`, ok: one && d >= lo && d <= hi },
-    { name: live && live.soft ? '填写了运行结果' : '填写了读数或测试结果', ok: String(note || '').trim().length >= NOTE_MIN },
+    { name: '填写了读数或测试结果', ok: String(note || '').trim().length >= NOTE_MIN },
   ]
   return { ok: checks.every((c) => c.ok), checks }
 }
@@ -76,7 +102,7 @@ export function liveCheck(work, note, live) {
 export function liveSubmitConfirm(chk) {
   const bad = ((chk && chk.checks) || []).filter((c) => !c.ok).map((c) => c.name)
   if (bad.length) return `还没完成：${bad.join('、')}。现在交卷会记为未通过，确定？`
-  return '交卷后不能再修改和上传。视频先由 AI 初看，再由同行评审决定是否通过。确定交卷？'
+  return '交卷后不能再修改和上传。先由 AI 初看，再由同行评审决定是否通过。确定交卷？'
 }
 
 /** 參數表：[{ name, value }]，按固定順序。 */

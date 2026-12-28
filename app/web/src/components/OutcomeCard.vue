@@ -1,6 +1,7 @@
 <!-- M18-3 考後頁主卡（2026-12-19，用戶：成功要有成就感和收穫；失敗要及時鼓勵、講解，給學習資料和伙伴互動）。
      過關：彩帶、收穫清單、下一關、分享；沒過：先列做對的，再講最該補的一兩點，給 2 條學習視頻、訓練場、伙伴求助和同技能近期帖子。
-     帖子只顯示真實數據，沒有就只留求助入口。逐項明細在作答頁的「看详细讲评」裡。 -->
+     帖子只顯示真實數據，沒有就只留求助入口。逐項明細在作答頁的「看详细讲评」裡。
+     M20（2026-12-28，用戶）：過或不過，第一眼都看到離目標多遠、比上次的進步、這項技能的招聘需求；過關後可放上自己的作品鏈接。 -->
 <template>
   <view class="oc">
     <template v-if="o && o.kind === 'pass'">
@@ -10,12 +11,15 @@
           <image class="g-ic ic" :src="uiIcon(x.icon)" /><view class="bd"><text class="nm">{{ x.text }}</text><text v-if="x.sub" class="s">{{ x.sub }}</text></view>
         </view>
       </view>
+      <view v-if="dist" class="box"><DistanceBox :d="dist" @open="openSkill" /></view>
       <view v-if="j && j.next" class="g-btn main" @click="goNext">{{ j.next.code === a.skill_code ? '乘胜追击，再过一题' : j.next.label }}</view>
       <view v-else class="g-btn main" @click="goMap">回到地图</view>
+      <view class="g-btn line" @click="addWork">放上我的作品</view>
       <view class="g-btn line" @click="share">{{ badge ? '分享勋章' : '分享给朋友' }}</view>
     </template>
 
     <template v-else-if="o">
+      <view v-if="dist" class="box"><DistanceBox :d="dist" @open="openSkill" /></view>
       <view v-if="o.good" class="box good">
         <text class="nm">✓ 做对了 {{ o.good }} / {{ o.all }}</text>
         <text v-if="o.goodNames.length" class="s">{{ o.goodNames.join('、') }}</text>
@@ -49,11 +53,12 @@
 </template>
 
 <script setup>
-import { siteOrigin } from '../utils/net.js'
+import { siteOrigin, openOut } from '../utils/net.js'
 import { computed, ref, watch } from 'vue'
 import { call } from '../utils/session.js'
 import { journeyView } from '../utils/journey.js'
-import { helpTitle, outcome, passShareText } from '../utils/goal.js'
+import DistanceBox from './DistanceBox.vue'
+import { distance, helpTitle, outcome, passShareText } from '../utils/goal.js'
 import { uiIcon } from '../utils/icons.js'
 import { linksView, topLinks } from '../utils/links.js'
 import { detailUrl, listQuery, postItem, postUrl } from '../utils/community.js'
@@ -74,6 +79,7 @@ const fx = shouldAnimate(browserEnv())
 const code = computed(() => props.a.skill_code)
 const j = computed(() => journeyView(raw.value))
 const o = computed(() => outcome(props.r, j.value, props.report, props.a.choice))
+const dist = computed(() => distance(raw.value, j.value))
 const skillName = computed(() => {
   for (const t of (raw.value && raw.value.tree.tiers) || []) for (const s of t.skills) if (s.code === code.value) return s.name
   return props.a.title
@@ -113,13 +119,15 @@ function goNext() {
   if (n.action === 'test') return uni.redirectTo({ url: testPageUrl(n.code, props.region) })
   uni.navigateTo({ url: `/pages/skills/detail?code=${encodeURIComponent(n.code)}&region=${props.region}` })
 }
+function openSkill(c) { uni.navigateTo({ url: `/pages/skills/detail?code=${encodeURIComponent(c)}&region=${props.region}` }) }
+function addWork() { uni.navigateTo({ url: `/pages/profile/index?add=portfolio&skill=${encodeURIComponent(code.value)}` }) }
 function goMap() { uni.switchTab({ url: '/pages/skills/index' }) }
 function openPost(id) { uni.navigateTo({ url: detailUrl(id) }) }
 function ask() { uni.navigateTo({ url: postUrl(code.value, 'qa', helpTitle(skillName.value, o.value, !!props.r.choice)) }) }
 /** 先開新窗口（避免被攔截），再記看過。 */
 function openLink(l) {
   // #ifdef H5
-  window.open(l.url, '_blank', 'noopener')
+  openOut(l.url)
   // #endif
   // #ifndef H5
   uni.setClipboardData({ data: l.url })

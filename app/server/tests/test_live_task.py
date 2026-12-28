@@ -228,3 +228,88 @@ def test_metadata_time_ok_no_flag(env, vids):
         res = c.execute(select(TestAttempt.result).where(TestAttempt.id == a["id"])).scalar_one()
     assert res["pending_review"] is True and not res.get("live_flags")
     assert live_task.MIN_SEC <= 65 <= live_task.MAX_SEC and timedelta(seconds=live_task.EARLY_TOL_SEC)
+
+
+# ---------------- 2026-12-28 上機題：交文件或鏈接，不錄屏 ----------------
+
+def _soft_start(env, key="g01_1"):
+    _seed([key])
+    return env["h"]["u1"], _start(env["h"]["u1"])
+
+
+def _png():
+    return subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=64x48", "-frames:v", "1", "-c:v", "png",
+                           "-f", "image2pipe", "-"], capture_output=True, check=True).stdout
+
+
+PDF = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R 4 0 R]/Count 2>>endobj "
+       b"3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj 4 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\n"
+       b"trailer<</Root 1 0 R>>\n%%EOF")
+
+
+def test_soft_no_recording_wording():
+    """全部上機題：沒有挑戰碼、記事本、錄像要求；評審表也不要求錄像。實物題照舊。"""
+    from pathpilot import live_data, live_fw, live_hw, live_ops, live_sch, live_shot, live_soft, live_ui
+    keys = [k for m in (live_data.DATA, live_fw.FW, live_hw.HW, live_ops.OPS, live_sch.SCH, live_shot.SHOT, live_soft.SOFT, live_ui.UI) for k in m]
+    soft = [k for k in keys if live_task.is_soft(k)]
+    assert len(soft) == 24 + 27 + 24 + 12 + 3 + 6 + 3 + 3
+    for k in soft:
+        c = live_task.content_for(k)
+        for i in range(1, 30):
+            ins = live_task.instance({"id": i}, c)
+            txt = "".join([ins["statement"], *ins["rules"], *c["rubric"], ins["expect"], ins["note_hint"], str(c["deliverables"])]).replace("不用录屏", "")
+            assert ins["code"] == "" and not [w for w in ("录像", "录屏", "记事本", "挑战码", "连续视频") if w in txt], (k, txt)
+    hands = [k for k in keys if not live_task.is_soft(k)]
+    assert len(hands) == 15 and all(live_task.instance({"id": 1}, live_task.content_for(k))["code"] for k in hands)
+
+
+def test_soft_files_submit_and_review(env):
+    h, a = _soft_start(env)
+    aid = a["id"]
+    assert a["live"]["soft"] and a["live"]["code"] == ""
+    assert _up(aid, h, _png(), name="a.png").status_code == 200
+    assert _up(aid, h, PDF, name="b.pdf").status_code == 200      # 可以交多個文件
+    assert _up(aid, h, b"PK\x03\x04" + b"0" * 99, name="c.zip").status_code == 415
+    assert _up(aid, h, b"PK\x03\x04" + b"0" * 99, role="process", name="c.zip").status_code == 200
+    assert _note(aid, h, "四个人的结果都写在流程图旁边").status_code == 200
+    out = client.post(f"/api/test/attempts/{aid}/finish", headers=h).json()["attempt"]["result"]
+    assert out["passed"] is None and out["pending_review"] is True, out
+    with get_engine().begin() as c:
+        row = dict(c.execute(select(TestAttempt.__table__).where(TestAttempt.id == aid)).mappings().one())
+        m = grading.build_materials(c, row, env["root"])
+        assert [x.split("」")[1] for x in m["labels"]] == ["", "第1页", "第2页"] and len(m["images"]) == 3
+        assert "挑战码" not in m["text"] and "<<<四个人" in m["text"]
+        d = review.detail(c, aid)
+        assert d["live"]["code"] == "" and d["live"]["expect"] and len(d["files"]) == 3
+        body = {"criteria": [{"no": i, "level": 3, "reason": "依据充分"} for i in range(1, 6)],
+                "deliverables": [{"no": 1, "ok": True, "reason": "打得开"}], "summary": "完成"}
+        assert review.submit(c, aid, body, "test-admin")["passed"] is True
+
+
+def test_soft_link_only_or_empty(env):
+    h, a = _soft_start(env)
+    aid = a["id"]
+    r = client.post(f"/api/test/attempts/{aid}/finish", headers=h)
+    res = r.json()["attempt"]["result"]
+    assert res["passed"] is False and "文件或链接" in res["reason"] and "说明" in res["reason"]
+    with get_engine().begin() as c:
+        c.execute(update(TestAttempt).where(TestAttempt.id == aid).values(
+            status="active", result=None, passed=None, finished_at=None,
+            answers={"draft": {"note": "流程图在链接里，四个人的结果都标了", "links": ["https://example.com/f/1"]}}))
+    res = client.post(f"/api/test/attempts/{aid}/finish", headers=h).json()["attempt"]["result"]
+    assert res["passed"] is None and res["pending_review"] is True
+    with get_engine().begin() as c:
+        row = dict(c.execute(select(TestAttempt.__table__).where(TestAttempt.id == aid)).mappings().one())
+        m = grading.build_materials(c, row, env["root"])
+        assert not m["images"] and "https://example.com/f/1" in m["text"] and "未打开" in m["text"]
+
+
+def test_refresh_soft_updates_seeded_questions(env):
+    h, a = _soft_start(env)
+    from pathpilot.models import Question
+    with get_engine().begin() as c:
+        qid = c.execute(select(TestAttempt.question_id).where(TestAttempt.id == a["id"])).scalar_one()
+        old = c.execute(select(Question.content).where(Question.id == qid)).scalar_one()
+        c.execute(update(Question).where(Question.id == qid).values(content={**old, "rubric": ["旧"] * 5}))
+        assert live_task.refresh_soft(c) >= 1 and live_task.refresh_soft(c) == 0
+        assert c.execute(select(Question.content).where(Question.id == qid)).scalar_one() == old

@@ -2,7 +2,7 @@
 #       純 AI 能過的模擬題不再作正式題，但訓練場照常。
 import re
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from pathpilot import attempts, live_data, live_fw, live_hw, live_ops, live_sch, live_shot, live_soft, live_task, live_ui, skill_seed
 from pathpilot import sim_tasks as st
@@ -99,6 +99,7 @@ def test_open_and_sims_demoted(monkeypatch):
     _open(monkeypatch)
     with get_engine().connect() as c:
         skill_seed.seed(c)
+        c.execute(update(Question).where(Question.skill_code == "C0-3", Question.qtype == "mcp_task").values(status="rejected"))      # 有協作題時先出協作題；這裡驗沒有的情況，最後回滾
         live_fw.seed(c)
         assert live_fw.seed(c) == live_fw.seed(c)
         live_hw.seed(c)      # C0-2、C0-4 的上機題（M17-12e）
@@ -126,6 +127,7 @@ def test_candidates(monkeypatch):
     """選擇題和上機題都可下發（先出選擇題的次序由 attempts.start 統一處理，見各路線測試）。"""
     _open(monkeypatch)
     with get_engine().connect() as c:
+        c.execute(update(Question).where(Question.skill_code == "C0-3", Question.qtype == "mcp_task").values(status="rejected"))      # 有協作題時先出協作題；這裡驗沒有的情況，最後回滾
         live_fw.seed(c)
         st.seed(c)
         ids = attempts.candidate_questions(c, 0, "C0-3")

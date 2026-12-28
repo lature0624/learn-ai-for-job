@@ -2,18 +2,22 @@
 #   給 AI 工具：POST /api/mcp（Streamable HTTP，無狀態，逐條返回 JSON）；/.well-known/oauth-*、/api/mcp/register|authorize|token。
 #   練習（不計分）：/api/mcp/practice…，AI 工具不用分辨，正在考試時只能領到考試題。
 #   給網頁：/api/mcp/request（確認頁）、consent、grants、manual；/api/test/attempts/{aid}/mcp/ask|result|submit。
+#   交文件（M19-8）：AI 工具 get_upload_url → PUT /api/mcp/upload/{憑證}；網頁 …/mcp/files（上傳、刪除）；查看 /api/mcp/file/{id}（簽名鏈接）。
 from __future__ import annotations
 
 import json
 from urllib.parse import parse_qsl, quote
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi import File, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
 from .. import __version__, auth, zh
 from .. import attempts as att
 from ..db import get_engine
+from ..mediagen import MEDIA_ROOT
+from . import files as mf
 from . import oauth, practice, tasks
 
 router = APIRouter()
@@ -21,6 +25,7 @@ VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")
 BODY_MAX = 256 * 1024
 ScriptQ = Query("hant", pattern="^(hans|hant)$")
 INSTRUCTIONS = ("Transkill 是人和 AI 协作完成工作任务的练习和考试平台。先调用 get_task 看任务和客户的答复，再用 read_file 读材料，做完用 submit_result 交成果。"
+                "任务要交图片、视频等文件时，用 get_upload_url 拿一次性上传地址把文件传上去，再在成果里写文件编号。"
                 "交成果后请用户回到 Transkill 网页验收；核对和最后的决定由用户本人完成。")
 TOOLS = [
     {"name": "get_task", "title": "查看当前任务", "description": "返回用户正在做的 Transkill 协作任务：客户的要求、客户对提问的答复、材料清单、成果格式。开始前先调用。",
@@ -30,7 +35,11 @@ TOOLS = [
      "annotations": {"readOnlyHint": True, "openWorldHint": False}},
     {"name": "submit_result", "title": "提交成果", "description": "把做好的成果交到 Transkill，供用户在网页上验收。格式见 get_task 的 result_format。只检查格式，不会告诉你对错；用户要求重做时可以再交，以最后一版为准。",
      "inputSchema": {"type": "object", "properties": {"result": {"type": "object", "description": "成果，按 result_format 填写"}, "note": {"type": "string", "description": "给用户的简短说明：怎么算的、哪里拿不准"}},
-                     "required": ["result"], "additionalProperties": False}, "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False}}]
+                     "required": ["result"], "additionalProperties": False}, "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False}},
+    {"name": "get_upload_url", "title": "拿上传地址", "description": "任务要交文件（get_task 里有 uploads）时调用：返回一个一次性上传地址，15 分钟内用 HTTP PUT 把文件原样传上去（例如 curl -T 文件 地址）。"
+     "每个地址只能传一个文件；上传成功返回文件编号，交成果时把编号写进 uploads.field。不要把文件内容放进对话。",
+     "inputSchema": {"type": "object", "properties": {"name": {"type": "string", "description": "文件名，带扩展名，例如 海报.png"}}, "required": ["name"], "additionalProperties": False},
+     "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False}}]
 
 
 # ================ OAuth ================
@@ -94,11 +103,11 @@ async def token(req: Request) -> Response:
 
 # ================ MCP ================
 
-def _task_text(a: dict | None, v: dict) -> str:
-    """get_task 的內容。"""
+def _task_text(a: dict | None, v: dict, up: dict | None = None) -> str:
+    """get_task 的內容；up＝交文件部分（題目收文件時）。"""
     if not v["asked"]:
         return "用户还没有向客户问清需求。请让用户先在 Transkill 网页上选好要问的问题，再回来。"
-    return json.dumps({"task": v["title"], "mode": "exam" if a else "practice", "client": v["who"], "request": v["brief"], "client_answers": [{"q": x["q"], "a": x["a"]} for x in v["asked"]], "files": list(v["files"]),
+    return json.dumps({**({"uploads": up} if up else {}), "task": v["title"], "mode": "exam" if a else "practice", "client": v["who"], "request": v["brief"], "client_answers": [{"q": x["q"], "a": x["a"]} for x in v["asked"]], "files": list(v["files"]),
                        "result_format": v["fields"], "result_example": v["example"], "versions_submitted": v["n_subs"], "versions_max": v["subs_max"],
                        **({"time_left_min": max(0, int((a["deadline_at"] - att.now()).total_seconds() // 60))} if a else {})}, ensure_ascii=False)
 
@@ -111,9 +120,14 @@ def call_tool(g: dict, name: str, args: dict) -> tuple[str, bool]:
         if not a and not p:
             return "用户现在没有进行中的协作任务。请让用户先在 Transkill 网页上开始一道协作题。", True
         v = tasks.view_extra(c, a) if a else practice.content(p)
+        kind, oid = ("a", a["id"]) if a else ("p", p["id"])
         try:
             if name == "get_task":
-                return _task_text(a, v), False
+                return _task_text(a, v, mf.brief(c, kind, oid, v["task"])), False
+            if name == "get_upload_url":
+                if not v["asked"]:
+                    return _task_text(a, v), True
+                return json.dumps(mf.upload_url(c, kind, oid, g["user_id"], str(args.get("name") or "")), ensure_ascii=False), False
             if name == "read_file":
                 if args.get("name") not in v["files"]:
                     return ("材料只有：" + "、".join(v["files"])) if v["files"] else _task_text(a, v), True
@@ -170,6 +184,57 @@ async def mcp(req: Request) -> Response:
         return JSONResponse(out) if out else Response(status_code=202)
     r = await run_in_threadpool(handle, g, m)
     return JSONResponse(r, 400 if r.get("error", {}).get("code") == -32600 else 200) if r else Response(status_code=202)
+
+
+@router.put("/api/mcp/upload/{t}")
+@router.post("/api/mcp/upload/{t}")
+async def upload(t: str, req: Request) -> Response:
+    """AI 工具用一次性地址交文件：請求體就是文件本身（PUT 或 POST）；也收 multipart 表單裡的第一個文件。"""
+    import tempfile
+
+    from starlette.concurrency import run_in_threadpool
+    try:
+        mf.read_ticket(t)
+    except att.TestError as e:
+        return JSONResponse({"detail": e.msg}, e.code)
+    cap = max(mb for _, mb in mf.uploads.TYPES.values()) * 1_000_000
+    with tempfile.SpooledTemporaryFile(max_size=4 << 20) as tmp:
+        if (req.headers.get("content-type") or "").startswith("multipart/form-data"):
+            form = await req.form()
+            f = next((x for x in form.values() if hasattr(x, "read")), None)
+            if f is None:
+                return JSONResponse({"detail": "没有收到文件"}, 400)
+            while chunk := await f.read(1 << 20):
+                tmp.write(chunk)
+                if tmp.tell() > cap:
+                    return JSONResponse({"detail": "文件太大"}, 413)
+        else:
+            async for chunk in req.stream():
+                tmp.write(chunk)
+                if tmp.tell() > cap:
+                    return JSONResponse({"detail": "文件太大"}, 413)
+        tmp.seek(0)
+
+        def go():
+            with get_engine().begin() as c:
+                return mf.from_ticket(c, t, tmp, MEDIA_ROOT)
+        try:
+            it = await run_in_threadpool(go)
+        except att.TestError as e:
+            return JSONResponse({"detail": e.msg}, e.code)
+    return JSONResponse({"id": it["id"], "name": it["name"], "type": it["ftype"], "size_bytes": it["size_bytes"], "message": f"已收到，文件编号 {it['id']}。交成果时把这个编号写进成果。"}, 201)
+
+
+@router.get("/api/mcp/file/{fid}")
+def file_view(fid: int, exp: int = Query(...), sig: str = Query(..., max_length=64)) -> FileResponse:
+    """查看交上來的圖片、視頻、PDF（簽名鏈接、不緩存）。"""
+    with get_engine().begin() as c:
+        try:
+            p, mime = mf.file_path(c, fid, exp, sig, MEDIA_ROOT)
+        except att.TestError as e:
+            raise HTTPException(e.code, e.msg)
+    return FileResponse(p, media_type=mime, content_disposition_type="inline",
+                        headers={"Cache-Control": "no-store, private", "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff"})
 
 
 @router.get("/api/mcp")
@@ -260,6 +325,23 @@ def task_result(aid: int, body: ResultIn, script: str = ScriptQ, user=Depends(au
     return _tcall(go, script)
 
 
+@router.post("/api/test/attempts/{aid}/mcp/files")
+def task_file(aid: int, file: UploadFile = File(...), script: str = ScriptQ, user=Depends(auth.current_user)) -> dict:
+    """AI 工具不能傳文件時，用戶在網頁上傳。"""
+    def go(c):
+        mf.save(c, "a", aid, user.id, file.filename or "", file.file, "网页上传", media_root=MEDIA_ROOT)
+        return att.get(c, aid, user.id)
+    return _tcall(go, script)
+
+
+@router.delete("/api/test/attempts/{aid}/mcp/files/{fid}")
+def task_file_del(aid: int, fid: int, script: str = ScriptQ, user=Depends(auth.current_user)) -> dict:
+    def go(c):
+        mf.delete(c, "a", aid, user.id, fid, MEDIA_ROOT)
+        return att.get(c, aid, user.id)
+    return _tcall(go, script)
+
+
 @router.post("/api/test/attempts/{aid}/mcp/submit")
 def task_submit(aid: int, body: SubmitIn, script: str = ScriptQ, user=Depends(auth.current_user)) -> dict:
     return _tcall(lambda c: tasks.submit(c, aid, user.id, body.review, body.decision), script)
@@ -308,3 +390,19 @@ def practice_result(pid: int, body: ResultIn, script: str = ScriptQ, user=Depend
 @router.post("/api/mcp/practice/{pid}/submit")
 def practice_submit(pid: int, body: SubmitIn, script: str = ScriptQ, user=Depends(auth.current_user)) -> dict:
     return _pcall(lambda c: practice.submit(c, pid, user.id, body.review, body.decision), script)
+
+
+@router.post("/api/mcp/practice/{pid}/files")
+def practice_file(pid: int, file: UploadFile = File(...), script: str = ScriptQ, user=Depends(auth.current_user)) -> dict:
+    def go(c):
+        mf.save(c, "p", pid, user.id, file.filename or "", file.file, "网页上传", media_root=MEDIA_ROOT)
+        return practice.view(c, practice.get(c, pid, user.id))
+    return _pcall(go, script)
+
+
+@router.delete("/api/mcp/practice/{pid}/files/{fid}")
+def practice_file_del(pid: int, fid: int, script: str = ScriptQ, user=Depends(auth.current_user)) -> dict:
+    def go(c):
+        mf.delete(c, "p", pid, user.id, fid, MEDIA_ROOT)
+        return practice.view(c, practice.get(c, pid, user.id))
+    return _pcall(go, script)

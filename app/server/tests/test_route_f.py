@@ -11,15 +11,17 @@ from collections import Counter
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from pathpilot import attempts, exam_seed, honors, leaderboard, live_data, live_ops, live_soft, live_task, main, practice, skill_seed, skills
 from pathpilot.db import get_engine
+from pathpilot.mcp.bank import TASKS
 from pathpilot.models import Question, QuestionTemplate, User
 from pathpilot.route_titles import ROUTE_TITLE_RE
 
 client = TestClient(main.app)
 F = skill_seed.SKILLS_F
+COOP = {m["skill"] for m in TASKS.values()}        # 已有協作題的技能（M19-5）
 
 
 @pytest.fixture(autouse=True)
@@ -67,14 +69,14 @@ def test_formal_exam_open(monkeypatch):
             if s["code"] == "F1-5":
                 assert got == [("work_brief", "approved")]
                 continue
-            assert got == [("choice", "approved")] * 6 + [("live_task", "approved")] * 3 + [("mcp_task", "approved")] * (3 if s["code"] == "F1-1" else 0), s["code"]
+            assert got == [("choice", "approved")] * 6 + [("live_task", "approved")] * 3 + [("mcp_task", "approved")] * (3 if s["code"] in COOP else 0), s["code"]
             assert {r.time_limit_sec for r in rows if r.qtype == "live_task"} == {7200}
-            assert attempts.skill_question_count(c, s["code"], hands_on=True) == (6 if s["code"] == "F1-1" else 3)
+            assert attempts.skill_question_count(c, s["code"], hands_on=True) == (6 if s["code"] in COOP else 3)
             assert {x["kind"]: x["count"] for x in s["verify_combo"]} == {"micro": 1, "work": 1}
     for s in F:
         d = client.get(f"/api/skills/{s['code']}", params={"script": "hans"}).json()
         assert d["test"]["available"] is True and "需自备" in d["verify"]["kit"] and s["needs_desktop"], s["code"]
-        assert s["code"] == "F1-5" or ("协作题" if s["code"] == "F1-1" else "再做上机题") in d["test"]["notice"]
+        assert s["code"] == "F1-5" or ("协作题" if s["code"] in COOP else "再做上机题") in d["test"]["notice"]
     assert client.get("/api/opp/ladder", params={"route": "F"}).status_code == 200
 
 
@@ -83,9 +85,10 @@ def test_choice_before_live(monkeypatch):
     _open(monkeypatch)
     with get_engine().connect() as c:
         uid = c.execute(User.__table__.insert().values(phone="+8619900003792").returning(User.id)).scalar_one()
+        c.execute(update(Question).where(Question.skill_code == "G0-1", Question.qtype == "mcp_task").values(status="rejected"))      # 有協作題時先出協作題；這裡驗沒有的情況，最後回滾
         for i in range(8):
             sp = c.begin_nested()
-            a, _ = attempts.start(c, uid, "F0-2", rng=random.Random(i))
+            a, _ = attempts.start(c, uid, "G0-1", rng=random.Random(i))
             assert a["qtype"] == "choice"
             sp.rollback()
         c.rollback()
@@ -163,7 +166,7 @@ def _tables(s: str) -> list[list[list[str]]]:
     out, cur = [], []
     for ln in s.split("\n") + [""]:
         x = ln.split(",")
-        if len(x) > 1 and "；" not in ln and "录像" not in ln and (not cur or len(cur[0]) == len(x)):
+        if len(x) > 1 and "；" not in ln and "交的内容" not in ln and (not cur or len(cur[0]) == len(x)):
             cur.append(x)
         else:
             if cur:
@@ -196,7 +199,7 @@ def test_live_render():
         assert t2s(s) == s and t2s(e) == e and all(t2s(x) == x for x in (*t.rubric, t.note_hint, t.title)), key
         assert len({s for s, _ in _st(key)}) > 290, key   # 每次材料不同
         ins = live_task.instance({"id": 5}, live_task.content_for(key))
-        assert ins["soft"] and "录屏" in "".join(ins["rules"])
+        assert ins["soft"] and "不用录屏" in "".join(ins["rules"])
     assert all(t2s(x) == x for x in (*live_data.DATA_RULES, live_data.NOTICE))
 
 

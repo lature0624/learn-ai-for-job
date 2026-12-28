@@ -45,3 +45,12 @@ test('可做操作與顯示', () => {
   assert.equal(mentorItem({ status: 'active', other_gone: true }).canChat, false)
   assert.equal(mentorUrl(3), '/pages/mentor/detail?id=3')
 })
+
+test('M21 解鎖帮扶码：三步和下一步', async () => {
+  const { unlockView } = await import('../src/utils/mentor.js')
+  assert.equal(unlockView(null), null)
+  assert.deepEqual([unlockView({ step: 0, code: '', name: '' }).label, unlockView({ step: 0, code: '', name: '' }).code], ['去闯第一关', ''])
+  const v = unlockView({ step: 2, code: 'A1-3', name: '识别 AI 图失真' })
+  assert.deepEqual(v.steps.map((s) => [s.done, s.now]), [[true, false], [true, false], [false, true]])
+  assert.deepEqual([v.label, v.code], ['去交作品', 'A1-3'])
+})

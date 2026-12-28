@@ -25,7 +25,7 @@
       </view>
       <text class="small">打开后，雇主能看到已验证的公司、岗位、学校和专业</text>
       <view class="kv sw">
-        <text class="small">对雇主显示个人资料（经历、项目、教育）</text>
+        <text class="small">对雇主显示个人资料（作品、经历、项目、教育）</text>
         <switch :checked="!!(data && data.profile_employer_visible)" color="#2f6bff" @change="setProfileVis" />
       </view>
     </view>

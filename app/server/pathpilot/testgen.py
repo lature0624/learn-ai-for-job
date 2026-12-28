@@ -456,6 +456,9 @@ if __name__ == "__main__":  # 每日清理：python -m pathpilot.testgen cleanup
         print(datetime.now(timezone.utc).isoformat(), "testgen cleanup", cleanup(c))
     with get_engine().begin() as c:  # M4-3：作廢作品題 7 天後刪上傳文件
         print(datetime.now(timezone.utc).isoformat(), "uploads cleanup", uploads.cleanup(c))
+    from .mcp import files as mcp_files
+    with get_engine().begin() as c:  # M19-8：協作題交的文件（作廢考試 7 天後、練習被刪後）
+        print(datetime.now(timezone.utc).isoformat(), "mcp files cleanup", mcp_files.cleanup(c))
     from sqlalchemy.orm import Session
 
     from . import auth

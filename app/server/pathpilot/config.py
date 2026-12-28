@@ -98,7 +98,7 @@ class Settings(BaseSettings):
     # 2026-12-01 用戶定：暫時只考慮內地手機號用戶；登錄只接受這些地區（逗號分隔 CN,HK）
     LOGIN_REGIONS: str = "CN"
     # M10-1（2026-12-02）登錄時記錄同意的協議／政策版本；須與 08-数据与隐私合规 最新文本的「版本」一致（測試核對）
-    LEGAL_VERSION: str = "v1.3"  # 2026-12-20：個人資料（M19-13）
+    LEGAL_VERSION: str = "v1.4"  # 2026-12-28：基本信息和作品發佈（M21）
     # M3-1（2026-12-01）後台臨時口令（.secrets/admin.env）；M9 做正式後台登錄前，後台接口只接受本機直連（不經 nginx）
     ADMIN_TOKEN: SecretStr = SecretStr("")
     ADMIN_ALLOW_PROXY: bool = False
