@@ -30,6 +30,18 @@ GenEval（Ghosh et al.）
   来源：https://github.com/djghosh13/geneval
   题目编号：47901, 47902, 47903, 47904
 
+Hugging Face Agents Course
+  作者：Hugging Face
+  许可证：Apache-2.0
+  来源：https://github.com/huggingface/agents-course/blob/main/units/en/bonus-unit2/quiz.mdx
+  题目编号：78228
+
+Hugging Face Agents Course
+  作者：Hugging Face
+  许可证：Apache-2.0
+  来源：https://github.com/huggingface/agents-course/blob/main/units/en/unit1/quiz2.mdx
+  题目编号：78227
+
 Instructional design/Color and Design/Quiz（Wikiversity）
   作者：Wikiversity contributors
   许可证：CC BY-SA
@@ -107,6 +119,30 @@ VideoFeedback（TIGER-Lab，VideoScore 訓練集）
   许可证：Apache-2.0
   来源：https://huggingface.co/datasets/TIGER-Lab/VideoFeedback
   题目编号：49071, 49072
+
+ai-agents-for-beginners
+  作者：Microsoft
+  许可证：MIT
+  来源：https://github.com/microsoft/ai-agents-for-beginners/blob/main/06-building-trustworthy-agents/README.md
+  题目编号：78226
+
+mcp-for-beginners
+  作者：Microsoft
+  许可证：MIT
+  来源：https://github.com/microsoft/mcp-for-beginners/blob/main/02-Security/README.md
+  题目编号：78225
+
+self-llm 开源大模型食用指南
+  作者：Datawhale
+  许可证：Apache-2.0
+  来源：https://github.com/datawhalechina/self-llm/blob/master/models/Qwen3/02-Qwen3-8B-vLLM%20%E9%83%A8%E7%BD%B2%E8%B0%83%E7%94%A8.md
+  题目编号：78229
+
+self-llm 开源大模型食用指南
+  作者：Datawhale
+  许可证：Apache-2.0
+  来源：https://github.com/datawhalechina/self-llm/blob/master/models/Qwen3/05-Qwen3-8B-LoRA%E5%8F%8ASwanLab%E5%8F%AF%E8%A7%86%E5%8C%96%E8%AE%B0%E5%BD%95.md
+  题目编号：78230
 
 == 软件依赖 ==
 

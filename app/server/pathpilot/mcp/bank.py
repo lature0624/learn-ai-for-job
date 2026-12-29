@@ -10,12 +10,14 @@ from .bank_a import TASKS_A
 from .bank_a2 import TASKS_A2
 from .bank_a3 import TASKS_A3
 from .bank_a4 import TASKS_A4
+from .bank_b import TASKS_B
 from .bank_c import TASKS_C
 from .bank_c2 import TASKS_C2
 from .bank_d import TASKS_D
 from .bank_d2 import TASKS_D2
 from .bank_d3 import TASKS_D3
 from .bank_d4 import TASKS_D4
+from .bank_d5 import TASKS_D5
 from .bank_e import TASKS_E
 from .bank_e2 import TASKS_E2
 from .bank_e3 import TASKS_E3
@@ -234,5 +236,5 @@ def inbox_checks(truth: dict, r: dict) -> list:
 
 TASKS = {"budget": {"skill": "F1-1", "sec": 3600, "build": budget, "bad": budget_bad, "checks": budget_checks},
          "inbox": {"skill": "D0-1", "sec": 3600, "build": inbox, "bad": inbox_bad, "checks": inbox_checks},
-         **TASKS_F, **TASKS_F2, **TASKS_F3, **TASKS_F4, **TASKS_D, **TASKS_D2, **TASKS_D3, **TASKS_D4, **TASKS_E, **TASKS_E2, **TASKS_E3, **TASKS_E4, **TASKS_E5, **TASKS_E6, **TASKS_A, **TASKS_A2, **TASKS_A3, **TASKS_A4, **TASKS_G, **TASKS_G2, **TASKS_C, **TASKS_C2}      # 其餘題目按路線分文件；可選 run(pub, result)＝交來時先運行一遍，結果給用戶驗收；
+         **TASKS_F, **TASKS_F2, **TASKS_F3, **TASKS_F4, **TASKS_D, **TASKS_D2, **TASKS_D3, **TASKS_D4, **TASKS_D5, **TASKS_E, **TASKS_E2, **TASKS_E3, **TASKS_E4, **TASKS_E5, **TASKS_E6, **TASKS_A, **TASKS_A2, **TASKS_A3, **TASKS_A4, **TASKS_G, **TASKS_G2, **TASKS_B, **TASKS_C, **TASKS_C2}      # 其餘題目按路線分文件；可選 run(pub, result)＝交來時先運行一遍，結果給用戶驗收；
 # 收文件的題寫 uploads，並可用 frun(pub, result, {文件編號: 路徑})＝交來時量文件，checks 多收一個參數（這一版的 run）

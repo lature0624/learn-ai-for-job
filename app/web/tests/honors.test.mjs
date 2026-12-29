@@ -22,6 +22,10 @@ test('badgeView 已獲得／未獲得／即將開放', () => {
   assert.equal(n.cls, 'b-none')
   assert.equal(n.label, '未获得')
   assert.equal(n.rarity, '')
+  const up = badgeView({ code: 'A1-1', name: '甲', stars: 2, color: 'blue', open: true, version: '', update: { version: '2027 版', n: 3 } }) // M17-6
+  assert.equal(up.update, '有新内容 · 补 3 题')
+  assert.equal(up.version, '')
+  assert.equal(n.update, '')
   assert.equal(badgeView({ code: 'A2-1', name: '丙', stars: 3, color: null, open: false }).label, '即将开放')
 })
 

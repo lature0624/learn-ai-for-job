@@ -242,7 +242,7 @@ def check_dead_one(conn: Connection, link_id: int, fetcher: Fetcher | None = Non
     verdict = classify_dead(l.platform, (fetcher or fetch)(l.url))
     vals: dict = {"checked_at": now()}
     if verdict == "alive":
-        vals |= {"dead": False, "dead_checks": 0}
+        vals |= {"dead": False, "dead_checks": 0, "verified_at": vals["checked_at"]}
     elif verdict == "dead":
         n = int(l.dead_checks or 0) + 1
         vals |= {"dead_checks": n, "dead": n >= DEAD_THRESHOLD}

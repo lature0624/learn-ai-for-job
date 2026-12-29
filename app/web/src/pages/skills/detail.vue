@@ -31,6 +31,7 @@
       <view class="stepc">
         <view class="sh"><image class="g-ic si" :src="uiIcon('learn')" /><text class="st">学</text></view>
         <view v-for="l in topLinks" :key="'t' + l.id" class="vid" @click="openLink(l)"><text class="vp">▶</text><view class="vb"><text class="vt">{{ l.title }}</text><text class="small">{{ l.meta }}</text></view></view>
+        <view v-for="x in d.courses || []" :key="x.url" class="vid" @click="openCourse(x.url)"><text class="vp">文</text><view class="vb"><text class="vt">{{ x.name }}</text><text class="small">{{ x.by }} · {{ x.lang }} · 免费</text></view></view>
         <text v-if="!topLinks.length" class="small">{{ (d.learn_topics || []).join('、') }}</text>
       </view>
       <view v-if="coop || ARENA_OF[d.code] || practiceN" class="stepc">
@@ -68,6 +69,7 @@
       <view class="h2">过关标准</view>
       <view class="card">
         <view class="kv"><text class="muted">要过</text><text>{{ d.verify.text }}</text></view>
+        <view v-if="d.updated_on" class="kv"><text class="muted">内容更新于</text><text class="rule">{{ d.updated_on }}</text></view>
         <view v-for="(x, i) in examRules" :key="'x' + i" class="kv"><text class="muted">{{ i ? '' : '考试规则' }}</text><text class="rule">{{ x }}</text></view>
         <view v-if="d.verify.kit" class="kv"><text class="muted">需自备</text><text>{{ d.verify.kit }}</text></view>
         <view v-if="d.tools.length" class="kv"><text class="muted">常用工具</text><text>{{ d.tools.join('、') }}</text></view>
@@ -313,6 +315,16 @@ function openLink(l) {
   uni.setClipboardData({ data: l.url })
   // #endif
   call('POST', `links/${l.id}/view`).catch(() => {})
+}
+
+/** 打開外部圖文課程（M17-5b）。 */
+function openCourse(url) {
+  // #ifdef H5
+  openOut(url)
+  // #endif
+  // #ifndef H5
+  uni.setClipboardData({ data: url })
+  // #endif
 }
 
 /** 替換列表裡的一條鏈接。 */

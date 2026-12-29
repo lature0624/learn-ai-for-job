@@ -180,6 +180,8 @@ def mine(conn: Connection, user_id: int, now: datetime | None = None) -> dict:
     rar = _latest_rarity(conn)
     pio = _pioneers(conn, user_id)
     lp = last_passed(conn, user_id)
+    from . import renewals
+    done = renewals.passed(conn, user_id)
     routes, stars = [], {}
     for r in sorted({s["route"] for s in skills}):
         rs = [s for s in skills if s["route"] == r]
@@ -196,6 +198,7 @@ def mine(conn: Connection, user_id: int, now: datetime | None = None) -> dict:
                 h, b = rar.get((s["code"], stage), (0, 0))
                 item["rarity"] = rarity_text(h, b)
                 item["renew"] = renew_state(proof_at(st[s["code"]]["stage_at"], lp.get(s["code"])), now)
+                item |= renewals.state(s["code"], st[s["code"]]["stage_at"], done.get(s["code"], set()))      # M17-6：版本和可補的新內容
                 item["faded"] = bool(item["renew"] and item["renew"]["state"] == "faded")
             badges.append(item)
         sup = [{"key": x["key"], "name": x["name"], "color": "orange", "earned": super_earned(x, stage_of)}

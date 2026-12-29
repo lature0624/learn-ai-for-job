@@ -42,6 +42,8 @@
             <text class="b-label">{{ b.label }}</text>
             <text class="b-rare" v-if="b.rarity">{{ b.rarity }}</text>
             <text class="b-renew" v-if="b.renew" @click.stop="goSkill('/pages/skills/detail?code=' + encodeURIComponent(b.code))">{{ b.renew }}</text>
+            <text class="b-label" v-if="b.version">{{ b.version }}</text>
+            <text class="b-renew" v-if="b.update" @click.stop="goSkill('/pages/me/renew?code=' + encodeURIComponent(b.code))">{{ b.update }}</text>
             <text class="b-share" v-if="b.earned">{{ shared['skill:' + b.code] ? '已公开 · 管理' : '分享' }}</text>
           </view>
           <view v-for="s in r.super" :key="s.key" :class="['badge', s.cls]">

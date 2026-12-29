@@ -205,3 +205,42 @@ def test_fade_api_keeps_stars(env) -> None:
     assert {x["code"] for x in r["renew"]} >= set(a0)
     # 未獲得的勳章沒有 renew 字段
     assert all("renew" not in b for b in ra["badges"] if not b["color"])
+
+
+def test_renewals(env, monkeypatch) -> None:
+    """M17-6：有勳章且早於更新的人可補新；答案不下發，全對標新版本，不改勳章；之後才拿到的直接算新版本；限次數。"""
+    from pathpilot import renewals as rn
+    code = "A1-1"
+    qs = [{"q": f"題{i}", "options": [f"{i}甲", f"{i}乙", f"{i}丙", f"{i}丁"], "answer": 2, "why": "因為"} for i in range(3)]
+    up = rn.validate([{"skill": code, "version": "2020 版", "since": "2020-01-01", "note": "新增一项", "questions": qs}])
+    rn.validate(rn.items())          # 正式文件格式正確
+    with pytest.raises(AssertionError):
+        rn.validate([up[0] | {"questions": qs[:2]}])
+    monkeypatch.setattr(rn, "items", lambda: up)
+    a, b = env["a"], env["b"]
+    url = f"/api/me/renewals/{code}{Q}"
+    badge = lambda u: next(x for r in client.get("/api/me/honors" + Q, headers=u["h"]).json()["routes"] for x in r["badges"] if x["code"] == code)  # noqa: E731
+    assert client.get(url).status_code == 401 and client.get(url, headers=a["h"]).status_code == 403
+    _set(a["uid"], code, "platform_verified", datetime(2019, 5, 1, tzinfo=timezone.utc))
+    _set(b["uid"], code, "platform_initial")
+    x = badge(a)
+    assert x["version"] == "" and x["update"] == {"version": "2020 版", "note": "新增一项", "n": 3} and x["color"] == "blue"
+    assert badge(b)["version"] == "2020 版" and badge(b)["update"] is None and client.get(url, headers=b["h"]).status_code == 404
+    p = client.get(url, headers=a["h"]).json()
+    assert "answer" not in str(p) and "因" not in str(p) and p == client.get(url, headers=a["h"]).json()
+    good = [next(k for k, o in enumerate(q["options"]) if o.endswith("丙")) for q in p["questions"]]
+    bad = [(good[0] + 1) % 4, *good[1:]]
+    post = lambda ans: client.post(url, json={"answers": ans}, headers=a["h"])  # noqa: E731
+    assert post(good[:2]).status_code == 422 and post([-1, 9, 9]).json()["wrong"] == [0, 1, 2]
+    r = post(bad).json()
+    assert r["passed"] is False and r["wrong"] == [0] and r["why"] == [] and badge(a)["version"] == ""
+    for _ in range(rn.MAX_TRIES - 2):
+        assert post(bad).status_code == 200
+    assert post(good).status_code == 429
+    with get_engine().begin() as c:
+        c.execute(rn.SkillRenewal.__table__.update().where(rn.SkillRenewal.user_id == a["uid"]).values(window_at=datetime(2020, 1, 1, tzinfo=timezone.utc)))
+    r = post(good).json()
+    assert r["passed"] and len(r["why"]) == 3
+    x = badge(a)
+    assert x["version"] == "2020 版" and x["update"] is None and x["color"] == "blue" and x["earned_at"].startswith("2019-05-01")
+    assert client.get(url, headers=a["h"]).status_code == 404

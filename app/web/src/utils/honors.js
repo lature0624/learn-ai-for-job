@@ -29,6 +29,8 @@ export function badgeView(b) {
     label: earned ? b.color_name : b.open === false ? '即将开放' : '未获得',
     rarity: earned && b.rarity && /%/.test(b.rarity.text) ? b.rarity.text : '', // 人數不足時沒有百分比，不顯示
     faded: rs === 'faded',
+    version: (earned && b.version) || '', // M17-6 補新
+    update: earned && b.update ? `有新内容 · 补 ${b.update.n} 题` : '',
     renew: rs === 'faded' ? '已褪色 · 去续证' : rs === 'soon' ? '即将褪色 · 去续证' : '',
   }
 }

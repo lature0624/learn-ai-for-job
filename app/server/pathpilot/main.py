@@ -124,6 +124,15 @@ def opp_goals(market: str = opp.ALL, ds: opp.Dataset = Depends(_ds)) -> dict:
     return {"market": market, "routes": {r: {"ladder": opp.ladder(ds, r, market), "premium": opp.ai_premium(ds, r, market)} for r in opp.ROUTES}}
 
 
+@app.get("/api/frontier")
+def frontier_view(script: str = Query("hant", pattern="^(hans|hant)$"), c: Connection = Depends(_conn)) -> dict:
+    """M17-4「前沿」頁：每週雷達快照的公開部分（免登錄）。"""
+    from . import frontier, zh
+
+    d = frontier.view(c)
+    return zh.to_hans(d) if script == "hans" else d
+
+
 @app.get("/api/opp/quotes")
 def opp_quotes(route: str = RouteQ, market: str = opp.ALL, level: str | None = None,
                skill: str | None = Query(None, max_length=40), ai_level: str | None = Query(None, pattern="^(必需|加分)$"),
@@ -1841,6 +1850,31 @@ def me_honors(script: str = ScriptQ, user=Depends(auth.current_user)) -> dict:
     """本人實力勳章牆：路線星級、技能勳章顏色與 ★、全站獲得率、先驅、可佩戴稱號。"""
     from . import honors
     return _honor_call(lambda c: honors.mine(c, user.id), script)
+
+
+def _renew_call(fn, script: str):
+    from . import renewals
+    try:
+        with get_engine().begin() as c:
+            return _out(fn(renewals, c), script)
+    except renewals.RenewError as e:
+        raise HTTPException(e.status, {"code": e.code, "msg": e.msg})
+
+
+class RenewIn(BaseModel):
+    answers: list[int] = Field(max_length=5)
+
+
+@app.get("/api/me/renewals/{code}")
+def me_renewal(code: str, script: str = ScriptQ, user=Depends(auth.current_user)) -> dict:
+    """M17-6：某技能的補新題（不含答案）。"""
+    return _renew_call(lambda r, c: r.paper(c, user.id, code), script)
+
+
+@app.post("/api/me/renewals/{code}")
+def me_renewal_submit(code: str, body: RenewIn, script: str = ScriptQ, user=Depends(auth.current_user)) -> dict:
+    """M17-6：交補新答案，全對後勳章標新版本。"""
+    return _renew_call(lambda r, c: r.submit(c, user.id, code, body.answers), script)
 
 
 @app.put("/api/me/title")

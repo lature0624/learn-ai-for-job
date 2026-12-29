@@ -8,7 +8,7 @@
     <template v-if="!g">
       <text class="h1">实操训练场</text>
       <view v-if="daily" class="daily" @click="play('daily')">
-        <view class="dt"><text class="it">☀️ 今日挑战</text><text class="dx">{{ daily.mine && daily.mine.passed ? '✓ 已过关' : '+10 XP' }}</text></view>
+        <view class="dt"><text class="it">☀️ {{ daily.ai ? '本周 AI 工具挑战' : '今日挑战' }}</text><text class="dx">{{ daily.mine && daily.mine.passed ? '✓ 已过关' : '+10 XP' }}</text></view>
         <text class="p dk">{{ ICON[daily.sim] }} {{ daily.title }}</text>
         <text class="dn">{{ dailyText(daily) }}</text>
       </view>

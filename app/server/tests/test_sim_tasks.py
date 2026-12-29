@@ -2420,7 +2420,10 @@ def test_arena_daily_and_records(env):
     from datetime import date
     sims = lambda d, n: {arena.daily_token(d + timedelta(days=i)).split(".")[0] for i in range(n)}  # noqa: E731
     assert sims(date(2026, 12, 11), 3) == {"bench", "poster", "timeline"}            # 新訓練上線當天不換題
-    assert sims(date(2027, 1, 1), len(st.SIMS)) == set(st.SIMS)
+    assert sims(date(2027, 1, 1), 2 * len(st.SIMS)) == set(st.SIMS)                  # 週一讓位給 AI 工具挑戰，兩輪內補齊
+    mondays = [arena.daily_token(date(2027, 1, 4) + timedelta(weeks=i)).split(".")[0] for i in range(10)]
+    assert sorted(mondays) == sorted(arena.AI_SIMS) and set(arena.AI_SIMS) <= set(st.SIMS)
+    assert arena.ai_day(date(2027, 1, 4)) and not arena.ai_day(date(2027, 1, 5)) and not arena.ai_day(date(2026, 12, 28))
     assert arena.records([("a", 80, True), ("a", 90, True), ("a", 10, False), ("a", 70, True)])["a"] == {"n": 4, "streak": 1, "max": 2, "best": 90}
     d1, d2 = (client.post("/api/arena/daily/new").json() for _ in range(2))
     assert d1["token"] == d2["token"] and d1["data"] == d2["data"]

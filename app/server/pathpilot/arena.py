@@ -20,6 +20,9 @@ from .config import get_settings
 from .models import ArenaPlay
 from .quota import TZ
 
+# M17-5：每週一的今日挑戰換成「AI 工具挑戰」，只在考核 AI 工具用法的訓練裡輪換
+AI_SINCE = date(2027, 1, 4)
+AI_SIMS = ("agent", "shot", "aiui", "qc", "aifw", "retouch", "api", "dub", "edge", "draft")
 KEEP = 2000   # 推算連勝時最多讀取的近期局數
 
 
@@ -28,11 +31,16 @@ def today(now: datetime | None = None) -> date:
     return (now or datetime.now(timezone.utc)).astimezone(TZ).date()
 
 
+def ai_day(d: date) -> bool:
+    """這天是不是「AI 工具挑戰」（每週一）。"""
+    return d >= AI_SINCE and d.weekday() == 0
+
+
 def daily_token(d: date) -> str:
     """某天的挑戰 token（HMAC 派生，事先猜不到；格式與普通訓練局相同）。"""
     key = get_settings().JWT_SECRET.get_secret_value().encode() or b"dev"
     pool = [k for k, v in st.SIMS.items() if v.get("since", d) <= d]
-    sim = pool[d.toordinal() % len(pool)]
+    sim = AI_SIMS[d.toordinal() // 7 % len(AI_SIMS)] if ai_day(d) else pool[d.toordinal() % len(pool)]
     return f"{sim}.{hmac.new(key, f'arena-daily:{d.isoformat()}'.encode(), hashlib.sha256).hexdigest()[:16]}"
 
 
@@ -94,5 +102,5 @@ def board(conn: Connection, user_id: int | None, now: datetime | None = None) ->
         m = conn.execute(select(ArenaPlay.score, ArenaPlay.passed).where(ArenaPlay.user_id == user_id, ArenaPlay.daily == d)).first()
         mine = {"score": m.score, "passed": m.passed} if m else None
     return {"items": st.practice_list(), "recs": recs,
-            "daily": {"date": d.isoformat(), "sim": sim, "title": st.SIMS[sim]["title"], "scene": st.SIMS[sim]["scene"],
+            "daily": {"date": d.isoformat(), "sim": sim, "ai": ai_day(d), "title": st.SIMS[sim]["title"], "scene": st.SIMS[sim]["scene"],
                       "cleared": int(n), "mine": mine}}

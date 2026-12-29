@@ -28,6 +28,7 @@ test('單條顯示：平台、語言、時長、免費、看過人數；付費�
   const b = linkItem(raw({ is_free: false, views: 0, lang: 'yue', my_vote: -1, mine: true, dead: true }))
   assert.equal(b.meta, 'B站 · 粤语 · 13 分钟 · 付费')
   assert.equal(b.myVote, -1)
+  assert.equal(linkItem(raw({ verified_on: '2026-12-28', views: 0 })).meta, 'B站 · 普通话 · 13 分钟 · 免费 · 2026-12-28 核实') // M17-5
   assert.ok(b.mine && b.dead)
   assert.equal(a.official, false)
   assert.equal(linkItem(raw({ official: true })).official, true) // M13-4 平台初始推荐

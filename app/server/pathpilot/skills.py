@@ -71,6 +71,8 @@ def detail(conn: Connection, code: str, region: str = "mainland", user_id: int |
         return None
     tier = conn.execute(select(SkillTier.name, SkillTier.is_open).where(SkillTier.code == s["tier"])).one()
     names = dict(conn.execute(select(Skill.code, Skill.name).where(Skill.code.in_(s["prereqs"] or [""]))).all())
+    from . import courses
+    from .frontier import updated_on
     return {
         "code": s["code"], "name": s["name"], "route": s["route"], "route_name": ROUTES[s["route"]],
         "tier": s["tier"], "tier_name": tier.name, "status": s["status"] if tier.is_open else "coming_soon",
@@ -82,8 +84,9 @@ def detail(conn: Connection, code: str, region: str = "mainland", user_id: int |
         "tools": tools_for(s["code"], region),
         "prereqs": [{"code": c, "name": names.get(c, c)} for c in s["prereqs"]],
         "market": market_basis(conn, s, region),
+        "courses": courses.for_skill(s["code"]),  # M17-5b：外部圖文課程，只放鏈接
         "learn_links": [],  # M5 學習鏈接（用戶共建、點讚排序）上線前為空
-        "test": _test_entry(conn, s["code"], tier.is_open, user_id),
+        "test": _test_entry(conn, s["code"], tier.is_open, user_id), "updated_on": updated_on(conn, s["code"]),  # M17-4
         "my": user_status(conn, user_id, [s["code"]])[s["code"]] if user_id else None,
         "stages": [{"code": c, "name": n} for c, n in STAGES],
     }

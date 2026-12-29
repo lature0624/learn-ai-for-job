@@ -19,13 +19,13 @@ EVIDENCE = {"A1-4", "B1-5", "C1-5", "D1-5", "E1-5", "F1-5", "G1-5"}  # 作品證
 
 def test_seed_has_66_open_skills():
     """F-SKL-1＋M15-1：A0 4、A1 4、B0 5、B1 5、C0 5、C1 5、D0 4、D1 5（2026-12-13）、E0 5、E1 5（2026-12-14）、F0 5、F1 5（2026-12-19）、G0 4、G1 5（2026-12-20），共 66 項，代碼唯一且格式正確。"""
-    assert len(AB) == len(CODES) == 66
+    assert len(AB) == len(CODES) == 68
     by = {}
     for s in AB:
         assert re.fullmatch(r"[ABCDEFG][01]-\d", s["code"])
         assert s["route"] == s["code"][0] and s["tier"] == s["code"][:2]
         by[s["tier"]] = by.get(s["tier"], 0) + 1
-    assert by == {"A0": 4, "A1": 4, "B0": 5, "B1": 5, "C0": 5, "C1": 5, "D0": 4, "D1": 5, "E0": 5, "E1": 5, "F0": 5, "F1": 5, "G0": 4, "G1": 5}
+    assert by == {"A0": 4, "A1": 4, "B0": 5, "B1": 5, "C0": 5, "C1": 5, "D0": 4, "D1": 7, "E0": 5, "E1": 5, "F0": 5, "F1": 5, "G0": 4, "G1": 5}
 
 
 def test_seed_fields_valid():
@@ -37,7 +37,7 @@ def test_seed_fields_valid():
         assert total == (1 if s["code"] in EVIDENCE else 2), s["code"]
         assert set(s["prereqs"]) <= CODES and s["code"] not in s["prereqs"]
         assert all(k == k.lower() and len(k) >= 2 for k in s["match_keywords"]), s["code"]
-    assert {s["code"] for s in AB if s["prereqs"]} == EVIDENCE | {"C1-1", "C1-2", "C1-3", "C1-4", "D1-1", "D1-2", "D1-3", "D1-4", "E1-1", "E1-2", "E1-3", "E1-4", "F1-1", "F1-2", "F1-3", "F1-4", "G1-1", "G1-2", "G1-3", "G1-4"}
+    assert {s["code"] for s in AB if s["prereqs"]} == EVIDENCE | {"C1-1", "C1-2", "C1-3", "C1-4", "D1-1", "D1-2", "D1-3", "D1-4", "D1-6", "D1-7", "E1-1", "E1-2", "E1-3", "E1-4", "F1-1", "F1-2", "F1-3", "F1-4", "G1-1", "G1-2", "G1-3", "G1-4"}
 
 
 def test_combo_all_confirmed():
@@ -49,9 +49,9 @@ def test_seed_idempotent_and_in_db():
     """重複寫入不增加行數，庫中與種子一致。"""
     with get_engine().begin() as c:
         out = skill_seed.seed(c)
-        assert (out["tiers"], out["skills"]) == (28, 66)  # A 至 G 各 4 層，共 66 項
+        assert (out["tiers"], out["skills"]) == (28, 68)  # A 至 G 各 4 層，共 66 項
         skill_seed.seed(c)
-        assert c.execute(select(func.count()).select_from(Skill)).scalar() == 66
+        assert c.execute(select(func.count()).select_from(Skill)).scalar() == 68
         names = dict(c.execute(select(Skill.code, Skill.name)).all())
     keep = set(out["kept_admin_edits"])  # M9-6：後台改過的技能種子不覆蓋
     assert {k: v for k, v in names.items() if k not in keep} == \

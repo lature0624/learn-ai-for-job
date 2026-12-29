@@ -50,7 +50,7 @@ TERMS: dict[str, tuple[str, tuple[str, ...]]] = {
     "AI 智能體": (r"\bai agents?\b|agentic|multi.?agent|智能体|智能體|aiエージェント", ("D1-2",)),
     "智能體框架（LangChain／LangGraph 等）": (r"langchain|langgraph|crewai|\bautogen\b|semantic kernel|llama.?index", ("D1-2",)),
     "RAG 知識庫問答": (r"\brag\b(?! status| rating| report)|retrieval.augmented|检索增强|檢索增強", ("D1-1",)),
-    "向量數據庫": (r"vector (data ?base|db|store)|\bpgvector\b|\bpinecone\b|\bmilvus\b|\bqdrant\b|\bweaviate\b|向量数据库|向量資料庫", ("D1-1",)),
+    "向量數據庫": (r"vector (data ?base|db|store)|\bpgvector\b|\bpinecone\b|\bmilvus\b|\bqdrant\b|\bweaviate\b|向量数据库|向量資料庫|bases? (de données )?vectorielles?|vektordatenbank", ("D1-1",)),
     "MCP 工具接入": (r"\bmcps?\b(?=.{0,200}(agent|llm|\bai\b|智能))|model context protocol", ("D0-3",)),
     "AI 編程（Claude Code／Codex／Cursor）": (r"claude\s?code|\bcodex\b|\bcursor\b(?=.{0,80}(copilot|claude|codex|\bai\b|windsurf))|github copilot", ("D0-2",)),
     "AI 效果評測（evals）": (r"\bevals\b|llm evaluation|大模型.{0,6}评测|模型评测", ("D1-4",)),
@@ -63,10 +63,10 @@ TERMS: dict[str, tuple[str, tuple[str, ...]]] = {
     "Midjourney": (r"midjourney", ("A1-1",)),
     "ComfyUI": (r"comfy\s?ui", ("A1-1",)),
     "Stable Diffusion": (r"stable\s?diffusion", ("A1-1",)),
-    "Adobe Firefly": (r"\bfirefly\b", ()),
+    "Adobe Firefly": (r"\bfirefly\b", ("A1-1",)),
     "Nano Banana": (r"nano.?banana", ()),
     "LoRA 微調": (r"\bqlora\b|\blora\b(?=.{0,60}(fine.?tun|\bsft\b|\bdpo\b|\bpeft\b|微调|微調|训练|模型|controlnet|comfyui))"
-                  r"|(fine.?tun|\bsft\b|\bpeft\b|微调|微調|stable diffusion|controlnet|comfyui)[^\n]{0,60}\blora\b", ()),
+                  r"|(fine.?tun|\bsft\b|\bpeft\b|微调|微調|stable diffusion|controlnet|comfyui)[^\n]{0,60}\blora\b", ("D1-7",)),
     "可靈 Kling": (r"可灵|可靈|\bkling\b", ("B1-3",)),
     "即夢／Seedance": (r"即梦|即夢|seedance|seedream|jimeng", ("B1-3",)),
     "Runway（視頻）": (r"\brunway(ml)?\b(?=.{0,120}(pika|sora|kling|可灵|midjourney|veo|luma|aigc|\bai\b))", ("B1-3",)),
@@ -74,7 +74,7 @@ TERMS: dict[str, tuple[str, tuple[str, ...]]] = {
     "Sora": (r"\bsora\b", ("B1-3",)),
     "數字人": (r"数字人|數字人|digital humans?\b|ai avatar", ("B1-2",)),
     "AI 原型（Figma Make／Lovable／v0）": (r"figma make|\blovable\b(?=.{0,80}(bolt|v0|cursor|figma|\bai\b))|\bv0\b(?=.{0,80}(bolt|lovable|cursor|figma))", ("G1-2",)),
-    "大模型推理部署（vLLM 等）": (r"\bvllm\b|\bsglang\b|tensorrt-llm|llama\.cpp|\bollama\b", ()),
+    "大模型推理部署（vLLM 等）": (r"\bvllm\b|\bsglang\b|tensorrt-llm|llama\.cpp|\bollama\b", ("D1-6",)),
     "端側 AI": (r"端侧|端側|(?<!cutting[- ])(?<!leading[- ])(?<!bleeding[- ])\bedge ai\b|tinyml|on-device (ai|ml|inference)", ("C1-2",)),
 }
 TERM_RE = {k: re.compile(v[0], re.I | re.S) for k, v in TERMS.items()}
@@ -96,7 +96,7 @@ COMMON = frozenset(x.strip() for x in """python, java, javascript, typescript, c
  autocad, solidworks, matlab, labview, altium designer, verilog, vhdl, fpga, rtos, arm, spi, i2c, uart, can, usb, tcp/ip, http, https, json, xml, yaml, graphql,
  spring, spring boot, django, flask, net, .net, asp.net, pandas, numpy, scikit-learn, tensorflow, pytorch, keras, opencv, spark, hadoop, kafka, airflow, tableau, power bi,
  power query, dax, looker, sap, salesforce, oracle, servicenow, wordpress, shopify, google analytics, google ads, facebook, instagram, tiktok, youtube, linkedin, twitter,
- c语言, pcb设计, make, lora""".replace("\n", " ").split(","))  # make 和動詞分不開；lora 有無線通信的同名詞，由 TERMS 帶上下文認
+ c语言, pcb设计, make, lora, vs code, visual studio, visual studio code, pydantic""".replace("\n", " ").split(","))  # make 和動詞分不開；lora 有無線通信的同名詞，由 TERMS 帶上下文認
 
 _ESC = re.compile(r"\\([-_.*+#&()\[\]~>|!`])")
 _NL = re.compile(r"(?:&#)?x5c;n")  # 國聘部分 JD 的轉義殘缺：「x5c;n」＝換行，「xff1a;」＝「：」
@@ -404,6 +404,14 @@ def main(argv: list[str] | None = None) -> int:
     new = [i["name"] for i in items if i["is_new"]]
     print(f"{stamp} radar {head['week']} 職缺 {head['jobs'].get(ALL, 0)}；" + "、".join(f"{STATE_NAME[k]} {v}" for k, v in n.items())
           + f"；未收錄詞 {sum(i['kind'] == 'word' for i in items)}，本週新增 {len(new)}{'：' + '、'.join(new[:20]) if new else ''}")
+    from . import courses, freshness, signals
+
+    n, bad = signals.update(get_engine())        # M17-7：官方發佈記錄，只在「前沿」頁列出，不進統計
+    print(f"官方更新：成功 {n}，失敗 {len(bad)}{'：' + '、'.join(bad) if bad else ''}")
+    if rep := courses.look(get_engine()):        # M17-5b：每月看一次學習平台新課，只作線索
+        print(rep)
+    with get_engine().connect() as conn:
+        print(freshness.report(conn))
     return 0
 
 

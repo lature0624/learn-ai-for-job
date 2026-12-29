@@ -187,7 +187,7 @@ def test_dead_needs_two_consecutive(db):
     with get_engine().begin() as c:
         assert linkcheck.check_dead_one(c, a, dead) == "dead"
     l = _get(a)
-    assert l["dead_checks"] == 1 and l["dead"] is False and l["checked_at"] is not None
+    assert l["dead_checks"] == 1 and l["dead"] is False and l["checked_at"] is not None and l["verified_at"] is None
     with get_engine().begin() as c:
         assert linkcheck.check_dead_one(c, a, unk) == "unknown"  # 不確定不清零也不加
         assert _get(a)["dead_checks"] == 1

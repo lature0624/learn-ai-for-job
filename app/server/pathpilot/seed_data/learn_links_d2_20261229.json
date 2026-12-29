@@ -1,0 +1,94 @@
+{
+ "items": [
+  {
+   "skill": "D1-6",
+   "url": "https://www.bilibili.com/video/BV1F7S4znEBf",
+   "title": "先算清楚：你的电脑能跑多大的模型",
+   "lang": "zh",
+   "duration_sec": 702,
+   "reason": "用乘法和除法讲清参数、压缩、显存和对话长度，最适合先看。",
+   "channel": "道AI道"
+  },
+  {
+   "skill": "D1-6",
+   "url": "https://www.bilibili.com/video/BV1h1NCzuE6i",
+   "title": "在云服务器上跑起一个开源模型",
+   "lang": "zh",
+   "duration_sec": 552,
+   "reason": "从租机器到启动模型，跟着做一遍就能跑通。",
+   "channel": "大模型开发入门"
+  },
+  {
+   "skill": "D1-6",
+   "url": "https://www.bilibili.com/video/BV1Yexk6gEpB",
+   "title": "vLLM 和 SGLang 怎么选",
+   "lang": "zh",
+   "duration_sec": 1423,
+   "reason": "用动画讲两种推理框架为什么快、各适合什么情况，不需要基础。",
+   "channel": "认真走个神"
+  },
+  {
+   "skill": "D1-6",
+   "url": "https://www.bilibili.com/video/BV1kx4y1x7bu",
+   "title": "vLLM 为什么快：缓存和显存怎么管",
+   "lang": "zh",
+   "duration_sec": 728,
+   "reason": "讲缓存怎么占显存、怎么减少浪费，适合想知道原理的人。",
+   "channel": "RethinkFun"
+  },
+  {
+   "skill": "D1-6",
+   "url": "https://www.youtube.com/watch?v=OuBxnfPA15g",
+   "title": "How to Self-Host an LLM: Local AI Inference with vLLM",
+   "lang": "en",
+   "duration_sec": 666,
+   "reason": "IBM 的英文演示，在自己的机器上用 vLLM 开一个模型服务。",
+   "channel": "IBM Developer and IBM Technology"
+  },
+  {
+   "skill": "D1-7",
+   "url": "https://www.bilibili.com/video/BV1yXto63Ede",
+   "title": "大模型微调原理",
+   "lang": "zh",
+   "duration_sec": 447,
+   "reason": "几分钟看懂微调在改什么，适合先看。",
+   "channel": "chao人不会飞-b站版"
+  },
+  {
+   "skill": "D1-7",
+   "url": "https://www.bilibili.com/video/BV1XXVHzYEK2",
+   "title": "微调用的数据集怎么准备",
+   "lang": "zh",
+   "duration_sec": 1525,
+   "reason": "讲对话、指令、调用工具等几类训练资料各长什么样、怎么做。",
+   "channel": "九天Hector"
+  },
+  {
+   "skill": "D1-7",
+   "url": "https://www.bilibili.com/video/BV1Q8rYYdErf",
+   "title": "用 LLaMA-Factory 微调一个模型",
+   "lang": "zh",
+   "duration_sec": 2076,
+   "reason": "不写代码，跟着界面做完一次微调。视频里提到的资料要关注公众号，不关注也能学。",
+   "channel": "大语言模型教程"
+  },
+  {
+   "skill": "D1-7",
+   "url": "https://www.bilibili.com/video/BV1R6P7eVEtd",
+   "title": "LoRA 讲解和动手微调",
+   "lang": "zh",
+   "duration_sec": 4155,
+   "reason": "先讲 LoRA 的做法，再动手微调并做成接口，适合想深入的人。",
+   "channel": "堂吉诃德拉曼查的英豪"
+  },
+  {
+   "skill": "D1-7",
+   "url": "https://www.youtube.com/watch?v=t1caDsMzWBk",
+   "title": "LoRA & QLoRA Fine-tuning Explained In-Depth",
+   "lang": "en",
+   "duration_sec": 879,
+   "reason": "英文讲解 LoRA 和 QLoRA 的差别，以及主要设置怎么选。",
+   "channel": "Mark Hennings"
+  }
+ ]
+}

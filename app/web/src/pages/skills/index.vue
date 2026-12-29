@@ -25,6 +25,7 @@
       <view class="quick">
         <view class="qk" @click="goDaily"><image class="g-ic qi" :src="uiIcon('flame')" /><text>今日挑战</text></view>
         <view class="qk" @click="goArena"><image class="g-ic qi" :src="uiIcon('train')" /><text>训练场</text></view>
+        <view class="qk" @click="goFrontier"><image class="g-ic qi" :src="uiIcon('peak')" /><text>前沿</text></view>
         <view class="qk" @click="goAi"><image class="g-ic qi" :src="uiIcon('hero')" /><text>接入我的 AI</text></view>
       </view>
 
@@ -150,6 +151,7 @@ function tapNode(n) {
 }
 function openSkill(code) { uni.navigateTo({ url: `/pages/skills/detail?code=${encodeURIComponent(code)}&region=${prefs.value.region}` }) }
 function goGoal() { uni.switchTab({ url: '/pages/opportunity/index' }) }
+function goFrontier() { uni.navigateTo({ url: '/pages/opportunity/frontier' }) }
 function goAi() { uni.navigateTo({ url: '/pages/mcp/index' }) }
 function goArena() { uni.navigateTo({ url: arenaUrl() }) }
 function goDaily() { uni.navigateTo({ url: arenaUrl('daily') }) }
@@ -189,7 +191,7 @@ onShow(async () => {
 .gt { font-size: 24px; font-weight: 900; color: var(--gold); line-height: 1.2; } .gs { font-size: 13px; color: var(--mut); } .gp { font-size: 20px; font-weight: 900; }
 .bar { height: 12px; border-radius: 6px; background: rgba(0, 0, 0, .35); overflow: hidden; } .fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, #3ccf6e, #ffd166); transition: width .8s ease-out; }
 .rts { white-space: nowrap; margin: 4px 16px 0; width: auto; } .rt { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; margin-right: 8px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; } .rt.on { border-color: var(--gold); color: var(--gold); font-weight: 700; }
-.quick { margin: 8px 16px 0; display: flex; gap: 10px; } .qk { flex: 1; min-height: 56px; padding: 6px 12px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; box-sizing: border-box; } .qi { width: 42px; height: 42px; }
+.quick { margin: 8px 16px 0; display: flex; flex-wrap: wrap; gap: 10px; } .qk { flex: 1 1 40%; min-height: 56px; padding: 6px 12px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; box-sizing: border-box; } .qi { width: 42px; height: 42px; }
 .box { margin: 14px 16px 0; padding: 16px; border-radius: 16px; background: var(--panel); display: flex; justify-content: space-between; } .lk { color: var(--link); }
 .chap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding-top: 18px; }
 .ch { align-self: stretch; margin: 0 16px 6px; padding: 12px 16px; border-radius: 16px; background: var(--tint); display: flex; justify-content: space-between; align-items: center; } .cn { font-size: 16px; font-weight: 800; } .cc { font-size: 15px; font-weight: 800; color: var(--gold); }

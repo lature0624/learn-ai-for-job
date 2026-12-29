@@ -252,7 +252,7 @@ def test_soft_no_recording_wording():
     from pathpilot import live_data, live_fw, live_hw, live_ops, live_sch, live_shot, live_soft, live_ui
     keys = [k for m in (live_data.DATA, live_fw.FW, live_hw.HW, live_ops.OPS, live_sch.SCH, live_shot.SHOT, live_soft.SOFT, live_ui.UI) for k in m]
     soft = [k for k in keys if live_task.is_soft(k)]
-    assert len(soft) == 24 + 27 + 24 + 12 + 3 + 6 + 3 + 3
+    assert len(soft) == 30 + 27 + 24 + 12 + 3 + 6 + 3 + 3
     for k in soft:
         c = live_task.content_for(k)
         for i in range(1, 30):

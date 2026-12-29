@@ -204,7 +204,7 @@ def collect(conn: Connection, skill_code: str) -> list[dict]:
         out.append({
             "id": l.id, "url": l.url, "platform": l.platform, "platform_name": PLATFORM_NAMES.get(l.platform, l.platform),
             "title": l.title, "lang": l.lang, "duration_sec": l.duration_sec, "is_free": l.is_free,
-            "reason": l.reason, "user_id": l.user_id, "created_at": l.created_at, "dead": l.dead,
+            "reason": l.reason, "user_id": l.user_id, "created_at": l.created_at, "dead": l.dead, "verified_at": l.verified_at,
             "source": l.source,
             "up_w": int(v.up_w) if v else 0, "down_w": int(v.down_w) if v else 0,
             "up_n": int(v.up_n) if v else 0, "down_n": int(v.down_n) if v else 0,
@@ -234,6 +234,7 @@ from sqlalchemy import delete as delete_, update  # noqa: E402
 from sqlalchemy.dialects.postgresql import insert as pg_insert  # noqa: E402
 
 from . import points  # noqa: E402
+from .quota import TZ  # noqa: E402
 from .models import LinkFavorite, LinkReport, Skill, UserPref, UserSkillStatus  # noqa: E402
 from .skill_seed import DRAFT  # noqa: E402
 
@@ -289,6 +290,7 @@ def _public(it: dict, my_votes: dict, my_reports: set, user_id: int | None,
     return {"id": it["id"], "url": it["url"], "platform": it["platform"], "platform_name": it["platform_name"],
             "title": it["title"], "lang": it["lang"], "duration_sec": it["duration_sec"], "is_free": it["is_free"],
             "reason": it["reason"], "created_at": it["created_at"].isoformat(), "dead": it["dead"],
+            "verified_on": it["verified_at"].astimezone(TZ).date().isoformat() if it.get("verified_at") else None,
             "up": it["up_n"], "down": it["down_n"], "views": it["views"], "section": it["section"],
             "mine": user_id is not None and it["user_id"] == user_id,
             "official": it.get("source") == "platform",  # M13-4 平台初始推荐（前端標籤；排序規則不變）

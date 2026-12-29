@@ -8,12 +8,13 @@ from sqlalchemy import select, update
 
 from pathpilot import attempts, exam_seed, honors, live_soft, live_task, leaderboard, main, practice, skill_seed, skills
 from pathpilot.db import get_engine
+from pathpilot.mcp import tasks
 from pathpilot.models import Question, QuestionTemplate
 
 client = TestClient(main.app)
 D = skill_seed.SKILLS_D
 
-COOP = ("D0-1", "D0-2", "D0-3", "D0-4", "D1-1", "D1-2", "D1-3", "D1-4")        # 已有協作題的技能（M19-6 每批加）
+COOP = ("D0-1", "D0-2", "D0-3", "D0-4", "D1-1", "D1-2", "D1-3", "D1-4", "D1-6", "D1-7")        # 已有協作題的技能（M19-6 每批加）
 
 
 @pytest.fixture(autouse=True)
@@ -22,18 +23,19 @@ def _seed():
         skill_seed.seed(c)
         exam_seed.seed(c)
         live_soft.seed(c)
+        tasks.seed(c)
     skills.clear_cache()
 
 
 def test_visible_and_practice_ready():
-    """樹 4＋5 項全部開放；除作品證據外每項 2 組練習、每組 5 題；勳章牆和排行含 D。"""
+    """樹 4＋7 項全部開放；除作品證據外每項 2 組練習、每組 5 題；勳章牆和排行含 D。"""
     t = client.get("/api/skills/tree", params={"route": "D", "script": "hans"}).json()
-    assert [len(x["skills"]) for x in t["tiers"]] == [4, 5, 0, 0] and t["route_name"] == "AI 应用与自动化"
+    assert [len(x["skills"]) for x in t["tiers"]] == [4, 7, 0, 0] and t["route_name"] == "AI 应用与自动化"
     with get_engine().connect() as c:
         for s in D:
-            items = practice.list_for_skill(c, s["code"])["items"]
+            items = [i for i in practice.list_for_skill(c, s["code"])["items"] if not i["source"]]  # 只數自編練習；引用題另計（公開版已隨內容包上架）
             assert len(items) == (0 if s["code"] == "D1-5" else 2) and all(i["n_items"] == 5 for i in items)
-        assert "D" in leaderboard._routes(c) and sum(s["route"] == "D" for s in honors._skills(c)) == 9
+        assert "D" in leaderboard._routes(c) and sum(s["route"] == "D" for s in honors._skills(c)) == 11
 
 
 def test_formal_exam_open(monkeypatch):
@@ -87,7 +89,7 @@ def test_soft_tasks_render():
     """24 道題：同一作答重算一致、不同作答不同；題面為簡體、不含參考答案；實物題不受影響。"""
     from pathpilot.zh import t2s
 
-    assert len(live_soft.SOFT) == 24 and not set(live_soft.SOFT) & set(live_task.TASKS)
+    assert len(live_soft.SOFT) == 30 and not set(live_soft.SOFT) & set(live_task.TASKS)
     for key, t in live_soft.SOFT.items():
         assert len(t.rubric) == 5 and len(t.title) <= 64 and live_task.content_for(key)["process_required"]
         seen = set()

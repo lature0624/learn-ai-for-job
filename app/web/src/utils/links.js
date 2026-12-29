@@ -29,6 +29,7 @@ export function durationText(sec) {
 /** 單條鏈接的顯示結構。 */
 export function linkItem(x) {
   const meta = [x.platform_name, LANG_NAMES[x.lang] || '', durationText(x.duration_sec), x.is_free ? '免费' : '付费']
+  if (x.verified_on) meta.push(`${x.verified_on} 核实`)
   if (x.views) meta.push(`${x.views} 人看过`)
   return {
     id: x.id,

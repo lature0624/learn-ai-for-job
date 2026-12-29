@@ -1,0 +1,15 @@
+{"items": [
+ {"name": "Claude Code", "repo": "anthropics/claude-code", "what": "在电脑上写代码、改代码的 AI", "codes": ["D0-2"]},
+ {"name": "Codex", "repo": "openai/codex", "what": "OpenAI 的编程 AI", "codes": ["D0-2"]},
+ {"name": "Gemini CLI", "repo": "google-gemini/gemini-cli", "what": "Google 的编程 AI", "codes": ["D0-2"]},
+ {"name": "MCP 规范", "repo": "modelcontextprotocol/modelcontextprotocol", "what": "让 AI 连上文件和软件的统一接口", "codes": ["D0-3"]},
+ {"name": "LangGraph", "repo": "langchain-ai/langgraph", "what": "搭智能体用的现成代码工具", "codes": ["D1-2"]},
+ {"name": "Dify", "repo": "langgenius/dify", "what": "拖拽搭建 AI 流程和知识库", "codes": ["D1-3", "D1-1"]},
+ {"name": "n8n", "repo": "n8n-io/n8n", "what": "把几个软件串起来自动干活", "codes": ["D1-3"]},
+ {"name": "ComfyUI", "repo": "Comfy-Org/ComfyUI", "what": "用节点搭出图流程", "codes": ["A1-1"]},
+ {"name": "vLLM", "repo": "vllm-project/vllm", "what": "把大模型装到服务器上跑", "codes": ["D1-6"]},
+ {"name": "Ollama", "repo": "ollama/ollama", "what": "在自己电脑上跑大模型", "codes": ["D1-6"]},
+ {"name": "LLaMA-Factory", "repo": "hiyouga/LlamaFactory", "what": "不写代码也能微调大模型", "codes": ["D1-7"]},
+ {"name": "提示词工程指南", "repo": "dair-ai/Prompt-Engineering-Guide", "path": "pages", "what": "免费的提示词教程", "codes": ["D0-1"]},
+ {"name": "Claude 官方示例", "repo": "anthropics/claude-cookbooks", "path": "README.md", "what": "用 Claude 做应用的示例代码", "codes": ["D0-3"]}
+]}

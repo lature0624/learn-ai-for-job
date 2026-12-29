@@ -7,7 +7,8 @@
       }
     },
     {
-      "path": "pages/skills/index",
+      "path": "pages/opportunity/frontier", "style": { "navigationBarTitleText": "前沿" } },
+    { "path": "pages/skills/index",
       "style": {
         "navigationBarTitleText": "闯关"
       }
@@ -127,6 +128,7 @@
         "navigationBarTitleText": "我的积分"
       }
     },
+    { "path": "pages/me/renew", "style": { "navigationBarTitleText": "勋章补新" } },
     {
       "path": "pages/me/honors",
       "style": {

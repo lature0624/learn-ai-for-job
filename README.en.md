@@ -18,7 +18,7 @@ AI handles more and more of the middle of a job. Employers need people who can c
 
 It tests the person, not the model. You connect your own AI tool over MCP, and the platform never sees your model keys.
 
-It has 7 career routes, 66 skills and nearly 700 questions, on web, Android and iOS. The interface is currently in Chinese; help with translation is welcome.
+It has 7 career routes, 68 skills and more than 800 questions, on web, Android and iOS. The interface is currently in Chinese; help with translation is welcome.
 
 ## Run it
 

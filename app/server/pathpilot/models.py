@@ -474,6 +474,7 @@ class LearnLink(Base):
     dead: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")  # 每週檢查判為失效
     dead_checks: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # 連續失效次數
     checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # 最近一次失效檢查
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # M17-5：最近一次確認能打開（結果不確定的不算）
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -1486,3 +1487,16 @@ class McpFile(Base):
     duration_sec: Mapped[float] = mapped_column(Float, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class SkillRenewal(Base):
+    """M17-6（2026-12-29）勳章補新：某人對某技能某次內容更新的答題次數和通過時間；沒通過不影響原勳章。"""
+
+    __tablename__ = "skill_renewals"
+
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    skill_code: Mapped[str] = mapped_column(String(16), ForeignKey("skills.code"), primary_key=True)
+    version: Mapped[str] = mapped_column(String(20), primary_key=True)
+    tries: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # 本小時內交了幾次
+    window_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    passed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

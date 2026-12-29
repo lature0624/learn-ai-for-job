@@ -1,0 +1,17 @@
+{
+ "note": "技能頁「学」一欄的圖文課程（用戶 2026-12-29 同意納入）。只放鏈接，不搬內容；codes 為對應技能，每個技能最多 3 個。free 一律為免費可讀。",
+ "items": [
+  {"name": "MCP 入门课程", "by": "微软", "lang": "中文", "url": "https://github.com/microsoft/mcp-for-beginners/blob/main/translations/zh-CN/README.md", "codes": ["D0-3"]},
+  {"name": "AI 智能体入门课程", "by": "微软", "lang": "中文", "url": "https://github.com/microsoft/ai-agents-for-beginners/blob/main/translations/zh-CN/README.md", "codes": ["D1-2", "D1-3"]},
+  {"name": "构建可信的 AI 智能体", "by": "微软", "lang": "中文", "url": "https://github.com/microsoft/ai-agents-for-beginners/blob/main/translations/zh-CN/06-building-trustworthy-agents/README.md", "codes": ["D0-4"]},
+  {"name": "智能体上线后的监测和评测", "by": "微软", "lang": "中文", "url": "https://github.com/microsoft/ai-agents-for-beginners/blob/main/translations/zh-CN/10-ai-agents-production/README.md", "codes": ["D1-4"]},
+  {"name": "智能体课程", "by": "Hugging Face", "lang": "中文", "url": "https://huggingface.co/learn/agents-course/zh-CN/unit0/introduction", "codes": ["D1-2"]},
+  {"name": "从零开始构建智能体", "by": "Datawhale", "lang": "中文", "url": "https://github.com/datawhalechina/hello-agents", "codes": ["D1-2"]},
+  {"name": "用 vLLM 部署 Qwen3", "by": "Datawhale", "lang": "中文", "url": "https://github.com/datawhalechina/self-llm/blob/master/models/Qwen3/02-Qwen3-8B-vLLM%20%E9%83%A8%E7%BD%B2%E8%B0%83%E7%94%A8.md", "codes": ["D1-6"]},
+  {"name": "Qwen3 的 LoRA 微调", "by": "Datawhale", "lang": "中文", "url": "https://github.com/datawhalechina/self-llm/blob/master/models/Qwen3/05-Qwen3-8B-LoRA%E5%8F%8ASwanLab%E5%8F%AF%E8%A7%86%E5%8C%96%E8%AE%B0%E5%BD%95.md", "codes": ["D1-7"]},
+  {"name": "从零理解和训练大模型", "by": "Datawhale", "lang": "中文", "url": "https://github.com/datawhalechina/happy-llm", "codes": ["D1-7"]},
+  {"name": "AI 编程入门", "by": "Datawhale", "lang": "中文", "url": "https://github.com/datawhalechina/easy-vibe", "codes": ["D0-2"]},
+  {"name": "提示词学习路线图", "by": "roadmap.sh", "lang": "英文", "url": "https://roadmap.sh/prompt-engineering", "codes": ["D0-1"]},
+  {"name": "AI 工程师学习路线图", "by": "roadmap.sh", "lang": "英文", "url": "https://roadmap.sh/ai-engineer", "codes": ["D1-1"]}
+ ]
+}

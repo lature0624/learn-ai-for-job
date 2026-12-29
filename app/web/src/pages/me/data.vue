@@ -13,6 +13,11 @@
         <text class="p">这是招聘标价，不代表你学会后一定拿到。</text>
       </view>
       <view class="card">
+        <text class="h">前沿页</text>
+        <text class="p">每周一统计近 180 天的公开招聘，看每项技术有多少家雇主提到。「本周新见」是这周第一次达到 5 家雇主的新词；「刚起步」是有雇主在要、但还不到 20 家的。</text>
+        <text class="p">采集满 8 周才判断升温。连续 12 周很少有人要的，才列入「快过时」。「工具刚更新」取自官方发布记录，不参与统计。</text>
+      </view>
+      <view class="card">
         <text class="h">「会 AI」加薪</text>
         <text class="p">同一级别里，要求会用 AI 的岗位和不要求的岗位，月薪中位数相差多少。两边各有至少 {{ d.minPremium }} 份标价，而且相差 5%–100% 才显示。</text>
       </view>

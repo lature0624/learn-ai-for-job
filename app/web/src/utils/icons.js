@@ -7,6 +7,7 @@ export const uiIcon = (name) => iconUrl(`ui-${name}`)
 export function skillIcon(code) {
   const m = /^([A-G])([01])-(\d+)$/.exec(String(code || ''))
   if (!m) return uiIcon('map')
+  if (m[0] === 'D1-7') return iconUrl('d12') // d11 是路線徽章
   return iconUrl(`${m[1].toLowerCase()}${(m[2] === '1' ? SPLIT[m[1]] : 0) + Number(m[3])}`)
 }
 

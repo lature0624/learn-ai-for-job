@@ -176,6 +176,8 @@ def seed(conn: Connection) -> dict:
 
     out = {}
     for key, m in TASKS.items():
+        if m.get("practice"):       # 只作練習，不建正式題
+            continue
         code = f"{m['skill']}-mcp-{key}-v1"
         title = build(key, 0)[0]["title"]
         conn.execute(pg_insert(QuestionTemplate).values(code=code, skill_code=m["skill"], kind="work", qtype=QTYPE, title=title, time_limit_sec=m["sec"], variables={},

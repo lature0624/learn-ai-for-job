@@ -1211,7 +1211,7 @@ def test_protocol(cl):
     assert tool(c, tok, "get_task")[1] is True      # 沒有進行中的題
 
 
-@pytest.mark.parametrize("key", PLAIN)
+@pytest.mark.parametrize("key", [k for k in PLAIN if not TASKS[k].get("practice")])      # 只作練習的沒有正式題
 def test_flow(cl, key):
     c, me, ids = cl
     with get_engine().begin() as conn:
